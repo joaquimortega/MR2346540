@@ -15,3 +15,9 @@ On `O \ S`: `∂̄(fχ) = f ∂̄χ` weakly: `isWeakDbarSol_dbar_of_locallyLipsc
 Hence `∂̄f₂ = 0` on `O \ S₂ = (O \ S) ∪ ((O ∩ U₁) \ S₂)` — glue two weak equations on open sets with a partition of unity of the test function, or apply Weyl's lemma on both sets and glue the holomorphic representatives:
 they agree a.e. on the overlap, so everywhere by continuity. In the same way `∂̄f₁ = 0` on `O \ S₁`, using `1 - χ = 0` on `U₂`. Weyl's lemma (`IsWeakDbarSol.exists_differentiableOn_ae_eq`) gives holomorphic `F_j = f_j` a.e. on `O \ S_j`, bounded a.e.,
 so bounded (`isHInf_of_ae_bound`); `F₁ + F₂ = f` a.e. on `O \ S`, so everywhere by continuity. (The paper has `u` continuous; with Weyl's lemma this is not needed.)
+
+## Implementation notes
+* `locallyLipschitzOn_mul_real` is proved by composing `(u, v)` with multiplication (locally Lipschitz because it is `C¹`), through `locallyLipschitzOn_iff_restrict`; the estimate above is the same argument.
+* The equation for `f₁` is obtained on `O \ S` as `∂̄f - ∂̄f₂ = 0`, since `f₁ = f̃ - f₂`.
+* The two equations are glued through the holomorphic representatives of Weyl's lemma (private `exists_differentiableOn_ae_eq_union`).
+* The identity `f ∂̄χ = f̃ ∂̄χ` on `O` is not needed: the equation for `fχ` is written on `O \ S`, and near `S₁`, `S₂` one only uses `∂̄χ = 0`.

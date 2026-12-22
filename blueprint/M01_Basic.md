@@ -11,3 +11,6 @@ the analogous lemma of Mathlib composed with `z ↦ -z`). No openness is needed:
 
 **theorem1** (Aronszajn). Tau Ceti has the additive Cousin problem: `TauCeti.exists_differentiableOn_sub_eq_of_cocycle` (`TauCeti.Analysis.Complex.Cousin`). Cover `W = (O \ S₁) ∪ (O \ S₂)` by the two open sets `U_1 = O \ S₁`,
 `U_2 = O \ S₂` (index `Bool` or `Fin 2`), with the cocycle `g₁₂ = f`, `g₂₁ = -f`, `g_jj = 0` on `U₁ ∩ U₂ = O \ (S₁ ∪ S₂)`. The theorem gives `h_j` holomorphic on `U_j` with `h₁ - h₂ = ± f` on the intersection; `f₁ = ±h₁`, `f₂ = ∓h₂`.
+
+## Implementation notes
+`Aronszajn.lean` imports `Basic.lean` (non-public) for `IsRelClosed.isOpen_diff`. The reflection lemma is the private `differentiableOn_reflect`.
