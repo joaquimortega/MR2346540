@@ -24,3 +24,11 @@ bounded parts of `ℂ \ A_3⁺`, and at `∞`. The same for `f₋` off the refle
 *(b)* On `A_3⁺ \ S₊`: `f₊ = f − f₁ − f₋`, and `f₋` is bounded on `ℂ⁺ ⊆ ℂ \ (reflected A_3⁺)`: bounded. So `f₊ ∈ H^∞(Π\S₊)`; then `f₋ = f − f₁ − f₊` is bounded in `Π \ S`; on `S₊ ⊆ A_3⁺` `f₋` is bounded by (a). Splitting: `f = (f₁+f₊) + f₋` (the paper prints a wrong sign).
 *Details.* Annulus of `B_n`: `R_n = min(g(ξ_n), ½(ξ_n−ξ_{n+1}), ½(ξ_{n−1}−ξ_n)) > r_n`; `ball ζ_n R_n ⊆ ℂ⁺ ∩ Π` misses the other discs. `f₁` and `g_n` must be *defined* on `S` through the `q_m` (`S` is not in the closure of `Π\S`); the formula for `g_n` and the growth bound then hold also at points of the discs.
 `|g_n| ≤ M'/(1+|z|)` near the discs: `g_n` is continuous on the compact set `{e_n' ≤ Re z, |z| ≤ R₀}`, `e_n'` in the gap. `y ↦ k(e_n+iy)` satisfies the hypothesis of the (42)-lemma with the same `M`. `dist(ζ_n, ℂ\A₃⁺) ≥ (2/√10) g(ξ_n)`.
+
+## Implementation notes
+* The file is split: `Discs/Basic.lean` (data, `isRelClosed`, the pseudo-hyperbolic distances), `Discs/Cauchy.lean` (singular part, vertical lines, (42), Phragmén–Lindelöf), `Discs.lean` (Theorem 8).
+* The singular parts are circle integrals; `p`, `q` are defined with a radius that depends on the point.
+* The discs `B_n` and `B̄_n` are one family indexed by `ℕ ⊕ ℕ`.
+* In `A_3` the boundary half-lines lie outside the discs, so `f₁` is bounded there directly; no continuity argument is needed.
+* (41) is obtained from `ball ζ_n (min (g ξ_n) (ξ_n/2)) ⊆ A_3⁺`, so `dist(ζ, B_n) ≥ min(g ξ_n, ξ_n/2) − r_n` for `ζ ∉ A_3⁺`.
+* In the bounds of the pseudo-hyperbolic distance the constant is `c = c₀/3` (`|z + w̄| ≤ 5ξ_n`).
