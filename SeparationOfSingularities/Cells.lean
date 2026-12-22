@@ -1105,11 +1105,12 @@ private theorem norm_le_of_forall_norm_sub_le (g : Cell) {K : Set ℂ} (hK : IsC
 
 end Cell
 
-/-- **Lemma 1.** Let `K` be a compact subset of the cell `g` that contains its centre `A`, and `φ` a
-function analytic in `ℂ \ K` with `φ(∞) = 0`. Then for every `h` analytic in `g`,
-`sup_{g \ K} |φ - h| ≥ (ρ(g) / 2) limsup_{z → A} |φ(z)|`. -/
+/-- **Lemma 1.** Let `K` be a compact subset of the cell `g` with centre `A`, and `φ` a function
+analytic in `ℂ \ K` with `φ(∞) = 0`. Then for every `h` analytic in `g`,
+`sup_{g \ K} |φ - h| ≥ (ρ(g) / 2) limsup_{z → A} |φ(z)|`. (In the paper `A` is a boundary point of
+`K`, which is the case of interest; the proof does not need it.) -/
 theorem lemma1 (g : Cell) {K : Set ℂ} (hK : IsCompact K) (hKg : K ⊆ g.domain)
-    (hA : g.center ∈ K) {φ h : ℂ → ℂ} (hφ : DifferentiableOn ℂ φ Kᶜ)
+    {φ h : ℂ → ℂ} (hφ : DifferentiableOn ℂ φ Kᶜ)
     (hφ₀ : Tendsto φ (cocompact ℂ) (𝓝 0)) (hh : DifferentiableOn ℂ h g.domain) :
     ENNReal.ofReal (g.rotundity / 2) * limsup (fun z ↦ ‖φ z‖ₑ) (𝓝[Kᶜ] g.center) ≤
       ⨆ z ∈ g.domain \ K, ‖φ z - h z‖ₑ := by
@@ -1133,7 +1134,7 @@ theorem lemma1 (g : Cell) {K : Set ℂ} (hK : IsCompact K) (hKg : K ⊆ g.domain
     fun_prop (disch := exact h0)
   have hle : ∀ᶠ p in 𝓝[Kᶜ] g.center, ‖φ p‖ₑ ≤ ENNReal.ofReal (B p) := by
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
-      (g.isJordanDomain.isOpen.mem_nhds (hKg hA))] with p hpK hpg
+      (g.isJordanDomain.isOpen.mem_nhds g.center_mem)] with p hpK hpg
     rw [← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal
       (g.norm_le_of_forall_norm_sub_le hK hKg hφ hφ₀ hh hMle ⟨hpg, hpK⟩)

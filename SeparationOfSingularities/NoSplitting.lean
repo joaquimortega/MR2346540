@@ -226,7 +226,7 @@ theorem lemma2 (hO : IsOpen O) (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S
     · rw [hu₁ z ⟨hzO, hz₁⟩, sub_sub_cancel]
       refine (hb₁ z ⟨hzO, hz₁⟩).trans ?_
       nlinarith
-  have hlemma := lemma1 g hq.isCompact₁ hq.subset hq.center_mem hq.differentiableOn₁ hq.tendsto₁
+  have hlemma := lemma1 g hq.isCompact₁ hq.subset hq.differentiableOn₁ hq.tendsto₁
     (hud.mono hgO)
   have hρ : C⁻¹ / 2 ≤ g.rotundity / 2 := by linarith [hq.rotundity_ge]
   have hlt : ENNReal.ofReal (C⁻¹ / 2) * ENNReal.ofReal (2 * C ^ 2 * (N + 1)) <

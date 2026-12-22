@@ -29,4 +29,4 @@ analytic in `O`. On `g \ K₁`: if `z ∉ S₁`, `φ₁ − h = f₁`, `≤ NC`;
 * `hausdorffMeasure_image_eq_eVariationOn`, `≥`: the sets `γ([t_{j−1},t_j])` are used directly; two of them meet in at most `{γ(t_j), γ(b)}`.
 * `exists_conformal_map` (ii): the coefficients are `c_j = |Δ_j(z)|/Δ_j(z)` (`|c_j| ≤ 1`). (iii): partitions with equidistant points suffice.
 * `rotundity_eq_one_iff`, `g ⊆ ball A d`: a point of `g` outside the open disc gives the ray `{A + t(x−A) : t ≥ 1}`, which misses `∂g`, so it lies in `g`, which is bounded.
-* `lemma1`: the hypothesis `hA : g.center ∈ K` is redundant (the estimate at `p` holds for all `p ∈ g \ K` and `A ∈ g`). The statement is frozen; the proof uses `hA` only to get `A ∈ g` (from `K ⊆ g`).
+* `lemma1`: the hypothesis `A ∈ K` of the paper is not needed (the estimate at `p` holds for all `p ∈ g \ K`, and `A ∈ g`); it was removed after the review.
