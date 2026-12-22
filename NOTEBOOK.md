@@ -31,6 +31,10 @@ Mistakes, clarifications and simplifications found while formalizing the paper. 
 13. Section 3.2, proof: "`f_j` extends analytically from `G_j` to `H \ oM_j`" has the indices exchanged for Figure 7, where `oM₂ ⊂ ∂G₁`; it is right for Figure 8. The example at the end of 3.2 has `G₁`, `G₂` exchanged with respect to Figure 8, and a corner at `0`. "`oFDCBo`" should be `oEDCBo`; "`oM₂, oM₂`" (p. 89) should be `oM₁, oM₂`.
 14. Section 3.3: in the note after Theorem 8, `ξ_n`, `ξ̄_n` should be `ζ_n`, `ζ̄_n`; "`φ` is the sector" means the angle of the sector; (42) means `O(log(1/|ζ|))`; in (41) finitely many `n`, for which `r_n` may be close to `g(ξ_n) sin φ`, are treated with the positive distance from `B_n` to the sector's sides.
 15. The hypothesis "`ρ` vanishes for `|z| > R`" in Theorem 2 is not needed.
+16. Section 3.2, proof (p. 88): "`f − f₂` is the analytic continuation of `f₁`" should be `F − f₂`, since `f` is defined only in `G`.
+17. Misprints without mathematical content, corrected in the fixed version: Theorem 2 (a) `|ρ| dA`; (13) `q(|ζ|`; Lemma 1 "Then if"; `dq` missing (p. 78); the restriction and a parenthesis in the operator of Lemma 2; `K_j φ_j`; (20) `K_j` for `K_j^x`; `lim_{A_x}`;
+    2.5.2 "for any `R > 0`" (it is `k`); `ε(x)` written in two ways, one of them the letter of the Hölder exponent; `φ'(c)` for `φ₁'(c)` (p. 86); "in `Π`" for "in `Π \ S`" (p. 90); `S⁺` for `S₊`; parentheses on pp. 66, 84, 88.
+18. Section 3.3 (p. 91): (40) is stated for `C^f`, but (38) has `(1+ζ)C^{f/(1+z)}`. Since `(1+ζ)/((1+z)(z−ζ)) = 1/(z−ζ) − 1/(1+z)`, the terms differ by constants of modulus at most `‖f‖ r_n`, whose sum converges. In (38) the factor `1+z` is taken at the point `ζ`.
 
 ## 3. Simplifications (not used in the formalization, which follows the paper)
 All of them were only checked by hand.
