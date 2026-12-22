@@ -1,0 +1,31 @@
+# M06 CorridorSolution (Section 1.7)
+The paper gives the formula and refers to [HO06] for the proof. The proof below is ours. The printed coefficient `μ/(2πi)` must be `1/(2πi)`.
+Write `Z_t(ξ) = ξ + itg(ξ)`, `1 ≤ t ≤ 1+μ`; `C` denotes constants that do not depend on `ζ = x + iy ∈ ℂ⁺`; `‖f‖ ≤ M₀`.
+
+**exists_abs_deriv_le.** `g ≥ 0` on the line. If `p = |g'(t)| > 0`, move from `t` a distance `s > 0` in the direction where `g` decreases: `0 ≤ g(t) − ps + H s^{1+ε}` (`H ≥ 1` the Hölder constant). With `s = (p/2H)^{1/ε}`: `ps/2 ≤ g(t)`, so `p^{1+1/ε} ≤ C g(t)`.
+
+**Reductions.** `g` is only locally Lipschitz; `χ₁` has support in `|z| ≤ B`; there `g` may be replaced by `g ∘ clamp_{[−B−1,B+1]}`, which is Lipschitz, so the lemmas of `Corridor` apply.
+`ρ = f χ₁ ∂̄χ₀ + f χ₀ ∂̄χ₁` (at points of differentiability). The second term is bounded with bounded support. In the first, `∂̄χ₀ = 0` off the closed corridor and `|∂̄χ₀| ≤ K/g(ξ)` in it; the part over `ξ ≥ b/2` is bounded with bounded support. So (`exists_norm_cauchyTransform_le`)
+the Cauchy transform of `1_{ℂ⁺}ρ` is `V + O(1)`, `V = C[ρ₀]`, where `ρ₀ = f ∂̄χ₀` on `R = {0 < ξ < b, g < η < (1+μ)g}` (`χ₁ = 1` near the points of `R`).
+**isWeakDbarSol_corridorSolution**: `ρ` is integrable on `ℂ⁺` (bounded support and `∫_{R}K/g = Kμb`), toolkit `isWeakDbarSol_cauchyTransform`, `.mono`, `.congr`; the contour integral is holomorphic in `ℂ⁺`, as the path lies in `Im ≤ 0`.
+
+**The integral over the corridor.** On `Z_t`: `∂̄χ₀ = ½(∂_ξ + i∂_η)((η−g)/(μg)) = (i/(2μg))(1 + itg'(ξ))`. With `η = tg(ξ)`, `dA = g dξ dt`:
+`V(ζ) = −(1/(2πiμ)) ∫_1^{1+μ} F_t(ζ) dt`, `F_t(ζ) = ∫_0^b f(Z_t(ξ)) Z_t'(ξ)/(ζ − Z_t(ξ)) dξ`, for `ζ ∉ closure R` (then everything converges absolutely). Put `W = reflectedIntegral f g b`.
+
+**exists_norm_corridorSolution_le (c = 1).** We bound `u₀ = V + W/(2πi)`.
+*Case A: `|x − b| < b/4`.* Split `V` and `W` at `ξ = b/2`. For `ξ < b/2` the kernels are `≤ 4/b`; for `ξ ≥ b/2` the density `ρ₀` is bounded, and the reflected path is at a distance `≥ min_{[b/2,b]} g > 0` of `ℂ⁺`.
+Let `M = 4(1+μ)(1+L)`, `L` a Lipschitz constant of `g` on the relevant interval.
+*Case B (high points): `y ≥ M g(x)`, `|x − b| ≥ b/4`.* Then `|ζ − Z_t(ξ)| ≥ c(|x−ξ| + y)` for `1 ≤ t ≤ 1+μ`: if `|ξ−x| ≤ y/M` then `tg(ξ) ≤ (1+μ)(g(x) + Ly/M) ≤ y/2`; otherwise use the real part. The same for `ζ − conj Z_1(ξ)`.
+ 1. `|F_t − F_1| ≤ C`. For `G(z) = f(z)/(ζ − z)`, holomorphic near the closed corridor over `(0, b]` (the closed corridor does not meet `S₁ ∪ S₂`, and `ζ` is above it): `∂_t(G(Z_t)Z_t') = ∂_ξ(G(Z_t)·ig)`, because `∂_tZ_t = ig` and `∂_t Z_t' = ig' = ∂_ξ(ig)`.
+    So `F_t − F_1 = ∫_1^t [ i g(ξ) G(Z_s(ξ)) ]_{ξ=0}^{b} ds`; at `ξ → 0` the term is `O(g(ξ)/y) → 0`, at `b` it is `≤ M₀ g(b)/(b/4)`. (Prove it on `[δ, b]` and let `δ → 0`. Only `C¹` regularity of `g` is needed: integrate over `[δ,b]×[1,t]` with Cauchy's theorem in the form of the
+    derivative under the integral, or approximate; `G(Z_t)Z_t'` is `C¹` in `t` and `G(Z_t)ig` is `C¹` in `ξ`.)
+ 2. `|F_1 − W| ≤ C`. The difference of the integrands is `f(Z_1)·[(1+ig')(ζ−Z̄_1) − (1−ig')(ζ−Z_1)]/((ζ−Z_1)(ζ−Z̄_1)) = f(Z_1)·2i[g'(ξ)(ζ−ξ) + g(ξ)]/(…)`. So it is at most `C∫_0^b [|g'(ξ)|/(|x−ξ|+y) + g(ξ)/(|x−ξ|+y)²] dξ`. Use
+    `|g'(ξ)| ≤ |g'(x)| + H|ξ−x|^ε`, `g(ξ) ≤ g(x) + |g'(x)||ξ−x| + H|ξ−x|^{1+ε}`. The terms with `H` give `∫_0^b |ξ−x|^{ε−1} ≤ C`; `∫ g(x)/(|x−ξ|+y)² ≤ 2g(x)/y ≤ C`; the rest is `≤ 4|g'(x)| log(1 + b/y)`, and if `g(x) > 0` this is
+    `≤ C g(x)^{ε/(1+ε)} log(1 + b/(Mg(x))) ≤ C`; if `g(x) = 0` then `g'(x) = 0`. (For `x` large, `|x| ≥ 2b`, use directly that the kernels are `≤ 2/|x|`; so `x` stays in a compact set in the other estimates.)
+ So `|u₀| = |(1/2πi)(W − μ⁻¹∫_1^{1+μ}F_t dt)| ≤ C`.
+*Case C (low points): `0 < y < M g(x)`, `|x − b| ≥ b/4`* (so `x > 0`; for `x ≥ 5b/4` everything is trivially bounded). Compare with `ζ' = x + iMg(x)`, a high point. `r = g(x)`, `|ζ − ζ'| ≤ Mr`.
+ * `|W(ζ) − W(ζ')| ≤ C r ∫ dξ/(|x−ξ|+r)² ≤ C`: `|ζ − Z̄_1(ξ)| ≥ c(|x−ξ| + r)`, since `g(ξ) ≥ r/2` for `|ξ−x| ≤ r/(2(1+L))`.
+ * `|V(ζ) − V(ζ')| ≤ C r ∫_R |ρ₀(z)|/(|ζ−z||ζ'−z|) dA`, `|ζ'−z| ≥ c(|x−ξ|+r)`. For `|ξ−x| ≤ r/(2(1+L))`: `|ρ₀| ≤ 2KM₀/r`, the points `z` lie in a disc of centre `ζ` and radius `Cr`, `∫ dA/|ζ−z| ≤ Cr`; total `C r·r⁻¹·r⁻¹·r = C`.
+   For the other `ξ`: `|ζ−z| ≥ |x−ξ|`, `∫|ρ₀|dη ≤ KM₀μ`; total `≤ C r∫_{|ξ−x| ≥ cr} dξ/|x−ξ|² ≤ C`.
+
+**corridorSolution_printed_unbounded.** `u_μ = u_1 + ((μ−1)/(2πi)) W`, `u_1` bounded. For `f = 1`, `W(ζ) = ∫ dz/(ζ−z) = log ζ − log(ζ − Z̄_1(b))` with the principal logarithms composed with a rotation (`ζ − Z̄_1(ξ) ∈ ℂ⁺` for `ζ ∈ ℂ⁺`, so the principal branch works), unbounded for `ζ = iy`, `y → 0`.
