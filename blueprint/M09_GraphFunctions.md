@@ -33,3 +33,9 @@ the integral of `z'/(z−A)` over `[x+h, X−h]` is a difference of `Log(z(t)−
 component `V` of `ζ*` in `Kᶜ` (`Complex.norm_eqOn_of_isPreconnected_of_isMaxOn`). `V` is open. If `V` is unbounded, `|F| → 0` at `∞`, contradiction with `m > 0`. If it is bounded it has a boundary point, in `K` (`TauCeti.frontier_connectedComponentIn_subset_compl`), near which `|F| ≤ (C+m)/2 < m`. (`K = ∅`: `V = ℂ`.)
 **exists_norm_graphCauchy_sub_le.** `F = 2πi(graphCauchy φ₁ − graphCauchy φ₂)`, `K = arc₁ ∪ arc₂`, disjoint arcs. At `z₀ = z₁(t₀)`: `limsup_norm_graphCauchy_le` for `φ₁` with `w = −2πi graphCauchy φ₂`, continuous at `z₀`; the truncated integral plus `w(z₀)` is the limit of `∫_{|t−t₀|>δ} f·pairKernel`, so it is at most `C₀ + η`
 eventually. At `z₀ = z₂(t₀)` exchange `φ₁`, `φ₂` (the previous lemma is symmetric). The maximum principle with `max C₀ 0`: `|F| ≤ max C₀ 0 + π`. A point near `z₀` off `K` is off the arc of `φ₁`, and `𝓝[Kᶜ] ≤ 𝓝[arcᶜ]`.
+
+## Implementation notes
+* The module is split: `GraphFunctions/Basic.lean` (definitions, elementary lemmas, the logarithm, the limit at an end point), `GraphFunctions/Kernels.lean` (lower estimate, (22)–(31)), `GraphFunctions.lean` (Sokhotski–Plemelj, maximum principle, upper estimate). The private lemmas are shared by `import all`.
+* The end point limit is one lemma for `t₀ = x` and `t₀ = X`; the logarithm lemma is stated for `log (σ (z − ζ))` with any constant `σ`, and is used with `σ = ±i` and `σ = ±1`.
+* Part I of `K₂`: `|z₂(t₀) − z₀| = D` exactly, so the Lipschitz constant is `2/(hD) + 3/D²` and `|I| ≤ 15`; the constant `24` is kept. Part II: `iΔ(t₀) F(t₀) = f(t₀)`.
+* Maximum principle: the set `E = {ζ ∈ Kᶜ : |F(ζ₁)| ≤ |F(ζ)|}` is compact, so `|F|` attains its maximum over `Kᶜ` on it; the component of the maximum point lies in `E`, hence is closed and open in `ℂ` and bounded, a contradiction. This is the argument above without the limit of a sequence and without `TauCeti`.
