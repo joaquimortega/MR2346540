@@ -382,8 +382,6 @@ structure CorridorData (S₁ S₂ : Set ℂ) (f : ℂ → ℂ) (g : ℝ → ℝ)
   /-- `f` is analytic off `S₁ ∪ S₂`. -/
   differentiableOn : DifferentiableOn ℂ f (upperHalfPlaneSet \ (S₁ ∪ S₂))
 
-variable {S₁ S₂ : Set ℂ} {f : ℂ → ℂ} {μ b : ℝ} {χ₁ : ℂ → ℝ}
-
 end SepSing
 
 end

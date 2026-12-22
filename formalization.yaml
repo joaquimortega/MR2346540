@@ -1,0 +1,425 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Uniform estimates in the Poincaré–Aronszajn theorem (Havin–Nersessian–Ortega-Cerdà 2007)"
+  description: >-
+    A Lean 4 / Mathlib / Tau Ceti formalization of V. P. Havin, A. H. Nersessian, J. Ortega-Cerdà, "Uniform
+    estimates in the Poincaré–Aronszajn theorem on the separation of singularities of analytic
+    functions", J. Anal. Math. 101 (2007), 65–93 (MR2346540).
+
+    Setting. (S₁, S₂) is a bounded separation pair (bs-pair) in the open set O if every bounded analytic
+    function in O \ (S₁ ∪ S₂) is a sum f₁ + f₂ with f_j bounded and analytic in O \ S_j.
+
+    Main results formalized: Aronszajn's theorem; sets of the upper half-plane separated by a corridor
+    g(ξ) ≤ η ≤ (1 + μ)g(ξ) of a Lipschitz function g form a bs-pair (Theorem 4), with explicit solutions of
+    the ∂̄-equation by the formula of P. Jones (Theorem 2, Section 1.5) and by Cauchy integrals with
+    reflected kernels (Sections 1.6, 1.7), and a linear splitting operator; graphs of C^(1+ε) functions
+    tangent at the vertex of a sector are not bs-pairs (Theorems 5 and 6); the complete description of
+    the bs-pairs of arcs of the half-plane that start at one point (Theorem 7); intersections of Jordan
+    domains (Section 3.2); two sequences of discs whose hyperbolic distance tends to zero that form a
+    bs-pair (Theorem 8); and the results of Havin and Nersessian (2001) that the paper uses
+    (localization, preseparation, transversal pairs, the Poincaré pair).
+
+    Techniques. Weak solutions of ∂̄u = ρ and Weyl's lemma; Carleson measures; Riemann maps with
+    Carathéodory's boundary theorem for the lower bound in Jordan cells (Lemma 1); the open mapping
+    theorem for the scheme of Section 2.3; singular integrals over two close graphs with the
+    Sokhotski–Plemelj formulas and the maximum principle; Cauchy integrals on lines between the discs, a
+    logarithmic estimate and Phragmén–Lindelöf for Theorem 8.
+
+    The formalization was directed by an author of the paper (J. Ortega-Cerdà). NOTEBOOK.md records the
+    mistakes, clarifications and simplifications; a corrected version of the paper is
+    fixed/separation_of_singularities_fixed.pdf.
+  authors:
+    - "Claude Opus 5.6 and Claude Sonnet 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Uniform estimates in the Poincaré–Aronszajn theorem on the separation of singularities of analytic functions"
+    authors: ["Victor P. Havin", "Alexander H. Nersessian", "Joaquim Ortega-Cerdà"]
+    id: "J. Anal. Math. 101 (2007), 65–93; MR2346540; doi:10.1007/s11854-007-0003-3"
+    type: "article"
+    location: "the whole paper"
+    relationship: "formalizes"
+    note: >-
+      The printed version is authoritative. Corrections that change a statement or a formula: the
+      coefficient of the contour integral in Section 1.7, the hypothesis of Theorem 7 on the arcs, the
+      condition on the radii and an inclusion in Section 3.3; see NOTEBOOK.md.
+    author_endorsement: "participated"
+  - title: "Bounded separation of singularities of analytic functions"
+    authors: ["Victor P. Havin", "Alexander H. Nersessian"]
+    id: "Entire Functions in Modern Analysis (Tel-Aviv, 1997), Israel Math. Conf. Proc. 15 (2001), 149–171; MR1890536"
+    type: "article"
+    location: "the results quoted in the paper above"
+    relationship: "formalizes"
+    note: "Only the results that the paper above uses: localization, preseparation (Corollary 3.3), transversal pairs, the Poincaré pair; proofs written for this project."
+
+related_formalizations:
+  - id: "https://github.com/joaquimortega/AnalysisToolkit"
+    relationship: "builds-on"
+    note: "Lake dependency (v0.2.0): the Cauchy transform and weak solutions of the ∂̄-equation, Carleson measures."
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Through AnalysisToolkit (commit b1f62893): Cauchy–Pompeiu, the first Cousin problem, Carathéodory's theorem."
+
+classification:
+  arxiv: ["math.CV"]
+  msc2020: ["30H05", "30E20", "30D55"]
+
+status:
+  scope: >-
+    All numbered results (Theorems 1–8, Lemmas 1–2, Examples 1–3), the explicit solutions of Sections
+    1.5–1.7, Section 3.2 and the results of Havin and Nersessian that the paper uses, without literature
+    hypotheses. Not formalized: the remark of the introduction that in the Poincaré situation there is
+    no continuous linear splitting operator (Mitjagin–Henkin; not used), and the results of Havin
+    (2004) that are only mentioned. About 15900 lines in SeparationOfSingularities/ (29 files); no
+    sorry, axiom or native_decide; 47 main theorems checked by lake comparator.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "SepSing.theorem1"
+      file: "SeparationOfSingularities/Aronszajn.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_diff_inter_iff"
+      file: "SeparationOfSingularities/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_image_iff"
+      file: "SeparationOfSingularities/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_of_isCompact"
+      file: "SeparationOfSingularities/Localization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_of_dist_pos"
+      file: "SeparationOfSingularities/Localization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_inter_iff"
+      file: "SeparationOfSingularities/Localization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.poincare_not_isBSPair"
+      file: "SeparationOfSingularities/Poincare.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.polyakov_splitsBoundedly"
+      file: "SeparationOfSingularities/Transversal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_of_isTransversalAt"
+      file: "SeparationOfSingularities/Transversal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.splitsBoundedly_of_isTransversalAt"
+      file: "SeparationOfSingularities/Transversal.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isBSPair_of_exists_bounded_solution"
+      file: "SeparationOfSingularities/Reduction.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem2"
+      file: "SeparationOfSingularities/Jones.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isWeakDbarSol_jonesSolution"
+      file: "SeparationOfSingularities/Jones.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.exists_norm_jonesSolution_le"
+      file: "SeparationOfSingularities/Jones.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem3"
+      file: "SeparationOfSingularities/SeparatedByGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem4"
+      file: "SeparationOfSingularities/SeparatedByGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.example1"
+      file: "SeparationOfSingularities/SeparatedByGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.example2"
+      file: "SeparationOfSingularities/SeparatedByGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.example3"
+      file: "SeparationOfSingularities/SeparatedByGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.sectorSolution_spec"
+      file: "SeparationOfSingularities/SectorSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.isWeakDbarSol_corridorSolution"
+      file: "SeparationOfSingularities/CorridorSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.exists_norm_corridorSolution_le"
+      file: "SeparationOfSingularities/CorridorSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.exists_linearMap_splitting"
+      file: "SeparationOfSingularities/CorridorSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.corridorSolution_printed_unbounded"
+      file: "SeparationOfSingularities/CorridorSolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.Cell.rotundity_le_one"
+      file: "SeparationOfSingularities/Cells.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.Cell.rotundity_eq_one_iff"
+      file: "SeparationOfSingularities/Cells.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.lemma1"
+      file: "SeparationOfSingularities/Cells.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.lemma2"
+      file: "SeparationOfSingularities/NoSplitting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.scheme_2_3_2"
+      file: "SeparationOfSingularities/NoSplitting.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem5"
+      file: "SeparationOfSingularities/TangentGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem6"
+      file: "SeparationOfSingularities/TangentGraphs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem7_I"
+      file: "SeparationOfSingularities/Arcs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem7_IIa"
+      file: "SeparationOfSingularities/Arcs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem7_IIb"
+      file: "SeparationOfSingularities/Arcs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_not_splits_of_not_isBSPair"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_not_splits"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_example"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_splits_of_tangent"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_not_splits_tangent"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_splits"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_example_tangent"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_2_example_splits"
+      file: "SeparationOfSingularities/JordanDomains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem8"
+      file: "SeparationOfSingularities/Discs.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.DiscData.exists_pseudoHyperbolic_bounds"
+      file: "SeparationOfSingularities/Discs/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.theorem7_I_printed_false"
+      file: "SeparationOfSingularities/Errata.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_3_condition_printed_false"
+      file: "SeparationOfSingularities/Errata.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "SepSing.section3_3_inclusion_printed_false"
+      file: "SeparationOfSingularities/Errata.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One coordinator session: design, definitions, statements, a proof document per module, merging,
+        the corrected paper. Four independent referee agents reviewed the scaffold (reviews/rv1–rv4). Each
+        agent worked in its own git worktree with a memory-capped build wrapper; a script checked at
+        every merge that no frozen statement changed.
+      cost:
+        wall_time: "about 4.5 hours, including a pause of about 1.5 hours (usage limit)"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only; Lean builds on one Linux workstation"
+      prompting_notes: >-
+        Guides for implementers and reviewers (blueprint/GUIDE_*.md); statements frozen after review.
+    - method: "agent"
+      models: ["claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: "Implementers: proofs of the reviewed scaffold from the module documents."
+      cost:
+        wall_time: "included above"
+        spend_usd: "subscription-based usage"
+        hardware: "API-only"
+  spend_usd: "subscription-based usage"
+
+fidelity:
+  divergences: >-
+    Functions on a subset of the plane are total functions of which only the values on the subset matter;
+    solutions of the ∂̄-equation are weak solutions. Theorem 4 is stated for relatively closed subsets of any
+    open O in the half-plane. Theorem 7 assumes that the trajectories are disjoint; Theorem 5 and 6 that 0
+    is not in O (the hypotheses of the paper force both). Section 1.7 has the corrected coefficient. In the
+    formula of Section 1.5 the exponent may contain any majorant of |ρ|. Transversality in the results of
+    2001 is stated with cones instead of tangents of arcs. Proofs differ from the paper where boundary
+    values are avoided: Lemma 1 (images of circles under the Riemann map) and Theorem 8 (lines between
+    the discs).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude Opus 5.6 referee agents (reviews/rv1–rv4)"
+    - "Joaquim Ortega-Cerdà (author of the source; direction)"
+  notes: >-
+    The definitions, all statements and the proof documents were reviewed before implementation, with
+    Lean tests and numerics. The main statements are checked by lake comparator against the
+    self-contained SepSingChallenge.lean.
+
+alignment:
+  namespace: "SepSing"
+  note: "Definitions: SeparationOfSingularities/Defs.lean. Correspondence with the paper: README.md."
+
+acknowledgements: >-
+  Mathlib; Tau Ceti (TauCetiProject); leanprover/comparator; the formalization.yaml schema of the
+  mathlib-initiative.
