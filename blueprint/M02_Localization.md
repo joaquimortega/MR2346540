@@ -28,3 +28,8 @@ Useful private form: *if `κ` is smooth with compact support, `S₁ ⊆ interior
 **isBSPair_inter_iff.** ⇐ is `inter`. ⇒: `k = Clos S₁ ∩ Clos S₂` is compact (`Clos S₁` is). Take `κ` (`IsCompact.exists_contDiff_cutoff`) smooth with compact support, `κ = 1` near `k`, `tsupport κ ⊆ interior v`. Preseparation: `f = T + r`.
 `T ∈ H^∞(O \ (S ∩ tsupport κ)) ⊆ H^∞(O \ ((S₁ ∩ v) ∪ (S₂ ∩ v)))`: split by hypothesis, the parts are in `H^∞(O \ (S_j ∩ v)) ⊆ H^∞(O \ S_j)`.
 `r ∈ H^∞(O \ (S₁' ∪ S₂'))`, `S_j' = S_j \ interior{κ = 1}`: relatively closed, `Clos S₁' ∩ Clos S₂' ⊆ k \ interior{κ=1} = ∅`, `Clos S₁'` is compact and `Clos S₂'` closed, so the distance is positive: `isBSPair_of_dist_pos`. Add the splittings.
+
+## Implementation notes
+* `exists_norm_cauchyTransform_le`: `R` is replaced by `max R 1`, so the case `R ≤ 0` needs no separate argument.
+* `exists_preseparation`: on `O \ S` only `T` is treated by the weak equation; `r = f - T` there is then holomorphic.
+* Private helpers in `Localization.lean`: `isBSPair_of_cutoff` (the private form above), `isHInf_piecewise` (one summand of `IsBSPair.inter`), `exists_pos_forall_le_dist` (positive distance).
