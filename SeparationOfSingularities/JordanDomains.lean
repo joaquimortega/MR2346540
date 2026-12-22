@@ -704,14 +704,15 @@ private theorem isRelClosed_sdiff_of_isOpen {O G : Set ℂ} (hG : IsOpen G) :
 
 /-- **Section 3.2, Figure 8, positive case.** Let `G₁, G₂ ⊆ ℂ⁺` be bounded open sets such that near
 the origin the complement of `G₁` in `G₁ ∪ G₂` is below the graph of `φ₁` and the complement of `G₂`
-is above the graph of `φ₂` or in `Re z ≤ 0`, where `0 < φ₁ < φ₂` and `φ_j(0) = φ_j'(0) = 0`; let the
-origin be the only common point of the closures of these complements. If `liminf_{x → 0} (φ₂ - φ₁) /
-φ₁ > 0`, every function of `H^∞(G₁ ∩ G₂)` splits. -/
+is above the graph of `φ₂` or in `Re z ≤ 0`, where `φ₁ > 0` and `φ_j(0) = φ_j'(0) = 0`; let the
+origin be the only common point of the closures of these complements. If
+`liminf_{x → 0} (φ₂ - φ₁) / φ₁ > 0`, every function of `H^∞(G₁ ∩ G₂)` splits. (The hypothesis
+`φ₁ < φ₂` of the paper follows near the origin.) -/
 theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
     (hG₁C : G₁ ⊆ upperHalfPlaneSet) (hG₂C : G₂ ⊆ upperHalfPlaneSet)
     (hb₁ : Bornology.IsBounded G₁) (hb₂ : Bornology.IsBounded G₂) {φ₁ φ₂ : ℝ → ℝ} {b R : ℝ}
     (hb : 0 < b) (hR : 0 < R) (hφ₁ : IsFlatAtZero φ₁ b) (hφ₂ : IsFlatAtZero φ₂ b)
-    (hpos : ∀ t ∈ Ioc 0 b, 0 < φ₁ t) (hlt : ∀ t ∈ Ioc 0 b, φ₁ t < φ₂ t)
+    (hpos : ∀ t ∈ Ioc 0 b, 0 < φ₁ t)
     (hcl : closure (G₂ \ G₁) ∩ closure (G₁ \ G₂) ⊆ {0})
     (h₁ : ∀ z ∈ (G₂ \ G₁) ∩ ball 0 R, 0 < z.re ∧ z.im ≤ φ₁ z.re)
     (h₂ : ∀ z ∈ (G₁ \ G₂) ∩ ball 0 R, 0 < z.re → φ₂ z.re ≤ z.im)
@@ -731,12 +732,11 @@ theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
     exact disjoint_sdiff_sdiff
   have hbd₁ : Bornology.IsBounded ((G₁ ∪ G₂) \ G₁) := e₁ ▸ hb₂.subset sdiff_subset
   have hbd₂ : Bornology.IsBounded ((G₁ ∪ G₂) \ G₂) := e₂ ▸ hb₁.subset sdiff_subset
-  obtain ⟨l, hl, hle⟩ := exists_mul_le_on_Ioc hb hφ₁.contDiffOn.continuousOn
-    hφ₂.contDiffOn.continuousOn hpos hlt hlim
-  set ρ := min R b / 2
-  have hρ0 : 0 < ρ := half_pos (lt_min hR hb)
-  have hρR : ρ < R := (half_lt_self (lt_min hR hb)).trans_le (min_le_left _ _)
-  have hρb : ρ ≤ b := (half_le_self (lt_min hR hb).le).trans (min_le_right _ _)
+  obtain ⟨l, u, hl, hu, hub, hle⟩ := exists_mul_le_of_liminf_pos hb hpos hlim
+  set ρ := min R u / 2
+  have hρ0 : 0 < ρ := half_pos (lt_min hR hu)
+  have hρR : ρ < R := (half_lt_self (lt_min hR hu)).trans_le (min_le_left _ _)
+  have hρu : ρ ≤ u := (half_le_self (lt_min hR hu).le).trans (min_le_right _ _)
   set v : Set ℂ := closedBall 0 ρ
   have hk : closure ((G₁ ∪ G₂) \ G₁) ∩ closure ((G₁ ∪ G₂) \ G₂) ⊆ interior v := by
     rw [e₁, e₂]
@@ -747,12 +747,14 @@ theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
     rintro S ⟨C, hC, rfl⟩
     exact ⟨C ∩ v, hC.inter isClosed_closedBall, inter_assoc _ _ _⟩
   obtain ⟨L, hL₁, hL₂⟩ := exists_lipschitzOnWith_two hφ₁.contDiffOn hφ₂.contDiffOn
-  have hre : ∀ z ∈ v, z.re ≤ b ∧ z ∈ ball (0 : ℂ) R := fun z hz ↦
-    ⟨(re_le_norm z).trans ((mem_closedBall_zero_iff.1 hz).trans hρb),
+  have hI : Icc 0 u ⊆ Icc 0 b := Icc_subset_Icc_right hub
+  have hre : ∀ z ∈ v, z.re ≤ u ∧ z ∈ ball (0 : ℂ) R := fun z hz ↦
+    ⟨(re_le_norm z).trans ((mem_closedBall_zero_iff.1 hz).trans hρu),
       closedBall_subset_ball hρR hz⟩
   refine isBSPair_of_graphs hO (union_subset hG₁C hG₂C) (hrcv _ hrc₁) (hrcv _ hrc₂)
-    (hbd₁.subset inter_subset_left) (hbd₂.subset inter_subset_left) hb hL₁ hL₂ hφ₁.map_zero
-    hφ₂.map_zero hpos hl hle (fun z hz ↦ ?_) (fun z hz ↦ ?_)
+    (hbd₁.subset inter_subset_left) (hbd₂.subset inter_subset_left) hu (hL₁.mono hI)
+    (hL₂.mono hI) hφ₁.map_zero hφ₂.map_zero (fun t ht ↦ hpos t ⟨ht.1, ht.2.trans hub⟩) hl hle
+    (fun z hz ↦ ?_) (fun z hz ↦ ?_)
   · have := h₁ z ⟨e₁ ▸ hz.1, (hre z hz.2).2⟩
     exact ⟨⟨this.1, (hre z hz.2).1⟩, this.2⟩
   · rcases le_or_gt z.re 0 with h | h

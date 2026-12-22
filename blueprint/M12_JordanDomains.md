@@ -21,4 +21,4 @@ Lipschitz) for `S_j∩v`; `isBSPair_iff_splitsBoundedly`.
 ## Implementation notes
 * Jordan domains: the square and the triangle are one parameter set `{0 ≤ x ≤ 1, 0 ≤ y ≤ c + (1−c)x}`, `c = 1` if `α(0) < β(0)` and `c = 0` if `α(0) = β(0)`, with the map `x + i(α(x) + y/(c+(1−c)x)·(β(x)−α(x)))`.
 * The general argument does not need `S₁`, `S₂` disjoint. If `max(r,0) < R` fails, then `S₁ = S₂ = ∅`, treated separately.
-* `section3_2_splits_of_tangent`: the hypothesis `φ₁ < φ₂` is logically redundant. It is used to get `φ₂−φ₁ ≥ λφ₁` on all of `(0,b]` as written above, but `liminf > 0` and `φ₁ > 0` give this near `0`, which would suffice.
+* `section3_2_splits_of_tangent`: the hypothesis `φ₁ < φ₂` of the paper follows near `0` from `liminf > 0` and `φ₁ > 0`, which is enough; it was removed after the review.

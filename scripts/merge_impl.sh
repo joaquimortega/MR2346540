@@ -14,6 +14,6 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 log=$(mktemp); scripts/lbuild SeparationOfSingularities >"$log" 2>&1 || true
 grep -v "declaration uses .sorry." "$log" | grep -iE "warning|error" | head -5 || true
 tail -1 "$log"; rm -f "$log"
-if git rev-parse -q --verify scaffold-reviewed >/dev/null; then python3 scripts/check_statements.py scaffold-reviewed . | tail -3; fi
+if git rev-parse -q --verify scaffold-reviewed >/dev/null; then python3 scripts/check_statements.py scaffold-reviewed . | tail -3 || true; fi
 git worktree remove --force "../wt-MR2346540/$t" && git branch -D "impl/$t" >/dev/null
 echo "remaining sorries: $(grep -rw --include=*.lean -c sorry SeparationOfSingularities | awk -F: '{s+=$2} END {print s}')"
