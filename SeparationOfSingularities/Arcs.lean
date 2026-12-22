@@ -538,12 +538,7 @@ private theorem isBSPair_graphs {φ₁ φ₂ : ℝ → ℝ} {b : ℝ} (hb : 0 < 
   have hT₂ := isCompact_insert_graph hc0.le h₂.toIsFlatAtZero
   have hs₁ := graphPt_image_subset hp₁
   have hs₂ := graphPt_image_subset hp₂
-  have hd : Disjoint (graphPt φ₁ '' Ioc 0 b) (graphPt φ₂ '' Ioc 0 b) := by
-    rw [Set.disjoint_left]
-    rintro z ⟨t, ht, rfl⟩ ⟨s, -, hs⟩
-    have h1 : s = t := by simpa [graphPt] using congrArg Complex.re hs
-    have h2 : φ₂ t = φ₁ t := by simpa [graphPt, h1] using congrArg Complex.im hs
-    exact hne t ht h2.symm
+  have hd := disjoint_graphPt_image hne
   have hgerm : ∀ φ : ℝ → ℝ, graphPt φ '' Ioc 0 b ∩ closedBall 0 c ⊆ graphPt φ '' Ioc 0 c := by
     rintro φ z ⟨⟨t, ht, rfl⟩, hz⟩
     refine ⟨t, ⟨ht.1, ?_⟩, rfl⟩

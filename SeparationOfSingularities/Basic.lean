@@ -173,6 +173,15 @@ theorem isRelClosed_iff (hO : IsOpen O) : IsRelClosed S O ↔ S ⊆ O ∧ IsOpen
 @[simp] lemma graphPt_im (φ : ℝ → ℝ) (t : ℝ) : (graphPt φ t).im = φ t := by
   simp [graphPt]
 
+/-- The graphs of two functions that are different at every point of `T` are disjoint over `T`. -/
+theorem disjoint_graphPt_image {φ₁ φ₂ : ℝ → ℝ} {T : Set ℝ} (h : ∀ t ∈ T, φ₁ t ≠ φ₂ t) :
+    Disjoint (graphPt φ₁ '' T) (graphPt φ₂ '' T) := by
+  rw [Set.disjoint_left]
+  rintro z ⟨t, ht, rfl⟩ ⟨s, -, hs⟩
+  have h1 : s = t := by simpa using congrArg Complex.re hs
+  have h2 : φ₂ t = φ₁ t := by simpa [h1] using congrArg Complex.im hs
+  exact h t ht h2.symm
+
 /-- The sector `A_k` is open. -/
 lemma isOpen_sector (k : ℝ) : IsOpen (sector k) :=
   (isOpen_lt continuous_const Complex.continuous_re).inter

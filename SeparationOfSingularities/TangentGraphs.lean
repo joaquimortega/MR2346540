@@ -62,9 +62,7 @@ private theorem exists_cell_of_convex {U : Set ℂ} (hU : IsOpen U) (hc : Convex
 
 /-- The triangle `A_k ∩ {Re ζ < 3x}` is open. -/
 private theorem isOpen_triangle (k x : ℝ) : IsOpen (sector k ∩ {z | z.re < 3 * x}) :=
-  ((isOpen_lt continuous_const continuous_re).inter
-    (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter
-    (isOpen_lt continuous_re continuous_const)
+  (isOpen_sector k).inter (isOpen_lt continuous_re continuous_const)
 
 /-- The frontier of the triangle `A_k ∩ {Re ζ < 3x}` lies on its three sides. -/
 private theorem frontier_triangle_subset {x : ℝ} (hk : 0 < k) (hx : 0 < x) :
@@ -465,15 +463,6 @@ private theorem not_isBSPair_of_arcs {S₁ S₂ : Set ℂ} {ψ₁ ψ₂ : ℝ �
     rw [← mul_assoc, one_div_mul_cancel Real.two_pi_pos.ne', one_mul] at this
     linarith
 
-/-- The graphs of `φ₁ < φ₂` are disjoint. -/
-private theorem disjoint_graphPt_image (hlt : ∀ t ∈ Ioc 0 b, φ₁ t < φ₂ t) :
-    Disjoint (graphPt φ₁ '' Ioc 0 b) (graphPt φ₂ '' Ioc 0 b) := by
-  rw [Set.disjoint_left]
-  rintro z ⟨t, ht, rfl⟩ ⟨s, -, hs⟩
-  have h1 : s = t := by simpa [graphPt] using congrArg Complex.re hs
-  have h2 : φ₂ t = φ₁ t := by simpa [graphPt, h1] using congrArg Complex.im hs
-  exact (hlt t ht).ne' h2
-
 /-- An arc of the graph of an extension of `φ` lies in the graph of `φ`. -/
 private theorem graphArc_subset_image {φ ψ : ℝ → ℝ} {b' x X : ℝ} (he : EqOn ψ φ (Icc 0 b'))
     (hb : b' ≤ b) (hx : 0 < x) (hX : X ≤ b') : graphArc ψ x X ⊆ graphPt φ '' Ioc 0 b := by
@@ -506,7 +495,7 @@ private theorem graphArc_subset_triangle {ψ : ℝ → ℝ} {x : ℝ} (hk : 0 < 
   have h1 : |ψ t| < k * t := (h t ht).trans_lt (mul_lt_mul_of_pos_right (half_lt_self hk) ht0)
   refine ⟨⟨by simpa [graphPt] using ht0, by simpa [graphPt] using h1⟩, ?_⟩
   change (graphPt ψ t).re < 3 * x
-  have : (graphPt ψ t).re = t := by simp [graphPt]
+  have : (graphPt ψ t).re = t := graphPt_re ψ t
   linarith [ht.2]
 
 /-- **Theorem 5.** Let `S_j` be the graph over `(0, b]` of `φ_j`, where `φ₁ < φ₂` on `(0, b]`, `φ_j`
@@ -524,7 +513,8 @@ theorem theorem5 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
   have h02 : ψ₂ 0 = 0 := (he₂ (left_mem_Icc.2 hb'.le)).trans hφ₂.map_zero
   obtain ⟨c, hc, hcell⟩ := exists_sector_cell hk
   refine not_isBSPair_of_arcs (L := b') hO (isRelClosed_graph hφ₁.toIsFlatAtZero h0 h₁)
-    (isRelClosed_graph hφ₂.toIsFlatAtZero h0 h₂) (disjoint_graphPt_image hlt) hε hψ₁ hψ₂ hc
+    (isRelClosed_graph hφ₂.toIsFlatAtZero h0 h₂)
+    (disjoint_graphPt_image fun t ht ↦ (hlt t ht).ne) hε hψ₁ hψ₂ hc
     fun η hη ↦ ?_
   set e := min (η / 4) (1 / 16)
   have he0 : 0 < e := lt_min (by positivity) (by norm_num)
@@ -571,7 +561,7 @@ theorem theorem5 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
   · have hA : |(graphPt ψ₁ x).im| ≤ k * x / 2 := by
       have := hk1 x ⟨le_rfl, by linarith⟩
       simpa [graphPt, div_mul_eq_mul_div] using this
-    obtain ⟨g, hg1, hg2, hg3⟩ := hcell x (graphPt ψ₁ x) hx0 (by simp [graphPt]) hA
+    obtain ⟨g, hg1, hg2, hg3⟩ := hcell x (graphPt ψ₁ x) hx0 (graphPt_re ψ₁ x) hA
     refine ⟨g, hg2, ?_, ?_, hg3⟩
     · exact hg1 ▸ fun z hz ↦ hOk ⟨hz.1, triangle_subset_ball hxR hz⟩
     · exact hg1 ▸ graphArc_subset_triangle hk hx0 hk1
@@ -601,8 +591,8 @@ private theorem graphArc_subset_square {ψ : ℝ → ℝ} {ε H x : ℝ} (hψ : 
   rw [Real.norm_eq_abs, Real.norm_of_nonneg (sub_nonneg.2 ht.1), abs_le] at hmvt
   have := ht.1
   have := ht.2
-  have hre : (graphPt ψ t).re = t := by simp [graphPt]
-  have him : (graphPt ψ t).im = ψ t := by simp [graphPt]
+  have hre : (graphPt ψ t).re = t := graphPt_re ψ t
+  have him : (graphPt ψ t).im = ψ t := graphPt_im ψ t
   refine ⟨?_, ?_⟩
   · change (graphPt ψ t).re ∈ Ioo (x - ψ x) (x + ψ x)
     rw [hre]
@@ -659,7 +649,8 @@ theorem theorem6 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
   have h02 : ψ₂ 0 = 0 := (he₂ (left_mem_Icc.2 hb'.le)).trans hφ₂.map_zero
   obtain ⟨c, hc, hcell⟩ := exists_square_cell
   refine not_isBSPair_of_arcs (L := b') hO (isRelClosed_graph hφ₁.toIsFlatAtZero h0 h₁)
-    (isRelClosed_graph hφ₂.toIsFlatAtZero h0 h₂) (disjoint_graphPt_image hlt) hε hψ₁ hψ₂ hc
+    (isRelClosed_graph hφ₂.toIsFlatAtZero h0 h₂)
+    (disjoint_graphPt_image fun t ht ↦ (hlt t ht).ne) hε hψ₁ hψ₂ hc
     fun η hη ↦ ?_
   set e := min (η / 4) (1 / 16)
   have he0 : 0 < e := lt_min (by positivity) (by norm_num)
@@ -712,7 +703,7 @@ theorem theorem6 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
       exact ⟨(hD₁ s ⟨hs0, hs.2.trans (hX2.trans hδ1)⟩).trans (min_le_right _ _),
         hD₂ s ⟨hs0, hs.2.trans (hX2.trans hδ2)⟩⟩
   · obtain ⟨g, hg1, hg2, hg3⟩ := hcell (graphPt ψ₁ x) r hr0
-    have hre : (graphPt ψ₁ x).re = x := by simp [graphPt]
+    have hre : (graphPt ψ₁ x).re = x := graphPt_re ψ₁ x
     have him : (graphPt ψ₁ x).im = r := by simp [graphPt, hr]
     rw [hre, him, sub_self] at hg1
     refine ⟨g, hg2, ?_, ?_, hg3⟩
