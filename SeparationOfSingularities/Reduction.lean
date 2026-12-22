@@ -7,7 +7,6 @@ module
 
 public import AnalysisToolkit.Complex.WeakDbar
 public import SeparationOfSingularities.Basic
-import TauCeti.Analysis.Calculus.Rademacher
 
 /-!
 # Reduction to a `∂̄`-problem (Section 1.1)

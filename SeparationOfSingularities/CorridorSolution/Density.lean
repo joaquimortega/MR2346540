@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SeparationOfSingularities.CorridorSolution.Defs
-import TauCeti.Analysis.Complex.Pompeiu.Pointwise
 
 /-!
 # Section 1.7: the density on the corridor
