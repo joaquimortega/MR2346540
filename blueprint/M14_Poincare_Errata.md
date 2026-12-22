@@ -7,3 +7,6 @@ Not a bs-pair: `S₁ = {is : 0 < s ≤ 2}`, `S₂ = {x + iy : x = y(y−1)², 0 
 With `z = i + iw`, `w = t + iφ`: `iw = it − φ`; so `φ = 0` and `φ = −(1+t)t²`. `isBSPair_image_iff` with this affine map, `O' = {w : i+iw ∈ ℂ⁺, w ≠ 0} = {Re w > −1} \ {0} ⊇ A_1`. `theorem5` with `φ₁ = −(1+t)t² < φ₂ = 0`. Contradiction.
 **section3_3_condition_printed_false**: `ξ_{n+1} − ξ_n < 0`, so the minimum is negative.
 **section3_3_inclusion_printed_false**: `g = id`, `b = 1`, `ξ_n = 100⁻ⁿ`, `r_n = (49/100)·200⁻ⁿ`: `r_n/g(ξ_n) = 0.49·2⁻ⁿ`; `r_n ≤ 0.49·100⁻ⁿ < 0.495·100⁻ⁿ = (ξ_n−ξ_{n+1})/2`, and `r_{n+1}` is smaller. The point `z = 1 + i + (49/100)(−4/5 + (3/5)i) = 0.608 + 1.294i` of `B_0` has `Im z ≥ 2 Re z = 1.216`.
+
+## Implementation notes
+The proofs follow the text. `theorem7_I_printed_false` also imports `Localization` (for `IsBSPair.inter`).

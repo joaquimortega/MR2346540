@@ -17,3 +17,8 @@ Lipschitz) for `S_j∩v`; `isBSPair_iff_splitsBoundedly`.
 **section3_2_example_tangent.** `φ₁ = x²`, `φ₂ = x²+x³`, `H = 3`; quotient `x → 0`. `isJordanDomain_between` for `(0, φ₂)`, `(φ₁, 3)`, `(φ₁, φ₂)`.
 **section3_2_splits.** `O = G₁∪G₂ = {0<x<1, 0<y<H}` , `S₁ = O\G₁ = {y ≥ φ₂}`, `S₂ = O\G₂ = {y ≤ φ₁}`; relatively closed, bounded. `liminf > 0` gives `φ₂−φ₁ ≥ λφ₁` on `(0,b]`, and on `[b,1]` by compactness with another `λ`. `isBSPair_of_graphs` for `(S₂, S₁)` in `O ⊆ ℂ⁺`, `b = 1`; `isBSPair_iff_splitsBoundedly`, `symm`.
 **section3_2_example_splits**: `φ₁ = x²`, `φ₂ = 2x²`, `H = 2`; the quotient is `1`.
+
+## Implementation notes
+* Jordan domains: the square and the triangle are one parameter set `{0 ≤ x ≤ 1, 0 ≤ y ≤ c + (1−c)x}`, `c = 1` if `α(0) < β(0)` and `c = 0` if `α(0) = β(0)`, with the map `x + i(α(x) + y/(c+(1−c)x)·(β(x)−α(x)))`.
+* The general argument does not need `S₁`, `S₂` disjoint. If `max(r,0) < R` fails, then `S₁ = S₂ = ∅`, treated separately.
+* `section3_2_splits_of_tangent`: the hypothesis `φ₁ < φ₂` is logically redundant. It is used to get `φ₂−φ₁ ≥ λφ₁` on all of `(0,b]` as written above, but `liminf > 0` and `φ₁ > 0` give this near `0`, which would suffice.
