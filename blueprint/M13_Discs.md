@@ -28,7 +28,9 @@ bounded parts of `ℂ \ A_3⁺`, and at `∞`. The same for `f₋` off the refle
 ## Implementation notes
 * The file is split: `Discs/Basic.lean` (data, `isRelClosed`, the pseudo-hyperbolic distances), `Discs/Cauchy.lean` (singular part, vertical lines, (42), Phragmén–Lindelöf), `Discs.lean` (Theorem 8).
 * The singular parts are circle integrals; `p`, `q` are defined with a radius that depends on the point.
-* The discs `B_n` and `B̄_n` are one family indexed by `ℕ ⊕ ℕ`.
+* The discs `B_n` and `B̄_n` are one family indexed by `ℕ ⊕ ℕ`; `DiscData.antitone_add_r`, `antitone_sub_r` say that
+  their ends decrease, `DiscData.summable_bound` that `∑ M r_i/δ` converges, `SingularParts.differentiableOn_side` that the
+  two sums `f₊`, `f₋` are analytic off their discs.
 * In `A_3` the boundary half-lines lie outside the discs, so `f₁` is bounded there directly; no continuity argument is needed.
 * (41) is obtained from `ball ζ_n (min (g ξ_n) (ξ_n/2)) ⊆ A_3⁺`, so `dist(ζ, B_n) ≥ min(g ξ_n, ξ_n/2) − r_n` for `ζ ∉ A_3⁺`.
 * In the bounds of the pseudo-hyperbolic distance the constant is `c = c₀/3` (`|z + w̄| ≤ 5ξ_n`).

@@ -9,4 +9,4 @@ With `z = i + iw`, `w = t + iφ`: `iw = it − φ`; so `φ = 0` and `φ = −(1+
 **section3_3_inclusion_printed_false**: `g = id`, `b = 1`, `ξ_n = 100⁻ⁿ`, `r_n = (49/100)·200⁻ⁿ`: `r_n/g(ξ_n) = 0.49·2⁻ⁿ`; `r_n ≤ 0.49·100⁻ⁿ < 0.495·100⁻ⁿ = (ξ_n−ξ_{n+1})/2`, and `r_{n+1}` is smaller. The point `z = 1 + i + (49/100)(−4/5 + (3/5)i) = 0.608 + 1.294i` of `B_0` has `Im z ≥ 2 Re z = 1.216`.
 
 ## Implementation notes
-The proofs follow the text. `theorem7_I_printed_false` also imports `Localization` (for `IsBSPair.inter`).
+The proofs follow the text. The criteria for arcs and for condition (17) are those of `Arcs`. `theorem7_I_printed_false` also imports `Localization` (for `IsBSPair.inter`).

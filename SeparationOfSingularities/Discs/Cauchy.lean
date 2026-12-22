@@ -19,6 +19,14 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 The singular part of a bounded function at a disc, the Cauchy formula over vertical lines, the
 estimate (42) and the weak form of the Phragmén–Lindelöf theorem.
+
+## Main results
+
+* `exists_singular_part`: the decomposition of a bounded function in an annulus, with its bound.
+* `eq_integral_verticalLine`, `integral_verticalLine_eq_zero`: the Cauchy formula (38) in a
+  half-plane.
+* `exists_norm_integral_verticalLine_le`: the estimate (42).
+* `norm_le_of_log_growth_sector`: the Phragmén–Lindelöf step.
 -/
 
 @[expose] public noncomputable section
@@ -177,7 +185,6 @@ private lemma circleCauchy_sub_eq (hf : DifferentiableOn ℂ f (ball c R \ close
   have hout : ∮ w in C(c, t), (w - z)⁻¹ = 2 * π * I :=
     circleIntegral.integral_sub_inv_of_mem_ball (mem_ball_iff_norm.2 hzt)
   have hin : ∮ w in C(c, s), (w - z)⁻¹ = 0 := by
-    have := circleIntegral_annulus_eq (G := fun w ↦ (w - z)⁻¹) (c := z) (s := 1) (t := 1)
     refine DiffContOnCl.circleIntegral_eq_zero (hr.trans hs).le ?_
     refine DifferentiableOn.diffContOnCl fun w hw ↦ ?_
     refine ((differentiableAt_id.sub_const z).inv
@@ -283,39 +290,45 @@ theorem exists_singular_part {f : ℂ → ℂ} {c : ℂ} {r R M : ℝ} (hr : 0 <
 
 /-! ### Cauchy integrals over vertical lines -/
 
+/-- A function analytic in `Re z ≥ e` and `O(|z|⁻²)` is integrable on the line `Re z = e`. -/
+private lemma integrable_line_of_decay {G : ℂ → ℂ} {e C R₀ : ℝ}
+    (hG : ∀ z : ℂ, e ≤ z.re → DifferentiableAt ℂ G z)
+    (hC : ∀ z : ℂ, e ≤ z.re → R₀ ≤ ‖z‖ → ‖G z‖ ≤ C / ‖z‖ ^ 2) :
+    Integrable fun y : ℝ ↦ G (e + y * I) := by
+  have hcont : Continuous fun y : ℝ ↦ G (e + y * I) :=
+    continuous_iff_continuousAt.2 fun y ↦ (hG _ (by simp)).continuousAt.comp
+      (f := fun y : ℝ ↦ (e : ℂ) + y * I) (by fun_prop)
+  refine hcont.locallyIntegrable.integrable_of_isBigO_cocompact
+    (g := fun y : ℝ ↦ (1 + y ^ 2)⁻¹) ?_ (integrable_inv_one_add_sq.integrableAtFilter _)
+  refine Asymptotics.IsBigO.of_bound (2 * |C|) ?_
+  have hev : ∀ᶠ y : ℝ in cocompact ℝ, max R₀ 1 ≤ ‖y‖ :=
+    tendsto_norm_cocompact_atTop.eventually_ge_atTop _
+  filter_upwards [hev] with y hy
+  have hyz : ‖y‖ ≤ ‖(e : ℂ) + y * I‖ := by
+    refine le_trans ?_ (abs_im_le_norm _)
+    simp
+  have h1 : (1 : ℝ) ≤ ‖y‖ := (le_max_right _ _).trans hy
+  have hsq : y ^ 2 = ‖y‖ ^ 2 := by rw [Real.norm_eq_abs, sq_abs]
+  refine (hC _ (by simp) (((le_max_left _ _).trans hy).trans hyz)).trans ?_
+  have hn : ‖(1 + y ^ 2 : ℝ)⁻¹‖ = (1 + ‖y‖ ^ 2)⁻¹ := by
+    rw [Real.norm_of_nonneg (by positivity), hsq]
+  have h2 : (1 + ‖y‖ ^ 2) ≤ 2 * ‖(e : ℂ) + y * I‖ ^ 2 := by
+    nlinarith [norm_nonneg y]
+  rw [hn, ← div_eq_mul_inv]
+  have h3 : (0 : ℝ) < ‖(e : ℂ) + y * I‖ ^ 2 := by
+    have : (0 : ℝ) < ‖(e : ℂ) + y * I‖ := lt_of_lt_of_le one_pos (h1.trans hyz)
+    positivity
+  rw [div_le_div_iff₀ h3 (by positivity)]
+  calc C * (1 + ‖y‖ ^ 2) ≤ |C| * (2 * ‖(e : ℂ) + y * I‖ ^ 2) :=
+        mul_le_mul (le_abs_self C) h2 (by positivity) (abs_nonneg C)
+    _ = 2 * |C| * ‖(e : ℂ) + y * I‖ ^ 2 := by ring
+
 /-- A function analytic in `Re z ≥ e` and `O(|z|⁻²)` has integral zero over the line `Re z = e`. -/
 private lemma integral_line_eq_zero_of_decay {G : ℂ → ℂ} {e C R₀ : ℝ}
     (hG : ∀ z : ℂ, e ≤ z.re → DifferentiableAt ℂ G z)
     (hC : ∀ z : ℂ, e ≤ z.re → R₀ ≤ ‖z‖ → ‖G z‖ ≤ C / ‖z‖ ^ 2) :
     Integrable (fun y : ℝ ↦ G (e + y * I)) ∧ ∫ y : ℝ, G (e + y * I) = 0 := by
-  have hcont : Continuous fun y : ℝ ↦ G (e + y * I) :=
-    continuous_iff_continuousAt.2 fun y ↦ (hG _ (by simp)).continuousAt.comp
-      (f := fun y : ℝ ↦ (e : ℂ) + y * I) (by fun_prop)
-  have hint : Integrable fun y : ℝ ↦ G (e + y * I) := by
-    refine hcont.locallyIntegrable.integrable_of_isBigO_cocompact
-      (g := fun y : ℝ ↦ (1 + y ^ 2)⁻¹) ?_ (integrable_inv_one_add_sq.integrableAtFilter _)
-    refine Asymptotics.IsBigO.of_bound (2 * |C|) ?_
-    have hev : ∀ᶠ y : ℝ in cocompact ℝ, max R₀ 1 ≤ ‖y‖ :=
-      tendsto_norm_cocompact_atTop.eventually_ge_atTop _
-    filter_upwards [hev] with y hy
-    have hyz : ‖y‖ ≤ ‖(e : ℂ) + y * I‖ := by
-      refine le_trans ?_ (abs_im_le_norm _)
-      simp
-    have h1 : (1 : ℝ) ≤ ‖y‖ := (le_max_right _ _).trans hy
-    have hsq : y ^ 2 = ‖y‖ ^ 2 := by rw [Real.norm_eq_abs, sq_abs]
-    refine (hC _ (by simp) (((le_max_left _ _).trans hy).trans hyz)).trans ?_
-    have hn : ‖(1 + y ^ 2 : ℝ)⁻¹‖ = (1 + ‖y‖ ^ 2)⁻¹ := by
-      rw [Real.norm_of_nonneg (by positivity), hsq]
-    have h2 : (1 + ‖y‖ ^ 2) ≤ 2 * ‖(e : ℂ) + y * I‖ ^ 2 := by
-      nlinarith [norm_nonneg y]
-    rw [hn, ← div_eq_mul_inv]
-    have h3 : (0 : ℝ) < ‖(e : ℂ) + y * I‖ ^ 2 := by
-      have : (0 : ℝ) < ‖(e : ℂ) + y * I‖ := lt_of_lt_of_le one_pos (h1.trans hyz)
-      positivity
-    rw [div_le_div_iff₀ h3 (by positivity)]
-    calc C * (1 + ‖y‖ ^ 2) ≤ |C| * (2 * ‖(e : ℂ) + y * I‖ ^ 2) :=
-          mul_le_mul (le_abs_self C) h2 (by positivity) (abs_nonneg C)
-      _ = 2 * |C| * ‖(e : ℂ) + y * I‖ ^ 2 := by ring
+  have hint := integrable_line_of_decay hG hC
   refine ⟨hint, ?_⟩
   have hlim : Tendsto (fun T : ℝ ↦ ∫ y in (-T)..T, G (e + y * I)) atTop
       (𝓝 (∫ y : ℝ, G (e + y * I))) :=
@@ -509,7 +522,7 @@ other side of the line. -/
 theorem integral_verticalLine_eq_zero {p : ℂ → ℂ} {e e' M : ℝ} (he : e < e')
     (hp : DifferentiableOn ℂ p {z | z.re < e'}) (hM : ∀ z : ℂ, z.re < e' → ‖p z‖ ≤ M / (1 + ‖z‖))
     {ζ : ℂ} (hζ : e < ζ.re) : ∫ y : ℝ, p (e + y * I) * I / ((e + y * I) - ζ) = 0 := by
-  set e₁ : ℝ := min e' ((e + ζ.re) / 2) 
+  set e₁ : ℝ := min e' ((e + ζ.re) / 2)
   have h1 : e < e₁ := lt_min he (by linarith)
   have h2 : e₁ < ζ.re := (min_le_right _ _).trans_lt (by linarith)
   have h3 : e₁ ≤ e' := min_le_left _ _
@@ -681,6 +694,24 @@ theorem exists_norm_integral_verticalLine_le (R : ℝ) :
   have h6 : 0 ≤ 2 * M * (2 + |R|) * π * |Real.log s| := by positivity
   nlinarith [h5, h6]
 
+/-- The sector `A_k` is open. -/
+lemma isOpen_sector (k : ℝ) : IsOpen (sector k) :=
+  (isOpen_lt continuous_const continuous_re).inter
+    (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))
+
+/-- A nonzero point of the closed sector `|Im z| ≤ k Re z`, divided by `R > 0`, is in the slit
+plane. -/
+private lemma div_mem_slitPlane_of_abs_im_le {k R : ℝ} (hk : 0 < k) (hR : 0 < R) {z : ℂ}
+    (h1 : |z.im| ≤ k * z.re) (hz0 : z ≠ 0) : z / R ∈ slitPlane := by
+  refine Or.inl ?_
+  rw [div_ofReal_re]
+  refine div_pos (lt_of_not_ge fun hre ↦ hz0 ?_) hR
+  have h2 : k * z.re ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk.le hre
+  have h3 : z.im = 0 := abs_nonpos_iff.1 (h1.trans h2)
+  have h4 : z.re = 0 :=
+    le_antisymm hre (nonneg_of_mul_nonneg_right ((abs_nonneg _).trans h1) hk)
+  exact Complex.ext h4 h3
+
 /-- A function of logarithmic growth at the origin, multiplied by `(w/R)^δ`, tends to `0`. -/
 private lemma tendsto_cpow_mul_of_log_growth {F : ℂ → ℂ} {S : Set ℂ} {R δ C B : ℝ} (hR : 0 < R)
     (hδ : 0 < δ)
@@ -720,9 +751,7 @@ private lemma tendsto_cpow_mul_of_log_growth {F : ℂ → ℂ} {S : Set ℂ} {R 
 nonnegative. -/
 private lemma nonneg_of_frontier_sector {k R M : ℝ} (hk : 0 < k) (hR : 0 < R) {F : ℂ → ℂ}
     (hM : ∀ z ∈ frontier (sector k ∩ ball 0 R) \ {0}, ‖F z‖ ≤ M) : 0 ≤ M := by
-  have hQo : IsOpen (sector k ∩ ball 0 R) :=
-    ((isOpen_lt continuous_const continuous_re).inter
-      (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter isOpen_ball
+  have hQo : IsOpen (sector k ∩ ball 0 R) := (isOpen_sector k).inter isOpen_ball
   have hRcl : (R : ℂ) ∈ closure (sector k ∩ ball 0 R) := by
     have h1 : Tendsto (fun t : ℝ ↦ (t : ℂ)) (𝓝[<] R) (𝓝 (R : ℂ)) :=
       continuous_ofReal.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
@@ -750,28 +779,15 @@ theorem norm_le_of_log_growth_sector {k R M A B : ℝ} (hk : 0 < k) (hR : 0 < R)
     (hlog : ∀ z ∈ sector k ∩ ball 0 R, ‖F z‖ ≤ A + B * |Real.log ‖z‖|) :
     ∀ z ∈ sector k ∩ ball 0 R, ‖F z‖ ≤ M := by
   set Q : Set ℂ := sector k ∩ ball 0 R
-  have hQo : IsOpen Q := by
-    refine IsOpen.inter ?_ isOpen_ball
-    exact (isOpen_lt continuous_const continuous_re).inter
-      (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))
+  have hQo : IsOpen Q := (isOpen_sector k).inter isOpen_ball
   have hQb : Bornology.IsBounded Q := isBounded_ball.subset inter_subset_right
   have hQR : closure Q ⊆ closedBall 0 R :=
     closure_minimal (inter_subset_right.trans ball_subset_closedBall) isClosed_closedBall
   have hQs : closure Q ⊆ {z : ℂ | |z.im| ≤ k * z.re} :=
     closure_minimal (fun z hz ↦ hz.1.2.le)
       (isClosed_le continuous_im.abs (continuous_const.mul continuous_re))
-  have hslit : ∀ z ∈ closure Q, z ≠ 0 → z / R ∈ slitPlane := by
-    intro z hz hz0
-    have h1 : |z.im| ≤ k * z.re := hQs hz
-    refine Or.inl ?_
-    rw [div_ofReal_re]
-    refine div_pos (lt_of_not_ge fun hre ↦ hz0 ?_) hR
-    have h2 : k * z.re ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hk.le hre
-    have h3 : z.im = 0 := abs_nonpos_iff.1 (h1.trans h2)
-    have h4 : z.re = 0 := by
-      have : 0 ≤ k * z.re := (abs_nonneg _).trans h1
-      exact le_antisymm hre (nonneg_of_mul_nonneg_right this hk)
-    exact Complex.ext h4 h3
+  have hslit : ∀ z ∈ closure Q, z ≠ 0 → z / R ∈ slitPlane := fun z hz hz0 ↦
+    div_mem_slitPlane_of_abs_im_le hk hR (hQs hz) hz0
   have hM0 : 0 ≤ M := nonneg_of_frontier_sector hk hR hM
   have main : ∀ δ : ℝ, 0 < δ → ∀ z ∈ Q, (‖z‖ / R) ^ δ * ‖F z‖ ≤ M := by
     intro δ hδ z hz

@@ -18,7 +18,8 @@ quadrant, tending to the origin, and `S₋` is the reflected set. If `∑ r_n / 
 `(S₊, S₋)` is a bs-pair in the right half-plane, although the hyperbolic distance between `B_n` and
 its reflection may tend to `0`.
 
-The definitions and the hypotheses are in `Discs.Basic`, the general tools in `Discs.Cauchy`.
+The main result is `theorem8`. The definitions and the hypotheses are in `Discs.Basic`, the general
+tools in `Discs.Cauchy`.
 -/
 
 @[expose] public noncomputable section
@@ -109,6 +110,16 @@ private lemma DiscData.exists_dist_disc (h : DiscData g b ξ r) {z₀ : ℂ} (hz
   · have := h.norm_discCentre_add_le i
     linarith [norm_sub_norm_le z₀ (discCentre g ξ i), not_le.1 hbig]
 
+/-- The right ends `ξ_n + r_n` of the discs decrease. -/
+private lemma DiscData.antitone_add_r (h : DiscData g b ξ r) : Antitone fun n ↦ ξ n + r n :=
+  antitone_nat_of_succ_le fun n ↦ by
+    linarith [h.r_lt_prev n, h.strictAnti (Nat.lt_succ_self n), h.r_pos n]
+
+/-- The left ends `ξ_n - r_n` of the discs decrease. -/
+private lemma DiscData.antitone_sub_r (h : DiscData g b ξ r) : Antitone fun n ↦ ξ n - r n :=
+  antitone_nat_of_succ_le fun n ↦ by
+    linarith [h.r_lt_next n, h.r_pos n, h.r_pos (n + 1)]
+
 /-- Each disc `B_n` has a neighbourhood in the right half-plane that meets no other disc. -/
 private lemma DiscData.exists_radius_above (h : DiscData g b ξ r) (n : ℕ) :
     ∃ R, r n < R ∧ ∀ w ∈ ball (graphPt g (ξ n)) R,
@@ -124,10 +135,6 @@ private lemma DiscData.exists_radius_above (h : DiscData g b ξ r) (n : ℕ) :
   have hRg : R ≤ g (ξ n) := min_le_left _ _
   have hRn : R ≤ (ξ n - ξ (n + 1)) / 2 := (min_le_right _ _).trans (min_le_left _ _)
   have hRA : R ≤ A := (min_le_right _ _).trans (min_le_right _ _)
-  have hdown : Antitone fun k ↦ ξ k + r k := antitone_nat_of_succ_le fun k ↦ by
-    linarith [h.r_lt_prev k, h.strictAnti (Nat.lt_succ_self k), h.r_pos k]
-  have hup : Antitone fun k ↦ ξ k - r k := antitone_nat_of_succ_le fun k ↦ by
-    linarith [h.r_lt_next k, h.r_pos k, h.r_pos (k + 1)]
   refine ⟨R, lt_min (h.r_lt n) (lt_min (h.r_lt_next n) hrA), fun w hw ↦ ?_⟩
   have hw' : ‖w - graphPt g (ξ n)‖ < R := mem_ball_iff_norm.1 hw
   have hre := abs_le.1 (abs_re_sub_le hw'.le)
@@ -152,13 +159,13 @@ private lemma DiscData.exists_radius_above (h : DiscData g b ξ r) (n : ℕ) :
     congr 1
     rcases lt_trichotomy m n with hmn | hmn | hmn
     · have h0 : n ≠ 0 := by omega
-      have h1 := hup (show m ≤ n - 1 by omega)
+      have h1 := h.antitone_sub_r (show m ≤ n - 1 by omega)
       have h2 := h.r_lt_next (n - 1)
       rw [show n - 1 + 1 = n by omega] at h2
       rw [hA, ite_eq_right h0] at hRA
       linarith [hmre.1, hre.2]
     · exact hmn
-    · have h1 := hdown (show n + 1 ≤ m by omega)
+    · have h1 := h.antitone_add_r (show n + 1 ≤ m by omega)
       have h2 := h.r_lt_prev n
       linarith [hmre.2, hre.1]
 
@@ -242,8 +249,8 @@ private lemma SingularParts.norm_le (hp : SingularParts g ξ r k M p) (h : DiscD
   exact (hp.bound i w hwd).trans
     (div_le_div_of_nonneg_left (mul_nonneg hp.M_nonneg (h.r_pos _).le) hδ hw)
 
-private lemma SingularParts.summable_bound (_hp : SingularParts g ξ r k M p)
-    (h : DiscData g b ξ r) (δ : ℝ) : Summable fun i ↦ M * r (Sum.elim id id i) / δ :=
+private lemma DiscData.summable_bound (h : DiscData g b ξ r) (M δ : ℝ) :
+    Summable fun i : ℕ ⊕ ℕ ↦ M * r (Sum.elim id id i) / δ :=
   (h.summable_radius.mul_left M).div_const δ
 
 /-- A subfamily of the singular parts converges to an analytic function at a distance from its
@@ -253,7 +260,7 @@ private lemma SingularParts.differentiableOn_tsum (hp : SingularParts g ξ r k M
     {δ : ℝ} (hδ : 0 < δ)
     (hfar : ∀ i, P i → ∀ w ∈ V, δ ≤ ‖w - discCentre g ξ i‖ - r (Sum.elim id id i)) :
     DifferentiableOn ℂ (fun w ↦ ∑' i, if P i then p i w else 0) V := by
-  refine Complex.differentiableOn_tsum_of_summable_norm (hp.summable_bound h δ) (fun i ↦ ?_) hV
+  refine Complex.differentiableOn_tsum_of_summable_norm (h.summable_bound M δ) (fun i ↦ ?_) hV
     fun i w hw ↦ ?_
   · by_cases hi : P i
     · simp only [ite_eq_left hi]
@@ -270,7 +277,7 @@ private lemma SingularParts.differentiableOn_tsum (hp : SingularParts g ξ r k M
 private lemma SingularParts.summable_at (hp : SingularParts g ξ r k M p) (h : DiscData g b ξ r)
     {z : ℂ} (hz : z ≠ 0) (hzd : ∀ i, z ∉ disc g ξ r i) : Summable fun i ↦ p i z := by
   obtain ⟨δ, hδ, hfar⟩ := h.exists_dist_disc hz
-  exact Summable.of_norm_bounded (hp.summable_bound h δ) fun i ↦
+  exact Summable.of_norm_bounded (h.summable_bound M δ) fun i ↦
     hp.norm_le h hδ (hfar i (hzd i) z (mem_ball_self hδ))
 
 /-- The part of the singularities of one of the two families is analytic off its discs and the
@@ -326,7 +333,7 @@ private lemma SingularParts.exists_regular (hp : SingularParts g ξ r k M p)
       · have hwn : ∀ j, w ∉ disc g ξ r j := fun j hj ↦ hwd (huniq i w hwU j hj ▸ hj)
         have hs : Summable fun j ↦ p j w := by
           refine Summable.of_norm_bounded (g := fun j ↦ M * r (Sum.elim id id j) / δ +
-            if j = i then ‖p i w‖ else 0) ((hp.summable_bound h δ).add
+            if j = i then ‖p i w‖ else 0) ((h.summable_bound M δ).add
             (hasSum_ite_eq i ‖p i w‖).summable) fun j ↦ ?_
           split_ifs with hj
           · subst hj
@@ -378,12 +385,8 @@ private lemma DiscData.tendsto_gapLeft (h : DiscData g b ξ r) :
 private lemma DiscData.gap_side (h : DiscData g b ξ r) (n : ℕ) (i : ℕ ⊕ ℕ) :
     (Sum.elim id id i ≤ n → ξ n - r n ≤ (discCentre g ξ i).re - r (Sum.elim id id i)) ∧
     (n < Sum.elim id id i → (discCentre g ξ i).re + r (Sum.elim id id i) ≤ gapLeft ξ r n) := by
-  have hdown : Antitone fun k ↦ ξ k + r k := antitone_nat_of_succ_le fun k ↦ by
-    linarith [h.r_lt_prev k, h.strictAnti (Nat.lt_succ_self k), h.r_pos k]
-  have hup : Antitone fun k ↦ ξ k - r k := antitone_nat_of_succ_le fun k ↦ by
-    linarith [h.r_lt_next k, h.r_pos k, h.r_pos (k + 1)]
   rw [discCentre_re]
-  exact ⟨fun hi ↦ hup hi, fun hi ↦ hdown (Nat.succ_le_of_lt hi)⟩
+  exact ⟨fun hi ↦ h.antitone_sub_r hi, fun hi ↦ h.antitone_add_r (Nat.succ_le_of_lt hi)⟩
 
 /-- The singular parts of the discs on the left of the gap are uniformly small on its right. -/
 private lemma DiscData.gap_dist_tail (h : DiscData g b ξ r) {n : ℕ} {i : ℕ ⊕ ℕ}
@@ -768,7 +771,7 @@ private lemma SingularParts.exists_log_bound (hp : SingularParts g ξ r k M p)
       · rw [norm_zero]
         exact div_nonneg (mul_nonneg hp.M_nonneg (h.r_pos _).le) (half_pos hζ).le
     have := tendsto_tsum_of_dominated_convergence (g := fun _ : ℕ ⊕ ℕ ↦ (0 : ℂ))
-      (hp.summable_bound h (ζ.re / 2)) (fun i ↦ ?_) hbound
+      (h.summable_bound M (ζ.re / 2)) (fun i ↦ ?_) hbound
     · rwa [tsum_zero] at this
     · refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_ge_atTop (Sum.elim id id i)] with n hn
@@ -850,6 +853,10 @@ private lemma DiscData.exists_le_dist (h : DiscData g b ξ r) :
     not_lt.1 fun hlt ↦ hz (h.mem_upperSector hlt)
   linarith
 
+/-- The distance from `z` to the reflection of `w` is that from the reflection of `z` to `w`. -/
+private lemma norm_sub_conj (z w : ℂ) : ‖z - conj w‖ = ‖conj z - w‖ := by
+  rw [← norm_conj, map_sub, conj_conj]
+
 private lemma DiscData.discsAbove_subset_upperSector (h : DiscData g b ξ r) :
     discsAbove g ξ r ⊆ upperSector 3 :=
   iUnion_subset fun n ↦ h.closedBall_subset_upperSector n
@@ -859,7 +866,7 @@ private lemma DiscData.conj_mem_upperSector (h : DiscData g b ξ r) :
   intro z hz
   obtain ⟨n, hn⟩ := mem_iUnion.1 hz
   refine h.closedBall_subset_upperSector n (mem_closedBall_iff_norm.2 ?_)
-  rw [← norm_conj, map_sub, conj_conj]
+  rw [← norm_sub_conj]
   exact mem_closedBall_iff_norm.1 hn
 
 private lemma mem_sector_three {z : ℂ} (hz : z ∈ upperSector 3 ∨ conj z ∈ upperSector 3) :
@@ -899,10 +906,7 @@ private lemma norm_le_of_outside_sector {h₁ : ℂ → ℂ} {R₀ C M₁ : ℝ}
     ⟨hcase.1, mem_ball_zero_iff.2 hcase.2⟩
   · have hw0 : 0 < w.re := hcl ⟨frontier_subset_closure hw.1, hw.2⟩
     refine hout w hw0 (or_iff_not_imp_left.2 fun hs ↦ not_lt.1 fun hlt ↦ ?_)
-    have hopen : IsOpen (sector 3 ∩ ball 0 R₀) :=
-      ((isOpen_lt continuous_const continuous_re).inter
-        (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter isOpen_ball
-    rw [hopen.frontier_eq] at hw
+    rw [((isOpen_sector 3).inter isOpen_ball).frontier_eq] at hw
     exact hw.1.2 ⟨not_not.1 hs, mem_ball_zero_iff.2 hlt⟩
   · have hwre : 0 < w.re := hw.1.1
     have hwR : ‖w‖ < R₀ := mem_ball_zero_iff.1 hw.2
@@ -972,6 +976,18 @@ private lemma isBSPair_parts {f F fa fb : ℂ → ℂ} {M M₁ Ca Cb : ℝ}
     ⟨hfbd, _, hfbM⟩, hrep⟩
   exact (norm_add_le _ _).trans (add_le_add (hFM z hz.1) (hfaM z hz))
 
+/-- A sum of singular parts, multiplied by `1 + z`, is analytic off its discs. -/
+private lemma SingularParts.differentiableOn_side {k : ℂ → ℂ} {M : ℝ} {p : ℕ ⊕ ℕ → ℂ → ℂ}
+    (hp : SingularParts g ξ r k M p) (h : DiscData g b ξ r) (e : ℕ → ℕ ⊕ ℕ)
+    (he : ∀ n, Sum.elim id id (e n) = n) :
+    DifferentiableOn ℂ (fun w ↦ (1 + w) * ∑' n, p (e n) w)
+      ({z : ℂ | 0 < z.re} \ ⋃ n, disc g ξ r (e n)) := fun z hz ↦ by
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    exact lt_irrefl (0 : ℝ) hz.1
+  exact ((differentiableAt_id.const_add 1).mul (hp.differentiableAt_side h e he hz0
+    fun n hn ↦ hz.2 (mem_iUnion.2 ⟨n, hn⟩))).differentiableWithinAt
+
 /-- **Theorem 8.** `(S₊, S₋)` is a bs-pair in the right half-plane `Π`. -/
 theorem theorem8 (h : DiscData g b ξ r) :
     IsBSPair {z : ℂ | 0 < z.re} (discsAbove g ξ r) (discsBelow g ξ r) := by
@@ -1010,10 +1026,8 @@ theorem theorem8 (h : DiscData g b ξ r) :
     fun n z hz ↦ hdist n z hz
   obtain ⟨Cb, hCb⟩ := hp.exists_bound_side h Sum.inr (fun _ ↦ rfl)
     {z | conj z ∉ upperSector 3} hc fun n z hz ↦ by
-      have h2 : ‖z - conj (graphPt g (ξ n))‖ = ‖conj z - graphPt g (ξ n)‖ := by
-        rw [← norm_conj, map_sub, conj_conj]
       change _ ≤ ‖z - conj (graphPt g (ξ n))‖ - r n
-      rw [h2]
+      rw [norm_sub_conj]
       exact hdist n _ hz
   have hnotS : ∀ z ∈ Ω, ∀ i, z ∉ disc g ξ r i := fun z hz i hi ↦
     hz.2 (iUnion_disc (g := g) (ξ := ξ) (r := r) ▸ mem_iUnion.2 ⟨i, hi⟩)
@@ -1058,19 +1072,10 @@ theorem theorem8 (h : DiscData g b ξ r) :
   obtain ⟨C, hC, hlog⟩ := hp.exists_log_bound h hk hkM hh₁ hoff R₀
   have hFM : ∀ z : ℂ, 0 < z.re → ‖F z‖ ≤ M₁ := norm_le_of_outside_sector hR hC hh₁ hlog hout
   -- the two sums are analytic off their discs
-  have hfd : ∀ (e : ℕ → ℕ ⊕ ℕ), (∀ n, Sum.elim id id (e n) = n) → ∀ z : ℂ, 0 < z.re →
-      (∀ n, z ∉ disc g ξ r (e n)) →
-      DifferentiableAt ℂ (fun w ↦ (1 + w) * ∑' n, p (e n) w) z := fun e he z hz hzd ↦ by
-    have hz0 : z ≠ 0 := by
-      rintro rfl
-      exact lt_irrefl (0 : ℝ) hz
-    exact (differentiableAt_id.const_add 1).mul (hp.differentiableAt_side h e he hz0 hzd)
   have hfad : DifferentiableOn ℂ fa ({z : ℂ | 0 < z.re} \ discsAbove g ξ r) :=
-    fun z hz ↦ (hfd Sum.inl (fun _ ↦ rfl) z hz.1 fun n hn ↦
-      hz.2 (mem_iUnion.2 ⟨n, hn⟩)).differentiableWithinAt
+    hp.differentiableOn_side h Sum.inl fun _ ↦ rfl
   have hfbd : DifferentiableOn ℂ fb ({z : ℂ | 0 < z.re} \ discsBelow g ξ r) :=
-    fun z hz ↦ (hfd Sum.inr (fun _ ↦ rfl) z hz.1 fun n hn ↦
-      hz.2 (mem_iUnion.2 ⟨n, hn⟩)).differentiableWithinAt
+    hp.differentiableOn_side h Sum.inr fun _ ↦ rfl
   exact isBSPair_parts hfM hrep hFd hFM (fun z hz ↦ hCa z (.inl hz))
     (fun z hz ↦ hCb z (.inl hz)) hfad hfbd haA hbB
 

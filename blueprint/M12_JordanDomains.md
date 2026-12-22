@@ -19,6 +19,9 @@ Lipschitz) for `S_j∩v`; `isBSPair_iff_splitsBoundedly`.
 **section3_2_example_splits**: `φ₁ = x²`, `φ₂ = 2x²`, `H = 2`; the quotient is `1`.
 
 ## Implementation notes
-* Jordan domains: the square and the triangle are one parameter set `{0 ≤ x ≤ 1, 0 ≤ y ≤ c + (1−c)x}`, `c = 1` if `α(0) < β(0)` and `c = 0` if `α(0) = β(0)`, with the map `x + i(α(x) + y/(c+(1−c)x)·(β(x)−α(x)))`.
+* Jordan domains: the square and the triangle are one parameter set `{0 ≤ x ≤ 1, 0 ≤ y ≤ c + (1−c)x}`, `c = 1` if `α(0) < β(0)` and `c = 0` if `α(0) = β(0)`, with the map `x + i(α(x) + y/(c+(1−c)x)·(β(x)−α(x)))`
+  (`paramMap`; `image_paramMap_interior` computes the image of the interior).
+* The parabolas of the first example and the polynomials of the second use `isArc_of_hasDerivAt` and
+  `isHolderFlatAtZero_of_hasDerivAt` of `Arcs`.
 * The general argument does not need `S₁`, `S₂` disjoint. If `max(r,0) < R` fails, then `S₁ = S₂ = ∅`, treated separately.
 * `section3_2_splits_of_tangent`: the hypothesis `φ₁ < φ₂` of the paper follows near `0` from `liminf > 0` and `φ₁ > 0`, which is enough; it was removed after the review.

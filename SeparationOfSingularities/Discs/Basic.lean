@@ -108,21 +108,17 @@ bounded below by a positive constant. -/
 lemma exists_pos_forall_le {a : ℕ → ℝ} (ha : ∀ n, 0 < a n) {c : ℝ} (hc : 0 < c)
     (h : ∀ᶠ n in atTop, c ≤ a n) : ∃ d : ℝ, 0 < d ∧ ∀ n, d ≤ a n := by
   obtain ⟨N, hN⟩ := eventually_atTop.1 h
-  have key : ∀ k, ∃ d : ℝ, 0 < d ∧ d ≤ c ∧ ∀ n < k, d ≤ a n := by
-    intro k
-    induction k with
-    | zero => exact ⟨c, hc, le_rfl, by simp⟩
-    | succ k ih =>
-      obtain ⟨d, hd, hdc, hdn⟩ := ih
-      refine ⟨min d (a k), lt_min hd (ha k), (min_le_left _ _).trans hdc, fun n hn ↦ ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hn with hn | rfl
-      · exact (min_le_left _ _).trans (hdn n hn)
-      · exact min_le_right _ _
-  obtain ⟨d, hd, hdc, hdn⟩ := key N
-  refine ⟨d, hd, fun n ↦ ?_⟩
+  set t : Finset ℝ := insert c ((Finset.range N).image a) with ht
+  have hne : t.Nonempty := Finset.insert_nonempty _ _
+  refine ⟨t.min' hne, (Finset.lt_min'_iff _ _).2 fun x hx ↦ ?_, fun n ↦ ?_⟩
+  · rcases Finset.mem_insert.1 hx with rfl | hx
+    · exact hc
+    obtain ⟨n, -, rfl⟩ := Finset.mem_image.1 hx
+    exact ha n
   rcases lt_or_ge n N with hn | hn
-  · exact hdn n hn
-  · exact hdc.trans (hN n hn)
+  · exact t.min'_le _ (Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem a (Finset.mem_range.2 hn)))
+  · exact (t.min'_le _ (Finset.mem_insert_self _ _)).trans (hN n hn)
 
 /-- A union of closed discs whose right ends tend to the imaginary axis is relatively closed in the
 right half-plane. -/

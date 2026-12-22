@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SeparationOfSingularities.Discs
+import SeparationOfSingularities.Arcs
 import SeparationOfSingularities.Basic
 import SeparationOfSingularities.TangentGraphs
 import SeparationOfSingularities.Localization
@@ -19,7 +20,9 @@ import SeparationOfSingularities.Localization
 * **Section 3.3.** The printed condition `r_n < ½ min(ξ_n - ξ_{n-1}, ξ_{n+1} - ξ_n)` contradicts
   `r_n > 0`, since `ξ` decreases; and the inclusion `S₊ ⊆ A₂` does not hold in general.
 
-The formula of Section 1.7 is treated in `SeparationOfSingularities.CorridorSolution`.
+The main results are `theorem7_I_printed_false`, `section3_3_condition_printed_false` and
+`section3_3_inclusion_printed_false`. The formula of Section 1.7 is treated in
+`SeparationOfSingularities.CorridorSolution`.
 -/
 
 public section
@@ -28,22 +31,6 @@ open Complex Set Metric UpperHalfPlane
 open scoped Real
 
 namespace SepSing
-
-/-- A function with a given derivative on the line, such that the derivative is Lipschitz on
-`[0, 1]` and does not vanish, is a simple arc if it is injective, starts at `0` and lies in `ℂ⁺`. -/
-private theorem isArc_of_hasDerivAt {γ γ' : ℝ → ℂ} {H : ℝ} (hd : ∀ t, HasDerivAt γ (γ' t) t)
-    (hc : Continuous γ') (hL : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
-      ‖γ' s - γ' t‖ ≤ H * |s - t|) (hi : InjOn γ (Icc 0 1)) (h0 : ∀ t ∈ Icc (0 : ℝ) 1, γ' t ≠ 0)
-    (hz : γ 0 = 0) (him : ∀ t ∈ Ioc (0 : ℝ) 1, 0 < (γ t).im) : IsArc γ := by
-  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin γ (Icc 0 1) t = γ' t := fun t ht ↦
-    (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
-  refine ⟨?_, ⟨1, H, one_pos, fun s hs t ht ↦ ?_⟩, hi, fun t ht ↦ ?_, hz, him⟩
-  · refine (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hd t).differentiableAt, ?_⟩).contDiffOn
-    rwa [show deriv γ = γ' from funext fun t ↦ (hd t).deriv]
-  · rw [hdw s hs, hdw t ht, Real.rpow_one]
-    exact hL s hs t ht
-  · rw [hdw t ht]
-    exact h0 t ht
 
 /-- The first arc of the counterexample to Theorem 7, I. -/
 private theorem isArc_arc₁ : IsArc (fun t : ℝ ↦ ((t + t ^ 2 : ℝ) : ℂ) * I) ∧
@@ -103,20 +90,6 @@ private theorem isArc_arc₂ :
   · rw [(hd 0).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos 0 (by simp))]
     simp
 
-/-- The functions `0` and `-(1 + t) t²` of the counterexample satisfy condition (17). -/
-private theorem isHolderFlatAtZero_of_hasDerivAt {φ φ' : ℝ → ℝ} {H : ℝ}
-    (hd : ∀ t, HasDerivAt φ (φ' t) t) (hc : Continuous φ') (h0 : φ 0 = 0) (h0' : φ' 0 = 0)
-    (hL : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |φ' s - φ' t| ≤ H * |s - t|) :
-    IsHolderFlatAtZero φ 1 := by
-  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin φ (Icc 0 1) t = φ' t := fun t ht ↦
-    (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
-  refine ⟨⟨?_, h0, ?_⟩, ⟨1, H, one_pos, fun s hs t ht ↦ ?_⟩⟩
-  · refine (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hd t).differentiableAt, ?_⟩).contDiffOn
-    rwa [show deriv φ = φ' from funext fun t ↦ (hd t).deriv]
-  · rw [hdw 0 (by simp), h0']
-  · rw [hdw s hs, hdw t ht, Real.rpow_one]
-    exact hL s hs t ht
-
 /-- The parts above `i` of the two trajectories are not a bs-pair: in the coordinate
 `w = -i (z - i)` they are the graphs of `0` and `-(1 + t) t²`, and Theorem 5 applies. -/
 private theorem not_isBSPair_above :
@@ -142,7 +115,7 @@ private theorem not_isBSPair_above :
       continuous_const rfl rfl (by simp)
   have hsub : ∀ φ : ℝ → ℝ, graphPt φ '' Ioc 0 1 ⊆ W := by
     rintro φ _ ⟨t, ht, rfl⟩
-    have hre : (graphPt φ t).re = t := by simp [graphPt]
+    have hre : (graphPt φ t).re = t := graphPt_re φ t
     refine ⟨by linarith [ht.1], fun h ↦ ?_⟩
     rw [h, zero_re] at hre
     exact ht.1.ne hre

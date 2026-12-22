@@ -22,6 +22,14 @@ import TauCeti.Topology.JordanCurve.Basic
   8, with concrete examples of Jordan domains.
 * When the arcs are tangent to the boundary of `G₁ ∪ G₂` (Figure 8) and `liminf (φ₂ - φ₁) / φ₁ > 0`,
   all functions split.
+
+## Main results
+
+* `isJordanDomain_between`, `isJordanDomain_between'`: domains between graphs are Jordan domains.
+* `not_splitsBoundedly_of_not_isBSPair`: the argument of Section 3.2.
+* `section3_2_not_splits`, `section3_2_not_splits_tangent`: not all functions split.
+* `section3_2_splits_of_tangent`, `section3_2_splits`: all functions split.
+* `section3_2_example`, `section3_2_example_tangent`, `section3_2_example_splits`: the examples.
 -/
 
 public section
@@ -149,6 +157,57 @@ private theorem continuousOn_im_div_mul {K : Set ℂ} {l d : ℝ → ℝ} (hl : 
   · exact ((Complex.continuous_im.continuousAt.div hlc.continuousAt hw0).mul
       hdc.continuousAt).continuousWithinAt
 
+/-- The map of the parameter set onto the closure of the domain between the graphs of `α`, `β`. -/
+private noncomputable def paramMap (α β : ℝ → ℝ) (c : ℝ) (w : ℂ) : ℂ :=
+  (w.re : ℂ) + ((α w.re + w.im / (c + (1 - c) * w.re) * (β w.re - α w.re) : ℝ) : ℂ) * I
+
+private lemma paramMap_re (α β : ℝ → ℝ) (c : ℝ) (w : ℂ) : (paramMap α β c w).re = w.re := by
+  simp [paramMap, -ofReal_add, -ofReal_div, -ofReal_mul]
+
+private lemma paramMap_im (α β : ℝ → ℝ) (c : ℝ) (w : ℂ) :
+    (paramMap α β c w).im = α w.re + w.im / (c + (1 - c) * w.re) * (β w.re - α w.re) := by
+  simp [paramMap, -ofReal_add, -ofReal_div, -ofReal_mul]
+
+/-- The width `c + (1 - c) x` of the parameter set is positive for `x ∈ (0, 1]`. -/
+private lemma paramSet_width_pos {c x : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) (hx : x ∈ Ioc (0 : ℝ) 1) :
+    0 < c + (1 - c) * x := by
+  rcases hc.1.eq_or_lt with h0 | h0
+  · simpa [← h0] using hx.1
+  · have := mul_nonneg (sub_nonneg.2 hc.2) hx.1.le
+    linarith
+
+/-- The interior of the parameter set is mapped onto the domain between the graphs. -/
+private lemma image_paramMap_interior {α β : ℝ → ℝ} {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1)
+    (h : ∀ x ∈ Ioc (0 : ℝ) 1, α x < β x) :
+    paramMap α β c '' interior (paramSet c) =
+      {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} := by
+  rw [(paramSet_props hc).2.2]
+  ext z
+  constructor
+  · rintro ⟨w, ⟨hx, hy0, hy1⟩, rfl⟩
+    have hlx := paramSet_width_pos hc (Ioo_subset_Ioc_self hx)
+    have hdx : 0 < β w.re - α w.re := sub_pos.2 (h _ (Ioo_subset_Ioc_self hx))
+    have hq0 : 0 < w.im / (c + (1 - c) * w.re) := div_pos hy0 hlx
+    have hq1 : w.im / (c + (1 - c) * w.re) < 1 := (div_lt_one hlx).2 hy1
+    refine ⟨by rwa [paramMap_re], ?_, ?_⟩ <;> rw [paramMap_re, paramMap_im]
+    · linarith [mul_pos hq0 hdx]
+    · linarith [mul_lt_mul_of_pos_right hq1 hdx]
+  · rintro ⟨hx, hz0, hz1⟩
+    have hlx := paramSet_width_pos hc (Ioo_subset_Ioc_self hx)
+    have hdx : 0 < β z.re - α z.re := sub_pos.2 (h _ (Ioo_subset_Ioc_self hx))
+    set t : ℝ := (z.im - α z.re) / (β z.re - α z.re) with ht
+    have ht0 : 0 < t := div_pos (sub_pos.2 hz0) hdx
+    have ht1 : t < 1 := (div_lt_one hdx).2 (by linarith)
+    set w : ℂ := (z.re : ℂ) + ((t * (c + (1 - c) * z.re) : ℝ) : ℂ) * I with hw
+    have hwre : w.re = z.re := by simp [hw]
+    have hwim : w.im = t * (c + (1 - c) * z.re) := by simp [hw]
+    refine ⟨w, ⟨by rwa [hwre], ?_, ?_⟩, Complex.ext (by rw [paramMap_re, hwre]) ?_⟩
+    · rw [hwim]; exact mul_pos ht0 hlx
+    · rw [hwim, hwre]; exact mul_lt_of_lt_one_left hlx ht1
+    · rw [paramMap_im, hwre, hwim, mul_div_cancel_right₀ _ hlx.ne', ht,
+        div_mul_cancel₀ _ hdx.ne']
+      ring
+
 /-- The domain between two graphs is the image of the interior of the parameter set, for continuous
 `α`, `β` on the line. -/
 private theorem isJordanDomain_between_aux {α β : ℝ → ℝ} (hα : Continuous α) (hβ : Continuous β)
@@ -159,46 +218,13 @@ private theorem isJordanDomain_between_aux {α β : ℝ → ℝ} (hα : Continuo
   set l : ℝ → ℝ := fun x ↦ c + (1 - c) * x with hl
   set d : ℝ → ℝ := fun x ↦ β x - α x with hd
   set q : ℂ → ℝ := fun w ↦ w.im / l w.re with hq
-  set H : ℂ → ℂ := fun w ↦ (w.re : ℂ) + ((α w.re + q w * d w.re : ℝ) : ℂ) * I with hH
-  have hHre : ∀ w, (H w).re = w.re := fun w ↦ by simp [hH]
-  have hHim : ∀ w, (H w).im = α w.re + q w * d w.re := fun w ↦ by simp [hH]
-  obtain ⟨hconv, hcomp, hint⟩ := paramSet_props hc
-  have hlpos : ∀ x ∈ Ioc (0 : ℝ) 1, 0 < l x := fun x hx ↦ by
-    rcases hc.1.eq_or_lt with h0 | h0
-    · simpa [hl, ← h0] using hx.1
-    · have := mul_nonneg (sub_nonneg.2 hc.2) hx.1.le
-      simp only [hl]
-      linarith
+  set H : ℂ → ℂ := paramMap α β c
+  have hHre : ∀ w, (H w).re = w.re := paramMap_re α β c
+  have hHim : ∀ w, (H w).im = α w.re + q w * d w.re := paramMap_im α β c
+  obtain ⟨hconv, hcomp, -⟩ := paramSet_props hc
+  have hlpos : ∀ x ∈ Ioc (0 : ℝ) 1, 0 < l x := fun _ hx ↦ paramSet_width_pos hc hx
   have himage : H '' interior (paramSet c) =
-      {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} := by
-    rw [hint]
-    ext z
-    constructor
-    · rintro ⟨w, ⟨hx, hy0, hy1⟩, rfl⟩
-      have hlx := hlpos _ (Ioo_subset_Ioc_self hx)
-      have hdx : 0 < d w.re := sub_pos.2 (h _ (Ioo_subset_Ioc_self hx))
-      have hq0 : 0 < q w := div_pos hy0 hlx
-      have hq1 : q w < 1 := (div_lt_one hlx).2 hy1
-      refine ⟨by rwa [hHre], ?_, ?_⟩ <;> rw [hHre, hHim]
-      · linarith [mul_pos hq0 hdx]
-      · have := mul_lt_mul_of_pos_right hq1 hdx
-        simp only [hd] at this ⊢
-        linarith
-    · rintro ⟨hx, hz0, hz1⟩
-      have hlx := hlpos _ (Ioo_subset_Ioc_self hx)
-      have hdx : 0 < d z.re := sub_pos.2 (h _ (Ioo_subset_Ioc_self hx))
-      set t : ℝ := (z.im - α z.re) / d z.re with ht
-      have ht0 : 0 < t := div_pos (sub_pos.2 hz0) hdx
-      have ht1 : t < 1 := (div_lt_one hdx).2 (by simp only [hd]; linarith)
-      set w : ℂ := (z.re : ℂ) + ((t * l z.re : ℝ) : ℂ) * I with hw
-      have hwre : w.re = z.re := by simp [hw]
-      have hwim : w.im = t * l z.re := by simp [hw]
-      have hqw : q w = t := by simp only [hq, hwre, hwim]; exact mul_div_cancel_right₀ _ hlx.ne'
-      refine ⟨w, ⟨by rwa [hwre], ?_, ?_⟩, Complex.ext (by rw [hHre, hwre]) ?_⟩
-      · rw [hwim]; exact mul_pos ht0 hlx
-      · rw [hwim, hwre]; exact mul_lt_of_lt_one_left hlx ht1
-      · rw [hHim, hqw, hwre, ht, div_mul_cancel₀ _ hdx.ne']
-        ring
+      {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} := image_paramMap_interior hc h
   have hzero : ∀ w ∈ paramSet c, l w.re = 0 → c = 0 ∧ w.re = 0 ∧ w.im = 0 := by
     intro w hw h0
     have hx : w.re = 0 := by
@@ -514,13 +540,10 @@ theorem section3_2_not_splits_of_not_isBSPair (hG₁ : IsOpen G₁) (hG₂ : IsO
       by_contra hz
       exact disjoint_left.1 hd (h1.resolve_left hz) (h2.resolve_left hz)
     exact ball_subset_interior_closedBall (hz ▸ mem_ball_self (by positivity))
-  have hrcv : ∀ S : Set ℂ, IsRelClosed S upperHalfPlaneSet →
-      IsRelClosed (S ∩ v) upperHalfPlaneSet := by
-    rintro S ⟨C, hC, rfl⟩
-    exact ⟨C ∩ v, hC.inter isClosed_closedBall, inter_assoc _ _ _⟩
   refine not_splitsBoundedly_of_not_isBSPair isOpen_upperHalfPlaneSet hG₁ hG₂ hG₁C hG₂C
-    (hrcv _ hrc₁) (hrcv _ hrc₂) (r := R / 2) (R := R) (by linarith) inter_subset_right
-    inter_subset_right hU (h₁.mono_left inter_subset_left) (h₂.mono_left inter_subset_left)
+    (hrc₁.inter_isClosed isClosed_closedBall) (hrc₂.inter_isClosed isClosed_closedBall) (r := R / 2)
+    (R := R) (by linarith) inter_subset_right inter_subset_right hU
+    (h₁.mono_left inter_subset_left) (h₂.mono_left inter_subset_left)
     fun h ↦ hbs ?_
   exact (isBSPair_inter_iff isOpen_upperHalfPlaneSet hrc₁ hrc₂ (hb _ hγ₁) hd isClosed_closedBall
     hk).1 h
@@ -550,32 +573,23 @@ private theorem isArc_parabola {s : ℝ} (hs : |s| ≤ 1) {γ : ℝ → ℂ}
     have h2 : HasDerivAt (fun t : ℝ ↦ t / 2) (1 / 2) t := (hasDerivAt_id' t).div_const 2
     rw [show γ = fun t : ℝ ↦ ((s * t ^ 2 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * I from funext hγ]
     exact h1.ofReal_comp.add (h2.ofReal_comp.mul_const I)
-  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin γ (Icc 0 1) t =
-      ((s * t / 2 : ℝ) : ℂ) + ((1 / 2 : ℝ) : ℂ) * I := fun t ht ↦
-    (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
   have him : ∀ t, (γ t).im = t / 2 := fun t ↦ by
     rw [hγ, add_im, ofReal_im, im_ofReal_mul, Complex.I_im, zero_add, mul_one]
-  refine ⟨⟨?_, ⟨1, 1, one_pos, fun a ha b hb ↦ ?_⟩, fun a _ b _ h ↦ ?_, fun t ht h ↦ ?_,
-    by simp [hγ], fun t ht ↦ ?_⟩, ?_⟩
-  · refine (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hd t).differentiableAt, ?_⟩).contDiffOn
-    rw [show deriv γ = _ from funext fun t ↦ (hd t).deriv]
-    fun_prop
-  · rw [hdw a ha, hdw b hb, Real.rpow_one, one_mul, add_sub_add_right_eq_sub, ← ofReal_sub,
-      norm_real, Real.norm_eq_abs, show s * a / 2 - s * b / 2 = s / 2 * (a - b) by ring, abs_mul]
+  refine ⟨isArc_of_hasDerivAt (H := 1) hd (by fun_prop) (fun a _ b _ ↦ ?_) (fun a _ b _ h ↦ ?_)
+    (fun t _ h ↦ ?_) (by simp [hγ]) (fun t ht ↦ by rw [him]; exact half_pos ht.1), ?_⟩
+  · rw [one_mul, add_sub_add_right_eq_sub, ← ofReal_sub, norm_real, Real.norm_eq_abs,
+      show s * a / 2 - s * b / 2 = s / 2 * (a - b) by ring, abs_mul]
     refine mul_le_of_le_one_left (abs_nonneg _) ?_
     rw [abs_div, abs_two]
     linarith
   · have := congrArg Complex.im h
     rw [him, him] at this
     linarith
-  · rw [hdw t ht] at h
-    have := congrArg Complex.im h
+  · have := congrArg Complex.im h
     rw [add_im, ofReal_im, im_ofReal_mul, Complex.I_im, zero_im] at this
     norm_num at this
-  · rw [him]
-    exact half_pos ht.1
   · have e : derivWithin γ (Icc 0 1) 0 = ((1 / 2 : ℝ) : ℂ) * I := by
-      rw [hdw 0 (by simp)]
+      rw [(hd 0).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos 0 (by simp))]
       simp
     rw [unitTangent, e, norm_mul, norm_I, mul_one, norm_real,
       Real.norm_of_nonneg (by norm_num), mul_div_cancel_left₀]
@@ -743,16 +757,15 @@ theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
     refine hcl.trans (singleton_subset_iff.2 ?_)
     exact ball_subset_interior_closedBall (mem_ball_self hρ0)
   rw [← isBSPair_inter_iff hO hrc₁ hrc₂ hbd₁ hd isClosed_closedBall hk]
-  have hrcv : ∀ S : Set ℂ, IsRelClosed S (G₁ ∪ G₂) → IsRelClosed (S ∩ v) (G₁ ∪ G₂) := by
-    rintro S ⟨C, hC, rfl⟩
-    exact ⟨C ∩ v, hC.inter isClosed_closedBall, inter_assoc _ _ _⟩
   obtain ⟨L, hL₁, hL₂⟩ := exists_lipschitzOnWith_two hφ₁.contDiffOn hφ₂.contDiffOn
   have hI : Icc 0 u ⊆ Icc 0 b := Icc_subset_Icc_right hub
   have hre : ∀ z ∈ v, z.re ≤ u ∧ z ∈ ball (0 : ℂ) R := fun z hz ↦
     ⟨(re_le_norm z).trans ((mem_closedBall_zero_iff.1 hz).trans hρu),
       closedBall_subset_ball hρR hz⟩
-  refine isBSPair_of_graphs hO (union_subset hG₁C hG₂C) (hrcv _ hrc₁) (hrcv _ hrc₂)
-    (hbd₁.subset inter_subset_left) (hbd₂.subset inter_subset_left) hu (hL₁.mono hI)
+  refine isBSPair_of_graphs hO (union_subset hG₁C hG₂C) (hrc₁.inter_isClosed isClosed_closedBall)
+    (hrc₂.inter_isClosed isClosed_closedBall) (hbd₁.subset inter_subset_left)
+    (hbd₂.subset inter_subset_left)
+    hu (hL₁.mono hI)
     (hL₂.mono hI) hφ₁.map_zero hφ₂.map_zero (fun t ht ↦ hpos t ⟨ht.1, ht.2.trans hub⟩) hl hle
     (fun z hz ↦ ?_) (fun z hz ↦ ?_)
   · have := h₁ z ⟨e₁ ▸ hz.1, (hre z hz.2).2⟩
@@ -870,21 +883,16 @@ private theorem isHolderFlatAtZero_poly (p q : ℝ) {φ : ℝ → ℝ}
       ((hasDerivAt_pow 2 t).const_mul p).add ((hasDerivAt_pow 3 t).const_mul q)
     rw [e]
     exact h.congr_deriv (by push_cast; ring)
-  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin φ (Icc 0 1) t = 2 * p * t + 3 * q * t ^ 2 :=
-    fun t ht ↦ (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
-  refine ⟨⟨?_, by simp [hφ], by rw [hdw 0 (by simp)]; ring⟩,
-    ⟨1, 2 * |p| + 6 * |q|, one_pos, fun s hs t ht ↦ ?_⟩⟩
-  · rw [e]
-    exact (by fun_prop : ContDiff ℝ 1 fun x : ℝ ↦ p * x ^ 2 + q * x ^ 3).contDiffOn
-  · rw [hdw s hs, hdw t ht, Real.rpow_one,
-      show 2 * p * s + 3 * q * s ^ 2 - (2 * p * t + 3 * q * t ^ 2) =
-        (2 * p + 3 * q * (s + t)) * (s - t) by ring, abs_mul]
-    refine mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans ?_) (abs_nonneg _)
-    have h1 : |s + t| ≤ 2 := by
-      rw [abs_le]
-      constructor <;> linarith [hs.1, hs.2, ht.1, ht.2]
-    rw [abs_mul, abs_mul, abs_mul, abs_two, abs_of_pos (three_pos (α := ℝ))]
-    linarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg three_pos.le (abs_nonneg q))]
+  refine isHolderFlatAtZero_of_hasDerivAt (H := 2 * |p| + 6 * |q|) hd (by fun_prop) (by simp [hφ])
+    (by ring) fun s hs t ht ↦ ?_
+  rw [show 2 * p * s + 3 * q * s ^ 2 - (2 * p * t + 3 * q * t ^ 2) =
+    (2 * p + 3 * q * (s + t)) * (s - t) by ring, abs_mul]
+  refine mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans ?_) (abs_nonneg _)
+  have h1 : |s + t| ≤ 2 := by
+    rw [abs_le]
+    constructor <;> linarith [hs.1, hs.2, ht.1, ht.2]
+  rw [abs_mul, abs_mul, abs_mul, abs_two, abs_of_pos (three_pos (α := ℝ))]
+  linarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg three_pos.le (abs_nonneg q))]
 
 /-- **An example of the negative case with tangent arcs**: `φ₁(x) = x²`, `φ₂(x) = x² + x³`,
 `G₁ = {0 < x < 1, 0 < y < φ₂(x)}`, `G₂ = {0 < x < 1, φ₁(x) < y < 3}`. -/

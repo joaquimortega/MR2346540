@@ -17,6 +17,12 @@ Two simple regular `C^{1+ε}` arcs that start at `0`, stay in `ℂ⁺` and have 
 (The paper prints the hypothesis `γ₁(t) ≠ γ₂(t)`, which must be read as disjointness of the
 trajectories; see `SeparationOfSingularities.Errata`.) As in the paper, the theorem follows from
 Theorems 4, 5 and 6 by the localization theorem.
+
+## Main results
+
+* `IsArc.exists_graph`: near the origin an arc is a `C^{1+ε}` graph over its tangent.
+* `theorem7_I`, `theorem7_IIa`, `theorem7_IIb`: Theorem 7.
+* `isArc_of_hasDerivAt`, `isHolderFlatAtZero_of_hasDerivAt`: criteria used for the examples.
 -/
 
 public section
@@ -27,6 +33,60 @@ open scoped ComplexConjugate Real
 namespace SepSing
 
 variable {γ γ₁ γ₂ : ℝ → ℂ}
+
+/-! ### General lemmas -/
+
+/-- The part of a relatively closed set that lies in a closed set is relatively closed. -/
+theorem IsRelClosed.inter_isClosed {S O v : Set ℂ} (hS : IsRelClosed S O) (hv : IsClosed v) :
+    IsRelClosed (S ∩ v) O := by
+  obtain ⟨C, hC, rfl⟩ := hS
+  exact ⟨C ∩ v, hC.inter hv, inter_assoc _ _ _⟩
+
+/-- A criterion for simple arcs: an injective curve on `[0, 1]` that starts at `0`, lies in `ℂ⁺`
+and has a derivative `γ'` that is Lipschitz on `[0, 1]` and does not vanish there. -/
+theorem isArc_of_hasDerivAt {γ γ' : ℝ → ℂ} {H : ℝ} (hd : ∀ t, HasDerivAt γ (γ' t) t)
+    (hc : Continuous γ') (hL : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+      ‖γ' s - γ' t‖ ≤ H * |s - t|) (hi : InjOn γ (Icc 0 1)) (h0 : ∀ t ∈ Icc (0 : ℝ) 1, γ' t ≠ 0)
+    (hz : γ 0 = 0) (him : ∀ t ∈ Ioc (0 : ℝ) 1, 0 < (γ t).im) : IsArc γ := by
+  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin γ (Icc 0 1) t = γ' t := fun t ht ↦
+    (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
+  refine ⟨?_, ⟨1, H, one_pos, fun s hs t ht ↦ ?_⟩, hi, fun t ht ↦ ?_, hz, him⟩
+  · refine (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hd t).differentiableAt, ?_⟩).contDiffOn
+    rwa [show deriv γ = γ' from funext fun t ↦ (hd t).deriv]
+  · rw [hdw s hs, hdw t ht, Real.rpow_one]
+    exact hL s hs t ht
+  · rw [hdw t ht]
+    exact h0 t ht
+
+/-- A criterion for condition (17) on `[0, 1]`: `φ` has a derivative `φ'` that is Lipschitz on
+`[0, 1]`, and `φ(0) = φ'(0) = 0`. -/
+theorem isHolderFlatAtZero_of_hasDerivAt {φ φ' : ℝ → ℝ} {H : ℝ}
+    (hd : ∀ t, HasDerivAt φ (φ' t) t) (hc : Continuous φ') (h0 : φ 0 = 0) (h0' : φ' 0 = 0)
+    (hL : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1, |φ' s - φ' t| ≤ H * |s - t|) :
+    IsHolderFlatAtZero φ 1 := by
+  have hdw : ∀ t ∈ Icc (0 : ℝ) 1, derivWithin φ (Icc 0 1) t = φ' t := fun t ht ↦
+    (hd t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc one_pos t ht)
+  refine ⟨⟨?_, h0, ?_⟩, ⟨1, H, one_pos, fun s hs t ht ↦ ?_⟩⟩
+  · refine (contDiff_one_iff_deriv.2 ⟨fun t ↦ (hd t).differentiableAt, ?_⟩).contDiffOn
+    rwa [show deriv φ = φ' from funext fun t ↦ (hd t).deriv]
+  · rw [hdw 0 (by simp), h0']
+  · rw [hdw s hs, hdw t ht, Real.rpow_one]
+    exact hL s hs t ht
+
+/-- A function that is flat at `0` satisfies `φ(t) = o(t)` as `t → 0+`. -/
+theorem IsFlatAtZero.tendsto_div {φ : ℝ → ℝ} {b : ℝ} (hφ : IsFlatAtZero φ b) (hb : 0 < b) :
+    Tendsto (fun t ↦ φ t / t) (𝓝[>] 0) (𝓝 0) := by
+  have hd : HasDerivWithinAt φ 0 (Icc 0 b) 0 := by
+    have h := (hφ.contDiffOn.differentiableOn one_ne_zero 0
+      (left_mem_Icc.2 hb.le)).hasDerivWithinAt
+    rwa [hφ.derivWithin_zero] at h
+  have h := hasDerivWithinAt_iff_tendsto_slope.1 hd
+  rw [Icc_sdiff_left] at h
+  rw [← nhdsWithin_Ioc_eq_nhdsGT hb]
+  refine h.congr fun t ↦ ?_
+  rw [slope_def_field, hφ.map_zero, sub_zero, sub_zero]
+
+/-! ### Arcs -/
 
 /-- The trajectory of an arc together with the origin is compact. -/
 private theorem IsArc.isCompact_insert_trajectory (hγ : IsArc γ) :
@@ -110,15 +170,10 @@ private theorem exists_graph_primitive {g : ℝ → ℂ} {m M H ε : ℝ} (hg : 
     imCLM.hasFDerivAt.comp_hasDerivAt s (hBd s)
   have hU0 : U 0 = 0 := by simp [hU, hB]
   have hV0 : V 0 = 0 := by simp [hV, hB]
-  have hUc : Continuous U := continuous_iff_continuousAt.2 fun s ↦ (hUd s).continuousAt
-  have hmono : Monotone fun s ↦ U s - m * s := by
-    refine monotone_of_hasDerivAt_nonneg (f' := fun s ↦ (g s).re - m) (fun s ↦ ?_)
-      fun s ↦ sub_nonneg.2 (hre s)
-    simpa using (hUd s).fun_sub ((hasDerivAt_id s).const_mul m)
-  have hgrow : ∀ s t, s ≤ t → m * (t - s) ≤ U t - U s := fun s t h ↦ by
-    have := hmono h
-    simp only at this
-    linarith
+  have hUdiff : Differentiable ℝ U := fun s ↦ (hUd s).differentiableAt
+  have hUc : Continuous U := hUdiff.continuous
+  have hgrow : ∀ s t, s ≤ t → m * (t - s) ≤ U t - U s := fun s t h ↦
+    mul_sub_le_image_sub_of_le_deriv hUdiff (fun x ↦ (hUd x).deriv.symm ▸ hre x) h
   have hsm : StrictMono U := fun s t h ↦ by
     have := hgrow s t h.le
     nlinarith [mul_pos hm (sub_pos.2 h)]
@@ -184,6 +239,46 @@ private theorem IsArc.norm_unitTangent (hγ : IsArc γ) : ‖unitTangent γ‖ =
   have h := hγ.derivWithin_ne_zero 0 (left_mem_Icc.2 zero_le_one)
   rw [unitTangent, norm_div, norm_real, norm_norm, div_self (norm_ne_zero_iff.2 h)]
 
+/-- The initial piece of an arc on which the derivative, divided by the unit tangent, has real part
+bounded below. -/
+private theorem IsArc.exists_le_re_derivWithin_div (hγ : IsArc γ) :
+    ∃ t₀ : ℝ, 0 < t₀ ∧ t₀ ≤ 1 ∧ ∀ s ∈ Icc 0 t₀,
+      ‖derivWithin γ (Icc 0 1) 0‖ / 2 ≤ (derivWithin γ (Icc 0 1) s / unitTangent γ).re := by
+  set γ' := derivWithin γ (Icc 0 1) with hγ'
+  have h01 : (0 : ℝ) ∈ Icc (0 : ℝ) 1 := left_mem_Icc.2 zero_le_one
+  have ha : 0 < ‖γ' 0‖ := norm_pos_iff.2 (hγ.derivWithin_ne_zero 0 h01)
+  have hq0 : γ' 0 / unitTangent γ = ‖γ' 0‖ := by
+    have hτ0 : unitTangent γ ≠ 0 :=
+      norm_ne_zero_iff.1 (hγ.norm_unitTangent ▸ one_ne_zero)
+    rw [div_eq_iff hτ0, unitTangent, ← hγ', mul_div_cancel₀]
+    exact_mod_cast ha.ne'
+  have h : Tendsto (fun s ↦ (γ' s / unitTangent γ).re) (𝓝[Icc 0 1] 0) (𝓝 ‖γ' 0‖) := by
+    have hcont : ContinuousOn γ' (Icc 0 1) :=
+      hγ.contDiffOn.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl
+    have := (Complex.continuous_re.tendsto _).comp
+      ((hcont 0 h01).tendsto.div_const (unitTangent γ))
+    rwa [hq0, ofReal_re] at this
+  obtain ⟨d, hd, hsub⟩ := Metric.mem_nhdsWithin_iff.1
+    (h.eventually_const_lt (half_lt_self ha))
+  refine ⟨min (d / 2) 1, lt_min (half_pos hd) one_pos, min_le_right _ _, fun s hs ↦
+    le_of_lt (hsub ⟨?_, hs.1, hs.2.trans (min_le_right _ _)⟩)⟩
+  rw [mem_ball, Real.dist_0_eq_abs, abs_of_nonneg hs.1]
+  linarith [hs.2.trans (min_le_left _ _)]
+
+/-- The points of an arc with parameter `≥ t₀ > 0` stay away from the origin. -/
+private theorem IsArc.exists_pos_le_norm (hγ : IsArc γ) {t₀ : ℝ} (ht₀ : 0 < t₀) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ s ∈ Icc t₀ 1, δ ≤ ‖γ s‖ := by
+  have hK : IsCompact (γ '' Icc t₀ 1) := isCompact_Icc.image_of_continuousOn
+    (hγ.contDiffOn.continuousOn.mono (Icc_subset_Icc_left ht₀.le))
+  have h0 : (0 : ℂ) ∉ γ '' Icc t₀ 1 := by
+    rintro ⟨s, hs, h⟩
+    have := hγ.injOn ⟨ht₀.le.trans hs.1, hs.2⟩ (left_mem_Icc.2 zero_le_one)
+      (h.trans hγ.map_zero.symm)
+    linarith [hs.1]
+  obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.1 hK.isClosed.isOpen_compl 0 h0
+  refine ⟨δ, hδ, fun s hs ↦ le_of_not_gt fun h ↦ ?_⟩
+  exact hsub (mem_ball_zero_iff.2 h) (mem_image_of_mem γ hs)
+
 /-- Near the origin an arc is a graph over its tangent: there are `b > 0` and `φ` with
 `φ(0) = φ'(0) = 0` such that, in a disc centred at `0`, the trajectory is
 `{τ (t + iφ(t)) : 0 < t ≤ b}`, and the trajectory contains this whole set. -/
@@ -202,17 +297,7 @@ theorem IsArc.exists_graph (hγ : IsArc γ) :
     exact_mod_cast ha.ne'
   have hcont : ContinuousOn γ' (Icc 0 1) :=
     hγ.contDiffOn.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl
-  obtain ⟨t₀, ht₀, ht₀1, hlow⟩ : ∃ t₀ : ℝ, 0 < t₀ ∧ t₀ ≤ 1 ∧
-      ∀ s ∈ Icc 0 t₀, ‖γ' 0‖ / 2 ≤ (γ' s / τ).re := by
-    have h : Tendsto (fun s ↦ (γ' s / τ).re) (𝓝[Icc 0 1] 0) (𝓝 ‖γ' 0‖) := by
-      have := (Complex.continuous_re.tendsto _).comp ((hcont 0 h01).tendsto.div_const τ)
-      rwa [hq0, ofReal_re] at this
-    obtain ⟨d, hd, hsub⟩ := Metric.mem_nhdsWithin_iff.1
-      (h.eventually_const_lt (half_lt_self ha))
-    refine ⟨min (d / 2) 1, lt_min (half_pos hd) one_pos, min_le_right _ _, fun s hs ↦
-      le_of_lt (hsub ⟨?_, hs.1, hs.2.trans (min_le_right _ _)⟩)⟩
-    rw [mem_ball, Real.dist_0_eq_abs, abs_of_nonneg hs.1]
-    linarith [hs.2.trans (min_le_left _ _)]
+  obtain ⟨t₀, ht₀, ht₀1, hlow⟩ := hγ.exists_le_re_derivWithin_div
   set p : ℝ → ℝ := fun s ↦ projIcc 0 t₀ ht₀.le s with hp
   have hpm : ∀ s, p s ∈ Icc 0 t₀ := fun s ↦ (projIcc 0 t₀ ht₀.le s).property
   have hp1 : ∀ s, p s ∈ Icc (0 : ℝ) 1 := fun s ↦ Icc_subset_Icc_right ht₀1 (hpm s)
@@ -258,16 +343,7 @@ theorem IsArc.exists_graph (hγ : IsArc γ) :
   have hUc : Continuous U := Complex.continuous_re.comp
     (intervalIntegral.continuous_primitive (fun a b ↦ hgc.intervalIntegrable a b) 0)
   have hUpos : ∀ s, 0 < s → 0 < U s := fun s hs ↦ hU0 ▸ hsm hs
-  obtain ⟨δ, hδ, hfar⟩ : ∃ δ : ℝ, 0 < δ ∧ ∀ s ∈ Icc t₀ 1, δ ≤ ‖γ s‖ := by
-    have hK : IsCompact (γ '' Icc t₀ 1) := isCompact_Icc.image_of_continuousOn
-      (hγ.contDiffOn.continuousOn.mono (Icc_subset_Icc_left ht₀.le))
-    have h0 : (0 : ℂ) ∉ γ '' Icc t₀ 1 := by
-      rintro ⟨s, hs, h⟩
-      have := hγ.injOn ⟨ht₀.le.trans hs.1, hs.2⟩ h01 (h.trans hγ.map_zero.symm)
-      linarith [hs.1]
-    obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.1 hK.isClosed.isOpen_compl 0 h0
-    refine ⟨δ, hδ, fun s hs ↦ le_of_not_gt fun h ↦ ?_⟩
-    exact hsub (mem_ball_zero_iff.2 h) (mem_image_of_mem γ hs)
+  obtain ⟨δ, hδ, hfar⟩ := hγ.exists_pos_le_norm ht₀
   have hflat : IsHolderFlatAtZero φ (U t₀) := by
     have hd : ∀ x ∈ Icc 0 (U t₀), derivWithin φ (Icc 0 (U t₀)) x = deriv φ x := fun x hx ↦
       (hφ.differentiable one_ne_zero x).derivWithin (uniqueDiffOn_Icc (hUpos t₀ ht₀) x hx)
@@ -390,7 +466,7 @@ private theorem forall_lt_or_forall_gt {φ₁ φ₂ : ℝ → ℝ} {b : ℝ} (h�
 
 /-- `liminf (φ₂ - φ₁) / φ₁ = 0` implies `liminf (φ₂ - φ₁) / φ₂ = 0`, in the form needed when the
 roles of the two graphs are exchanged: here `f = (φ₁ - φ₂) / φ₁`. -/
-private theorem liminf_div_one_sub_eq_zero {f g : ℝ → ℝ} {l : Filter ℝ} [l.NeBot]
+private theorem liminf_div_one_sub_eq_zero {f g : ℝ → ℝ} {l : Filter ℝ}
     (h : ∀ᶠ t in l, 0 ≤ f t ∧ f t < 1 ∧ g t = f t / (1 - f t))
     (hf : liminf (fun t ↦ (f t : EReal)) l ≤ 0) :
     liminf (fun t ↦ (g t : EReal)) l = 0 := by
@@ -667,16 +743,7 @@ private theorem isBSPair_iff_of_germs (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ�
 private theorem IsArc.unitTangent_im_nonneg (hγ : IsArc γ) : 0 ≤ (unitTangent γ).im := by
   obtain ⟨b, δ, φ, hb, -, hφ, hmem, -⟩ := hγ.exists_graph
   set τ := unitTangent γ
-  have hd : HasDerivWithinAt φ 0 (Icc 0 b) 0 := by
-    have h := (hφ.contDiffOn.differentiableOn one_ne_zero 0
-      (left_mem_Icc.2 hb.le)).hasDerivWithinAt
-    rwa [hφ.derivWithin_zero] at h
-  have hslope : Tendsto (fun t ↦ φ t / t) (𝓝[>] 0) (𝓝 0) := by
-    have h := hasDerivWithinAt_iff_tendsto_slope.1 hd
-    rw [Icc_sdiff_left] at h
-    rw [← nhdsWithin_Ioc_eq_nhdsGT hb]
-    refine h.congr fun t ↦ ?_
-    rw [slope_def_field, hφ.map_zero, sub_zero, sub_zero]
+  have hslope := hφ.tendsto_div hb
   have hlim : Tendsto (fun t ↦ τ.im + τ.re * (φ t / t)) (𝓝[>] 0) (𝓝 τ.im) := by
     simpa using (hslope.const_mul τ.re).const_add τ.im
   refine ge_of_tendsto hlim ?_
@@ -698,17 +765,8 @@ private theorem IsArc.exists_closedBall_forall (hγ : IsArc γ) {P : ℂ → Pro
       upperHalfPlaneSet → P (t * (unitTangent γ * (1 + ρ * I)))) :
     ∃ r : ℝ, 0 < r ∧ ∀ z ∈ trajectory γ ∩ closedBall 0 r, P z := by
   obtain ⟨b, δ, φ, hb, hδ, hφ, -, hball⟩ := hγ.exists_graph
-  have hd : HasDerivWithinAt φ 0 (Icc 0 b) 0 := by
-    have h := (hφ.contDiffOn.differentiableOn one_ne_zero 0
-      (left_mem_Icc.2 hb.le)).hasDerivWithinAt
-    rwa [hφ.derivWithin_zero] at h
-  have hslope : Tendsto (fun t ↦ φ t / t) (𝓝[>] 0) (𝓝 0) := by
-    have h := hasDerivWithinAt_iff_tendsto_slope.1 hd
-    rw [Icc_sdiff_left] at h
-    rw [← nhdsWithin_Ioc_eq_nhdsGT hb]
-    refine h.congr fun t ↦ ?_
-    rw [slope_def_field, hφ.map_zero, sub_zero, sub_zero]
-  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 (hslope.eventually hP)
+  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1
+    ((hφ.tendsto_div hb).eventually hP)
   refine ⟨min u (δ / 2), lt_min hu (half_pos hδ), fun z hz ↦ ?_⟩
   have hzr := mem_closedBall_zero_iff.1 hz.2
   obtain ⟨t, ht, rfl⟩ := hball z ⟨hz.1, mem_ball_zero_iff.2
@@ -806,9 +864,8 @@ private theorem isBSPair_of_slope (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
   have hK₁ := hγ₁.isCompact_insert_trajectory
   have hK₂ := hγ₂.isCompact_insert_trajectory
   have hrc : ∀ {γ : ℝ → ℂ}, IsArc γ →
-      IsRelClosed (trajectory γ ∩ closedBall 0 r) upperHalfPlaneSet := fun hγ ↦ by
-    obtain ⟨F, hF, h⟩ := hγ.isRelClosed_trajectory
-    exact ⟨F ∩ closedBall 0 r, hF.inter isClosed_closedBall, by rw [← inter_assoc, ← h]⟩
+      IsRelClosed (trajectory γ ∩ closedBall 0 r) upperHalfPlaneSet := fun hγ ↦
+     hγ.isRelClosed_trajectory.inter_isClosed isClosed_closedBall
   have hbd : ∀ S : Set ℂ, Bornology.IsBounded (S ∩ closedBall 0 r) := fun S ↦
     isBounded_closedBall.subset inter_subset_right
   have hL : LipschitzWith c.toNNReal g := by
@@ -824,6 +881,10 @@ private theorem isBSPair_of_slope (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
     (fun z hz ↦ hS₁ z ⟨hz.1, closedBall_subset_closedBall (min_le_left _ _) hz.2⟩)
     (fun z hz ↦ hS₂ z ⟨hz.1, closedBall_subset_closedBall (min_le_right _ _) hz.2⟩)
 
+private theorem IsArc.re_sq_add_im_sq_unitTangent (hγ : IsArc γ) :
+    (unitTangent γ).re ^ 2 + (unitTangent γ).im ^ 2 = 1 := by
+  rw [sq, sq, ← normSq_apply, normSq_eq_norm_sq, hγ.norm_unitTangent, one_pow]
+
 /-- **Theorem 7, I.** If the unit tangents `τ₁`, `τ₂` at the origin are different, then `(S₁, S₂)`
 is a bs-pair in `ℂ⁺`. -/
 theorem theorem7_I (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
@@ -831,26 +892,22 @@ theorem theorem7_I (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
     IsBSPair upperHalfPlaneSet (trajectory γ₁) (trajectory γ₂) := by
   wlog hre : (unitTangent γ₂).re < (unitTangent γ₁).re generalizing γ₁ γ₂
   · refine (this hγ₂ hγ₁ hd.symm hτ.symm (lt_of_le_of_ne (not_lt.1 hre) fun h ↦ hτ ?_)).symm
-    have hn : ∀ {γ : ℝ → ℂ}, IsArc γ → (unitTangent γ).re ^ 2 + (unitTangent γ).im ^ 2 = 1 := by
-      intro γ hγ
-      rw [sq, sq, ← normSq_apply, normSq_eq_norm_sq, hγ.norm_unitTangent, one_pow]
     refine Complex.ext h ((pow_left_inj₀ hγ₁.unitTangent_im_nonneg hγ₂.unitTangent_im_nonneg
       two_ne_zero).1 ?_)
-    have h1 := hn hγ₁
+    have h1 := hγ₁.re_sq_add_im_sq_unitTangent
     rw [h] at h1
-    linarith [hn hγ₂]
-  have hn : ∀ {γ : ℝ → ℂ}, IsArc γ → (unitTangent γ).re ^ 2 + (unitTangent γ).im ^ 2 = 1 := by
-    intro γ hγ
-    rw [sq, sq, ← normSq_apply, normSq_eq_norm_sq, hγ.norm_unitTangent, one_pow]
+    linarith [hγ₂.re_sq_add_im_sq_unitTangent]
   have h₁ := hγ₁.unitTangent_im_nonneg
   have h₂ := hγ₂.unitTangent_im_nonneg
   rcases lt_or_ge 0 (unitTangent γ₁).re with h | h
-  · obtain ⟨c, μ, hc, hμ, ha, hb⟩ := exists_slope (hn hγ₁) (hn hγ₂) h₁ h₂ h hre
+  · obtain ⟨c, μ, hc, hμ, ha, hb⟩ := exists_slope hγ₁.re_sq_add_im_sq_unitTangent
+      hγ₂.re_sq_add_im_sq_unitTangent h₁ h₂ h hre
     exact isBSPair_of_slope hγ₁ hγ₂ hd (σ := 1) (by simp) hc hμ (by simpa using ha)
       (by simpa using hb)
   · have ha₁ : 0 < -(unitTangent γ₂).re := by linarith
     obtain ⟨c, μ, hc, hμ, ha, hb⟩ := exists_slope (a₁ := -(unitTangent γ₂).re)
-      (b₁ := -(unitTangent γ₁).re) (by rw [neg_sq]; exact hn hγ₂) (by rw [neg_sq]; exact hn hγ₁)
+      (b₁ := -(unitTangent γ₁).re) (by rw [neg_sq]; exact hγ₂.re_sq_add_im_sq_unitTangent)
+      (by rw [neg_sq]; exact hγ₁.re_sq_add_im_sq_unitTangent)
       h₂ h₁ ha₁ (neg_lt_neg hre)
     exact (isBSPair_of_slope hγ₂ hγ₁ hd.symm (σ := -1) (by simp) hc hμ (by simpa using ha)
       (by simpa using hb)).symm
