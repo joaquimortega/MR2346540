@@ -24,3 +24,9 @@ surjective by hypothesis. `ContinuousLinearMap.exists_preimage_norm_le`. (`f` wi
 **lemma2** (the paper's proof). Suppose bs-pair, `N` from the open mapping theorem for `G_j = O \ S_j`. Given `M` take the quintuple; `f = φ₁ + φ₂` on `O \ S`, `|f| ≤ C`. Split `f = f₁ + f₂`, `|f_j| ≤ NC`. `h = φ₁ − f₁` on `O \ S₁`, `h = f₂ − φ₂` on `O \ S₂`; they agree on `O \ S`, and `(O\S₁) ∪ (O\S₂) = O` as `S₁ ∩ S₂ = ∅`: `h` is
 analytic in `O`. On `g \ K₁`: if `z ∉ S₁`, `φ₁ − h = f₁`, `≤ NC`; if `z ∈ S₁ \ K₁` then `z ∉ S₂`, `φ₁ − h = φ₁ + φ₂ − f₂`, `≤ C + NC`. (This replaces "nowhere dense".) Lemma 1: `(1/2C)·M < (N+1)C`; false for `M = 2C²(N+1)`.
 **scheme_2_3_2.** `C` = maximum of the bound in (c) and `1/c`, and `> 0`; for `M` choose `x` with `limsup > ofReal M` (`lt_iSup_iff`). Lemma 2.
+
+## Implementation notes
+* `hausdorffMeasure_image_eq_eVariationOn`, `≥`: the sets `γ([t_{j−1},t_j])` are used directly; two of them meet in at most `{γ(t_j), γ(b)}`.
+* `exists_conformal_map` (ii): the coefficients are `c_j = |Δ_j(z)|/Δ_j(z)` (`|c_j| ≤ 1`). (iii): partitions with equidistant points suffice.
+* `rotundity_eq_one_iff`, `g ⊆ ball A d`: a point of `g` outside the open disc gives the ray `{A + t(x−A) : t ≥ 1}`, which misses `∂g`, so it lies in `g`, which is bounded.
+* `lemma1`: the hypothesis `hA : g.center ∈ K` is redundant (the estimate at `p` holds for all `p ∈ g \ K` and `A ∈ g`). The statement is frozen; the proof uses `hA` only to get `A ∈ g` (from `K ⊆ g`).
