@@ -541,7 +541,7 @@ theorem section3_2_not_splits_of_not_isBSPair (hG₁ : IsOpen G₁) (hG₂ : IsO
       exact disjoint_left.1 hd (h1.resolve_left hz) (h2.resolve_left hz)
     exact ball_subset_interior_closedBall (hz ▸ mem_ball_self (by positivity))
   refine not_splitsBoundedly_of_not_isBSPair isOpen_upperHalfPlaneSet hG₁ hG₂ hG₁C hG₂C
-    (hrc₁.inter_isClosed isClosed_closedBall) (hrc₂.inter_isClosed isClosed_closedBall) (r := R / 2)
+    (hrc₁.inter isClosed_closedBall) (hrc₂.inter isClosed_closedBall) (r := R / 2)
     (R := R) (by linarith) inter_subset_right inter_subset_right hU
     (h₁.mono_left inter_subset_left) (h₂.mono_left inter_subset_left)
     fun h ↦ hbs ?_
@@ -711,11 +711,6 @@ private theorem exists_lipschitzOnWith_two {φ₁ φ₂ : ℝ → ℝ} {b : ℝ}
   obtain ⟨L₂, h₂⟩ := hφ₂.exists_lipschitzOnWith one_ne_zero (convex_Icc _ _) isCompact_Icc
   exact ⟨max L₁ L₂, h₁.weaken (le_max_left _ _), h₂.weaken (le_max_right _ _)⟩
 
-/-- The set `O \ G`, `G` open, is relatively closed in `O`. -/
-private theorem isRelClosed_sdiff_of_isOpen {O G : Set ℂ} (hG : IsOpen G) :
-    IsRelClosed (O \ G) O :=
-  ⟨Gᶜ, hG.isClosed_compl, sdiff_eq _ _⟩
-
 /-- **Section 3.2, Figure 8, positive case.** Let `G₁, G₂ ⊆ ℂ⁺` be bounded open sets such that near
 the origin the complement of `G₁` in `G₁ ∪ G₂` is below the graph of `φ₁` and the complement of `G₂`
 is above the graph of `φ₂` or in `Re z ≤ 0`, where `φ₁ > 0` and `φ_j(0) = φ_j'(0) = 0`; let the
@@ -732,8 +727,8 @@ theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
     (h₂ : ∀ z ∈ (G₁ \ G₂) ∩ ball 0 R, 0 < z.re → φ₂ z.re ≤ z.im)
     (hlim : 0 < liminf (fun t ↦ (((φ₂ t - φ₁ t) / φ₁ t : ℝ) : EReal)) (𝓝[>] 0)) :
     SplitsBoundedly G₁ G₂ := by
-  have hrc₁ : IsRelClosed ((G₁ ∪ G₂) \ G₁) (G₁ ∪ G₂) := isRelClosed_sdiff_of_isOpen hG₁
-  have hrc₂ : IsRelClosed ((G₁ ∪ G₂) \ G₂) (G₁ ∪ G₂) := isRelClosed_sdiff_of_isOpen hG₂
+  have hrc₁ : IsRelClosed ((G₁ ∪ G₂) \ G₁) (G₁ ∪ G₂) := isRelClosed_sdiff hG₁
+  have hrc₂ : IsRelClosed ((G₁ ∪ G₂) \ G₂) (G₁ ∪ G₂) := isRelClosed_sdiff hG₂
   have e₁ : (G₁ ∪ G₂) \ G₁ = G₂ \ G₁ := union_sdiff_left
   have e₂ : (G₁ ∪ G₂) \ G₂ = G₁ \ G₂ := union_sdiff_right
   have hOG₁ : (G₁ ∪ G₂) \ ((G₁ ∪ G₂) \ G₁) = G₁ := Set.sdiff_sdiff_cancel_left subset_union_left
@@ -762,8 +757,8 @@ theorem section3_2_splits_of_tangent (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
   have hre : ∀ z ∈ v, z.re ≤ u ∧ z ∈ ball (0 : ℂ) R := fun z hz ↦
     ⟨(re_le_norm z).trans ((mem_closedBall_zero_iff.1 hz).trans hρu),
       closedBall_subset_ball hρR hz⟩
-  refine isBSPair_of_graphs hO (union_subset hG₁C hG₂C) (hrc₁.inter_isClosed isClosed_closedBall)
-    (hrc₂.inter_isClosed isClosed_closedBall) (hbd₁.subset inter_subset_left)
+  refine isBSPair_of_graphs hO (union_subset hG₁C hG₂C) (hrc₁.inter isClosed_closedBall)
+    (hrc₂.inter isClosed_closedBall) (hbd₁.subset inter_subset_left)
     (hbd₂.subset inter_subset_left)
     hu (hL₁.mono hI)
     (hL₂.mono hI) hφ₁.map_zero hφ₂.map_zero (fun t ht ↦ hpos t ⟨ht.1, ht.2.trans hub⟩) hl hle
@@ -811,8 +806,8 @@ private theorem exists_not_isBSPair_graphs {φ₁ φ₂ : ℝ → ℝ} (hφ₁ :
   have hΩ : IsOpen Ω := (isOpen_lt continuous_const Complex.continuous_re).inter
     (isOpen_lt continuous_const Complex.continuous_im)
   have h0Ω : (0 : ℂ) ∉ Ω := fun h ↦ lt_irrefl (0 : ℝ) (by simpa using h.1)
-  have hre : ∀ (φ : ℝ → ℝ) t, (graphPt φ t).re = t := fun φ t ↦ by simp [graphPt]
-  have him : ∀ (φ : ℝ → ℝ) t, (graphPt φ t).im = φ t := fun φ t ↦ by simp [graphPt]
+  have hre : ∀ (φ : ℝ → ℝ) t, (graphPt φ t).re = t := graphPt_re
+  have him : ∀ (φ : ℝ → ℝ) t, (graphPt φ t).im = φ t := graphPt_im
   have hsub : ∀ φ : ℝ → ℝ, (∀ t ∈ Ioc (0 : ℝ) 1, 0 < φ t) → graphPt φ '' Ioc 0 b ⊆ Ω := by
     rintro φ hφ _ ⟨t, ht, rfl⟩
     exact ⟨(hre φ t).symm ▸ ht.1, (him φ t).symm ▸ hφ t (hbI ht)⟩
@@ -972,8 +967,8 @@ theorem section3_2_splits {φ₁ φ₂ : ℝ → ℝ} {H : ℝ} (hφ₁ : IsFlat
     exact this.symm
   obtain ⟨l, hl, hle⟩ := exists_mul_le_on_Ioc one_pos hc₁ hc₂ hpos hlt hlim
   obtain ⟨L, hL₁, hL₂⟩ := exists_lipschitzOnWith_two hφ₁.contDiffOn hφ₂.contDiffOn
-  refine isBSPair_of_graphs hO (fun z hz ↦ hz.2.1) (isRelClosed_sdiff_of_isOpen hG₂)
-    (isRelClosed_sdiff_of_isOpen hG₁) (hbO.subset sdiff_subset) (hbO.subset sdiff_subset) one_pos
+  refine isBSPair_of_graphs hO (fun z hz ↦ hz.2.1) (isRelClosed_sdiff hG₂)
+    (isRelClosed_sdiff hG₁) (hbO.subset sdiff_subset) (hbO.subset sdiff_subset) one_pos
     hL₁ hL₂ hφ₁.map_zero hφ₂.map_zero hpos hl hle (fun z hz ↦ ?_) (fun z hz ↦ ?_)
   · exact ⟨Ioo_subset_Ioc_self hz.1.1, not_lt.1 fun h ↦ hz.2 ⟨hz.1.1, h, hz.1.2.2⟩⟩
   · exact Or.inr ⟨hz.1.1.2.le, not_lt.1 fun h ↦ hz.2 ⟨hz.1.1, hz.1.2.1, h⟩⟩

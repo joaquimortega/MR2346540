@@ -17,8 +17,8 @@ reflection `z ↦ -z̄`.
 ## Main results
 
 * `isHInf_of_ae_bound`: a holomorphic function on an open set that is bounded a.e. is in `H^∞`.
-* `isRelClosed_iff`, `IsRelClosed.union`, `IsRelClosed.inter`, `IsRelClosed.diff`: relatively
-  closed sets.
+* `isRelClosed_iff`, `IsRelClosed.union`, `IsRelClosed.inter`, `IsRelClosed.diff`,
+  `isRelClosed_sdiff`: relatively closed sets.
 * `isBSPair_iff_splitsBoundedly`, `IsBSPair.symm`: first properties of bs-pairs.
 * `isBSPair_diff_inter_iff`: the common part of `S₁` and `S₂` may be removed.
 * `isBSPair_image_iff`, `isBSPair_neg_conj_image_iff`: conformal and reflection invariance.
@@ -164,6 +164,23 @@ theorem isRelClosed_iff (hO : IsOpen O) : IsRelClosed S O ↔ S ⊆ O ∧ IsOpen
   refine ⟨fun h ↦ ⟨h.subset, h.isOpen_diff hO⟩, fun ⟨hS, hd⟩ ↦
     ⟨(O \ S)ᶜ, hd.isClosed_compl, ?_⟩⟩
   rw [← sdiff_eq, sdiff_sdiff_cancel_left hS]
+
+/-- The real part of a point of a graph. -/
+@[simp] lemma graphPt_re (φ : ℝ → ℝ) (t : ℝ) : (graphPt φ t).re = t := by
+  simp [graphPt]
+
+/-- The imaginary part of a point of a graph. -/
+@[simp] lemma graphPt_im (φ : ℝ → ℝ) (t : ℝ) : (graphPt φ t).im = φ t := by
+  simp [graphPt]
+
+/-- The sector `A_k` is open. -/
+lemma isOpen_sector (k : ℝ) : IsOpen (sector k) :=
+  (isOpen_lt continuous_const Complex.continuous_re).inter
+    (isOpen_lt Complex.continuous_im.abs (continuous_const.mul Complex.continuous_re))
+
+/-- The set `O \ G`, `G` open, is relatively closed in `O`. -/
+theorem isRelClosed_sdiff {O G : Set ℂ} (hG : IsOpen G) : IsRelClosed (O \ G) O :=
+  ⟨Gᶜ, hG.isClosed_compl, sdiff_eq _ _⟩
 
 /-- The union of two relatively closed sets is relatively closed. -/
 theorem IsRelClosed.union (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S₂ O) :

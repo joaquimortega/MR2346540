@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import SeparationOfSingularities.Defs
+public import SeparationOfSingularities.Basic
 
 /-!
 # Theorem 8: the data
@@ -84,14 +84,6 @@ lemma DiscData.summable_r (h : DiscData g b ξ r) : Summable r := by
     _ ≤ b * (r n / g (ξ n)) := by
       gcongr
       exact div_nonneg (h.r_pos n).le hg.le
-
-/-- The real part of a point of a graph. -/
-@[simp] lemma graphPt_re (φ : ℝ → ℝ) (t : ℝ) : (graphPt φ t).re = t := by
-  simp [graphPt]
-
-/-- The imaginary part of a point of a graph. -/
-@[simp] lemma graphPt_im (φ : ℝ → ℝ) (t : ℝ) : (graphPt φ t).im = φ t := by
-  simp [graphPt]
 
 /-- `|Re z - Re c| ≤ t` in the disc `|z - c| ≤ t`. -/
 lemma abs_re_sub_le {z c : ℂ} {t : ℝ} (hz : ‖z - c‖ ≤ t) : |z.re - c.re| ≤ t := by

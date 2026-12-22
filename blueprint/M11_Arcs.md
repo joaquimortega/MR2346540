@@ -19,7 +19,7 @@ For `δ`: `γ([t₀,1])` is compact and does not contain `0` (injectivity), let 
 ## Implementation notes
 * `exists_graph`: `g(s) = β'(proj_{[0,t₀]} s)` is extended to the line and `u = Re ∫₀ g`, an increasing bijection of the line
   (`exists_graph_primitive`); then `φ = v ∘ u⁻¹` is defined everywhere and no one-sided inverse function theorem is needed.
-* General lemmas of the file, also used in `JordanDomains` and `Errata`: `IsRelClosed.inter_isClosed`, `isArc_of_hasDerivAt`,
+* General lemmas of the file, also used in `JordanDomains` and `Errata`: `isArc_of_hasDerivAt`,
   `isHolderFlatAtZero_of_hasDerivAt`; `IsFlatAtZero.tendsto_div` (`φ(t)/t → 0`) gives the tangent estimates.
 * The lower bound of `Re (γ'/τ)` on `[0, t₀]` and the choice of `δ` in `exists_graph` are private lemmas
   (`IsArc.exists_le_re_derivWithin_div`, `IsArc.exists_pos_le_norm`).

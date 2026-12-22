@@ -36,12 +36,6 @@ variable {γ γ₁ γ₂ : ℝ → ℂ}
 
 /-! ### General lemmas -/
 
-/-- The part of a relatively closed set that lies in a closed set is relatively closed. -/
-theorem IsRelClosed.inter_isClosed {S O v : Set ℂ} (hS : IsRelClosed S O) (hv : IsClosed v) :
-    IsRelClosed (S ∩ v) O := by
-  obtain ⟨C, hC, rfl⟩ := hS
-  exact ⟨C ∩ v, hC.inter hv, inter_assoc _ _ _⟩
-
 /-- A criterion for simple arcs: an injective curve on `[0, 1]` that starts at `0`, lies in `ℂ⁺`
 and has a derivative `γ'` that is Lipschitz on `[0, 1]` and does not vanish there. -/
 theorem isArc_of_hasDerivAt {γ γ' : ℝ → ℂ} {H : ℝ} (hd : ∀ t, HasDerivAt γ (γ' t) t)
@@ -553,7 +547,7 @@ private theorem isBSPair_graphs {φ₁ φ₂ : ℝ → ℝ} {b : ℝ} (hb : 0 < 
   have hgerm : ∀ φ : ℝ → ℝ, graphPt φ '' Ioc 0 b ∩ closedBall 0 c ⊆ graphPt φ '' Ioc 0 c := by
     rintro φ z ⟨⟨t, ht, rfl⟩, hz⟩
     refine ⟨t, ⟨ht.1, ?_⟩, rfl⟩
-    have h1 : (graphPt φ t).re = t := by simp [graphPt]
+    have h1 : (graphPt φ t).re = t := graphPt_re φ t
     exact h1 ▸ (re_le_norm _).trans (mem_closedBall_zero_iff.1 hz)
   refine (isBSPair_germ_iff hK₁ hK₂ hs₁ hs₂ hd hT₁ hT₂ (image_mono hIoc) (image_mono hIoc) hc0
     (hgerm φ₁) (hgerm φ₂)).2 ?_
@@ -772,7 +766,7 @@ private theorem IsArc.exists_closedBall_forall (hγ : IsArc γ) {P : ℂ → Pro
   obtain ⟨t, ht, rfl⟩ := hball z ⟨hz.1, mem_ball_zero_iff.2
     (hzr.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hδ)))⟩
   have htu : t ≤ u := by
-    have h1 : (graphPt φ t).re = t := by simp [graphPt]
+    have h1 : (graphPt φ t).re = t := graphPt_re φ t
     rw [norm_mul, hγ.norm_unitTangent, one_mul] at hzr
     exact h1 ▸ (re_le_norm _).trans (hzr.trans (min_le_left _ _))
   have heq : unitTangent γ * graphPt φ t =
@@ -865,7 +859,7 @@ private theorem isBSPair_of_slope (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
   have hK₂ := hγ₂.isCompact_insert_trajectory
   have hrc : ∀ {γ : ℝ → ℂ}, IsArc γ →
       IsRelClosed (trajectory γ ∩ closedBall 0 r) upperHalfPlaneSet := fun hγ ↦
-     hγ.isRelClosed_trajectory.inter_isClosed isClosed_closedBall
+     hγ.isRelClosed_trajectory.inter isClosed_closedBall
   have hbd : ∀ S : Set ℂ, Bornology.IsBounded (S ∩ closedBall 0 r) := fun S ↦
     isBounded_closedBall.subset inter_subset_right
   have hL : LipschitzWith c.toNNReal g := by

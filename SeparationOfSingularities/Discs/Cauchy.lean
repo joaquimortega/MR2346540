@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SeparationOfSingularities.Defs
+import SeparationOfSingularities.Basic
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -693,11 +694,6 @@ theorem exists_norm_integral_verticalLine_le (R : ℝ) :
   have h5 := mul_le_mul_of_nonneg_left (integral_inv_max_le hs0) (show 0 ≤ 2 * M by positivity)
   have h6 : 0 ≤ 2 * M * (2 + |R|) * π * |Real.log s| := by positivity
   nlinarith [h5, h6]
-
-/-- The sector `A_k` is open. -/
-lemma isOpen_sector (k : ℝ) : IsOpen (sector k) :=
-  (isOpen_lt continuous_const continuous_re).inter
-    (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))
 
 /-- A nonzero point of the closed sector `|Im z| ≤ k Re z`, divided by `R > 0`, is in the slit
 plane. -/
