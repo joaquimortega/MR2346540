@@ -204,11 +204,6 @@ private theorem graphPt_mem_diff (hg : IsCorridorProfile g ε) (h : CorridorData
     rw [liftPt_re, liftPt_im] at this
     exact this.not_ge (mul_le_mul_of_nonneg_right ht.2 h0.le)
 
-private theorem isOpen_upperHalfPlane_diff (h₁ : IsRelClosed S₁ upperHalfPlaneSet)
-    (h₂ : IsRelClosed S₂ upperHalfPlaneSet) : IsOpen (upperHalfPlaneSet \ (S₁ ∪ S₂)) := by
-  rw [← sdiff_inter_sdiff]
-  exact (h₁.isOpen_diff isOpen_upperHalfPlaneSet).inter (h₂.isOpen_diff isOpen_upperHalfPlaneSet)
-
 private theorem continuous_liftPt (hg : IsCorridorProfile g ε) :
     Continuous fun p : ℝ × ℝ ↦ liftPt g p.1 p.2 := by
   have := hg.contDiff.continuous
@@ -583,8 +578,9 @@ private theorem norm_slice_sub_slice_le (hg : IsCorridorProfile g ε)
   have h1mem : (1 : ℝ) ∈ Icc 1 (1 + μ) := ⟨le_rfl, by linarith⟩
   -- the holomorphic function `G = f / (ζ - ·)`
   set U : Set ℂ := (upperHalfPlaneSet \ (S₁ ∪ S₂)) ∩ {ζ}ᶜ
-  have hUo : IsOpen U := (isOpen_upperHalfPlane_diff h.relClosed₁ h.relClosed₂).inter
-    isOpen_compl_singleton
+  have hUo : IsOpen U :=
+    ((h.relClosed₁.union h.relClosed₂).isOpen_diff isOpen_upperHalfPlaneSet).inter
+      isOpen_compl_singleton
   set G : ℂ → ℂ := fun z ↦ f z / (ζ - z) with hG
   have hGd : DifferentiableOn ℂ G U :=
     (h.differentiableOn.mono inter_subset_left).div

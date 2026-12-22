@@ -94,10 +94,7 @@ private theorem exists_bounded_solution_indicator {D : Set ℂ} (hD : IsOpen D) 
     refine AEStronglyMeasurable.mul ?_ ?_
     · exact ((aestronglyMeasurable_indicator_iff hD.measurableSet).2
         (hf.differentiableOn.continuousOn.aestronglyMeasurable hD.measurableSet)).restrict
-    · refine Measurable.aestronglyMeasurable ?_
-      unfold dbar
-      exact measurable_const.mul ((measurable_fderiv_apply_const ℝ (cplx χ) 1).add
-        (measurable_const.mul (measurable_fderiv_apply_const ℝ (cplx χ) I)))
+    · exact (measurable_dbar _).aestronglyMeasurable
   have haρ : IsCarlesonHalfPlane
       ((volume.restrict upperHalfPlaneSet).withDensity fun z ↦ ‖ρ z‖ₑ) := by
     refine (ha.smul (c := ENNReal.ofReal A') ENNReal.ofReal_ne_top).mono ?_
@@ -164,10 +161,8 @@ theorem theorem3 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     exact max_le zero_le_one (min_le_left _ _)
   · simp [hχ', hχ₁ z hz]
   · simp [hχ', hχ₂ z hz]
-  set D : Set ℂ := O \ (S₁ ∪ S₂) with hD
-  have hDo : IsOpen D := by
-    rw [hD, ← sdiff_inter_sdiff]
-    exact (h₁.isOpen_diff hO).inter (h₂.isOpen_diff hO)
+  set D : Set ℂ := O \ (S₁ ∪ S₂)
+  have hDo : IsOpen D := (h₁.union h₂).isOpen_diff hO
   set ρ : ℂ → ℂ := fun z ↦ D.indicator f z * dbar (cplx χ') z
   have ha' : IsCarlesonHalfPlane
       ((volume.restrict upperHalfPlaneSet).withDensity fun z ↦ ‖fderiv ℝ χ' z‖ₑ) := by

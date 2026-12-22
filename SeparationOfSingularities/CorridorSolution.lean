@@ -279,10 +279,7 @@ private theorem aestronglyMeasurable_indicator_density {f : ℂ → ℂ} {μ : �
     (hf : AEStronglyMeasurable f (volume.restrict upperHalfPlaneSet)) :
     AEStronglyMeasurable (upperHalfPlaneSet.indicator (density f g μ χ₁)) volume := by
   rw [aestronglyMeasurable_indicator_iff isOpen_upperHalfPlaneSet.measurableSet]
-  refine hf.mul (Measurable.aestronglyMeasurable ?_)
-  unfold dbar
-  exact measurable_const.mul ((measurable_fderiv_apply_const ℝ _ 1).add
-    (measurable_const.mul (measurable_fderiv_apply_const ℝ _ I)))
+  exact hf.mul (measurable_dbar _).aestronglyMeasurable
 
 /-- The integrability facts for `ρ = ρ₀ + e`. -/
 private theorem integrable_density (hg : IsCorridorProfile g ε)
@@ -578,7 +575,7 @@ private theorem differentiableOn_sub_corridorSolution (hg : IsCorridorProfile g 
     DifferentiableOn ℂ (fun z ↦ f z * (p + q * ((corridorCutoff g μ z * χ₁ z : ℝ) : ℂ)) -
       q * corridorSolution 1 f (density f g μ χ₁) g b z) O := by
   have hμ := h.mu_pos
-  have hU := isOpen_upperHalfPlane_diff h.relClosed₁ h.relClosed₂
+  have hU := (h.relClosed₁.union h.relClosed₂).isOpen_diff isOpen_upperHalfPlaneSet
   set χ : ℂ → ℝ := fun z ↦ corridorCutoff g μ z * χ₁ z with hχ
   set F₁ : ℂ → ℂ := fun z ↦ f z * (p + q * (χ z : ℂ)) with hF₁
   have hF₁0 : ∀ z ∈ O, z ∉ upperHalfPlaneSet \ (S₁ ∪ S₂) → F₁ =ᶠ[𝓝 z] fun _ ↦ 0 := by
@@ -720,7 +717,7 @@ private theorem corridorData_indicator {μ : ℝ} (hμ : 0 < μ) {χ₁ : ℂ �
     (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) {f : ℂ → ℂ}
     (hf : IsHInf f (upperHalfPlaneSet \ (S₁ ∪ S₂))) :
     CorridorData S₁ S₂ ((upperHalfPlaneSet \ (S₁ ∪ S₂)).indicator f) g μ 1 χ₁ := by
-  have hU := isOpen_upperHalfPlane_diff h₁ h₂
+  have hU := (h₁.union h₂).isOpen_diff isOpen_upperHalfPlaneSet
   set U := upperHalfPlaneSet \ (S₁ ∪ S₂)
   obtain ⟨C, hC⟩ := hf.exists_bound
   have hd : DifferentiableOn ℂ (U.indicator f) U := hf.differentiableOn.congr fun z hz ↦

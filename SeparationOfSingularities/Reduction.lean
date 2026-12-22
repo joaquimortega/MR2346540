@@ -284,9 +284,7 @@ theorem isBSPair_of_exists_bounded_solution (hO : IsOpen O) (h₁ : IsRelClosed 
   intro f hf
   obtain ⟨u, hu, M, hM⟩ := h f hf
   set A : Set ℂ := O \ (S₁ ∪ S₂)
-  have hA : IsOpen A := by
-    have : A = (O \ S₁) ∩ (O \ S₂) := sdiff_inter_sdiff.symm
-    exact this ▸ (h₁.isOpen_diff hO).inter (h₂.isOpen_diff hO)
+  have hA : IsOpen A := (h₁.union h₂).isOpen_diff hO
   have hAO : A ⊆ O := sdiff_subset
   set ft : ℂ → ℂ := A.indicator f
   have hft : ∀ z ∈ A, ft z = f z := fun z hz ↦ indicator_of_mem hz f
