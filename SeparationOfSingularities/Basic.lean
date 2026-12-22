@@ -53,6 +53,16 @@ theorem IsRelClosed.isOpen_diff (h : IsRelClosed S O) (hO : IsOpen O) : IsOpen (
 /-- For `O` open, `S` is relatively closed in `O` if and only if `S ⊆ O` and `O \ S` is open. -/
 theorem isRelClosed_iff (hO : IsOpen O) : IsRelClosed S O ↔ S ⊆ O ∧ IsOpen (O \ S) := sorry
 
+/-! ### Restriction of flat functions -/
+
+/-- Restriction of a flat function to a smaller interval. -/
+theorem IsFlatAtZero.mono {φ : ℝ → ℝ} {b b' : ℝ} (hφ : IsFlatAtZero φ b) (h0 : 0 < b')
+    (h : b' ≤ b) : IsFlatAtZero φ b' := sorry
+
+/-- Restriction of a flat function of class `C^{1+ε}` to a smaller interval. -/
+theorem IsHolderFlatAtZero.mono {φ : ℝ → ℝ} {b b' : ℝ} (hφ : IsHolderFlatAtZero φ b)
+    (h0 : 0 < b') (h : b' ≤ b) : IsHolderFlatAtZero φ b' := sorry
+
 /-! ### Bounded separation pairs -/
 
 /-- `(S₁, S₂)` is a bs-pair in `O` if and only if `H^∞` functions split for the two sets

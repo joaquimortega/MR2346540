@@ -48,6 +48,18 @@ theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     (hS₁ : ∀ z ∈ S₁, z.im < g z.re) (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) :
     IsBSPair O S₁ S₂ := sorry
 
+/-- **Sets separated by two graphs.** Let `φ₁, φ₂` be Lipschitz on `[0, b]`, `φ_j(0) = 0`, `φ₁ > 0`
+and `φ₂ - φ₁ ≥ l φ₁` on `(0, b]`, `l > 0`. If `S₁` is below the graph of `φ₁` and `S₂` above the
+graph of `φ₂` or in `Re z ≤ 0`, then `(S₁, S₂)` is a bs-pair in `O`. This is Theorem 4 for `g = (φ₁
++ φ₂) / 2`, as in the proof of Theorem 7. -/
+theorem isBSPair_of_graphs (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelClosed S₁ O)
+    (h₂ : IsRelClosed S₂ O) (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂)
+    {φ₁ φ₂ : ℝ → ℝ} {b l : ℝ} {L : ℝ≥0} (hb : 0 < b) (hL₁ : LipschitzOnWith L φ₁ (Icc 0 b))
+    (hL₂ : LipschitzOnWith L φ₂ (Icc 0 b)) (h0₁ : φ₁ 0 = 0) (h0₂ : φ₂ 0 = 0)
+    (hpos : ∀ t ∈ Ioc 0 b, 0 < φ₁ t) (hl : 0 < l) (hle : ∀ t ∈ Ioc 0 b, l * φ₁ t ≤ φ₂ t - φ₁ t)
+    (hS₁ : ∀ z ∈ S₁, z.re ∈ Ioc 0 b ∧ z.im ≤ φ₁ z.re)
+    (hS₂ : ∀ z ∈ S₂, z.re ≤ 0 ∨ z.re ≤ b ∧ φ₂ z.re ≤ z.im) : IsBSPair O S₁ S₂ := sorry
+
 /-- **Example 1**: sets separated by a sector `{ξ + iη : ξ > 0, kξ < η < (1 + μ)kξ}`. -/
 theorem example1 (h₁ : IsRelClosed S₁ upperHalfPlaneSet) (h₂ : IsRelClosed S₂ upperHalfPlaneSet)
     (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂) {k μ : ℝ} (hk : 0 < k)

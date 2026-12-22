@@ -56,11 +56,11 @@ theorem theorem7_IIa (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
     (him : 0 < (unitTangent γ₁).im) :
     ¬ IsBSPair upperHalfPlaneSet (trajectory γ₁) (trajectory γ₂) := sorry
 
-/-- **Theorem 7, II(b).** Let `τ₁ = τ₂ = s` with `s = 1` or `s = -1`. Near the origin the arcs are
+/-- **Theorem 7, II(b).** Let `τ₁ = τ₂ = s` be real (so `s = ±1`). Near the origin the arcs are
 the graphs `{st + iφ_j(t) : 0 < t ≤ b}` of functions with `φ_j(0) = φ_j'(0) = 0`, and for any such
 functions `(S₁, S₂)` is a bs-pair in `ℂ⁺` if and only if `liminf_{t → 0} |φ₁ - φ₂| / φ₁ > 0`. -/
 theorem theorem7_IIb (hγ₁ : IsArc γ₁) (hγ₂ : IsArc γ₂)
-    (hd : Disjoint (trajectory γ₁) (trajectory γ₂)) {s : ℝ} (hs : s = 1 ∨ s = -1)
+    (hd : Disjoint (trajectory γ₁) (trajectory γ₂)) {s : ℝ}
     (hτ₁ : unitTangent γ₁ = s) (hτ₂ : unitTangent γ₂ = s) :
     (∃ (b δ : ℝ) (φ₁ φ₂ : ℝ → ℝ), 0 < b ∧ 0 < δ ∧ IsHolderFlatAtZero φ₁ b ∧
       IsHolderFlatAtZero φ₂ b ∧

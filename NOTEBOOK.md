@@ -6,7 +6,7 @@ Mistakes, clarifications and simplifications found while formalizing the paper. 
 ## 1. Mistakes that change a statement or a formula
 1. **Section 1.7 (p. 76), the coefficient of the contour integral.** The formula has `μ/(2πi)`; it must be `1/(2πi)`. On the curve `γ_t = {ξ + itg(ξ)}` one has `∂̄χ₀ dA = (i/(2μ)) dz dt`, so the area integral is `−(1/(2πiμ))∫_1^{1+μ} dt ∫_{γ_t} f dz/(ζ−z)`, an average over `t` that is balanced by
    the contour integral with the coefficient `1/(2πi)`. With the printed one and `f = 1` the function is unbounded at the origin if `μ ≠ 1`. `corridorSolution_printed_unbounded`, `exists_norm_corridorSolution_le`. [hand]
-2. **Theorem 7 (p. 86), the hypothesis `γ₁(t) ≠ γ₂(t)`.** It does not exclude that the arcs meet at different values of the parameters. For `γ₁(t) = i(t+t²)`, `γ₂(t) = 2t(2t−1)² + 2it` the tangents at `0` are different, but the arcs are tangent at `i` and are not a bs-pair, against part I. The trajectories must be
+2. **Theorem 7 (p. 86), the hypothesis `γ₁(t) ≠ γ₂(t)`.** It does not exclude that the arcs meet at different values of the parameters. For `γ₁(t) = i(t+t²)`, `γ₂(t) = 2t(2t−1)² + 2it` the tangents at `0` are different, but the arcs are tangent at `i` and are not a bs-pair, against part I. The "if" part of II(b) fails for the same reason. The trajectories must be
    disjoint. `theorem7_I_printed_false`. [hand]
 3. **Section 3.3 (p. 89), the condition on the radii.** `r_n < ½ min(ξ_n − ξ_{n−1}, ξ_{n+1} − ξ_n)`: the differences are negative since `ξ_n` decreases. It must be `½ min(ξ_{n−1} − ξ_n, ξ_n − ξ_{n+1})`. `section3_3_condition_printed_false`. [hand]
 4. **Section 3.3 (p. 91), `S₊ ⊂ A₂`.** False in general (`ζ_n = ξ_n(1+i)`, `r_n` near `ξ_n/2`: slopes up to about 2.2). `S₊ ⊂ A₃` holds and the proof works with any `k` for which the discs are in a smaller sector. `section3_3_inclusion_printed_false`. [hand]
@@ -24,11 +24,11 @@ Mistakes, clarifications and simplifications found while formalizing the paper. 
 6. Section 1.5: the sentence before the proof introduces `α` as arbitrary and later chooses it; any `α > 0` gives a bounded solution.
 7. Section 2 (p. 77): "`φ_j ∈ H^∞(O \ K)`" should be `H^∞(O \ K_j)`.
 8. Lemma 2: "nowhere dense" is not needed: on `S₁ \ K₁` write `φ₁ − h = φ₁ + φ₂ − f₂`.
-9. (21): the denominator is `X(x) − x`.
+9. (21): the denominator is `X(x) − x`. In 2.5 (p. 82), `t₀ ∈ [0,b]` should be `t₀ ∈ [x,X]`.
 10. (29): the last denominator is `|z₂(t) − z₁(t₀)|²`, and the first one `|z₂(t) − z₁(t₀)|`. Case 2 (p. 84): `Δ(t)` should be `Δ(t₀)`.
 11. Section 2.6: `h(x)/(X − x) = 4ε(x)`, not `ε(x)`. Theorem 6: a stray `;` in `A_k⁺ ∩ RD`.
 12. Theorem 7 II(b): `S_j ∩ {Re ζ < b}` need not be a graph, since the arc may come back; it is a graph in a small disc around `0`. In the proof `μ` depends on `lim inf Δ/φ₁`, not on the `lim sup`.
-13. Section 3.2: "`oFDCBo`" should be `oEDCBo`; "`oM₂, oM₂`" (p. 89) should be `oM₁, oM₂`.
+13. Section 3.2, proof: "`f_j` extends analytically from `G_j` to `H \ oM_j`" has the indices exchanged for Figure 7, where `oM₂ ⊂ ∂G₁`; it is right for Figure 8. The example at the end of 3.2 has `G₁`, `G₂` exchanged with respect to Figure 8, and a corner at `0`. "`oFDCBo`" should be `oEDCBo`; "`oM₂, oM₂`" (p. 89) should be `oM₁, oM₂`.
 14. Section 3.3: in the note after Theorem 8, `ξ_n`, `ξ̄_n` should be `ζ_n`, `ζ̄_n`; "`φ` is the sector" means the angle of the sector; (42) means `O(log(1/|ζ|))`; in (41) finitely many `n`, for which `r_n` may be close to `g(ξ_n) sin φ`, are treated with the positive distance from `B_n` to the sector's sides.
 15. The hypothesis "`ρ` vanishes for `|z| > R`" in Theorem 2 is not needed.
 

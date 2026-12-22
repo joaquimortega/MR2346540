@@ -1,5 +1,6 @@
 # M01 Basic, Aronszajn
 **IsHInf**: `mono`, `congr` (`DifferentiableOn.congr`), `add`, `sub` clear. **isHInf_of_ae_bound**: if `‖f z₀‖ > M`, by continuity it is so on a ball in `U`, of positive measure.
+**IsFlatAtZero.mono, IsHolderFlatAtZero.mono**: `derivWithin_subset` with `uniqueDiffOn_Icc`: `derivWithin φ [0,b'] = derivWithin φ [0,b]` on `[0,b']`.
 **Relatively closed**: `S = O ∩ F` gives `O \ S = O ∩ Fᶜ`. Conversely if `S ⊆ O`, `O \ S` open, take `F = (O \ S)ᶜ`. (`hO` is used in the direction ⇒.)
 **isBSPair_iff_splitsBoundedly**: `(O \ S₁) ∩ (O \ S₂) = O \ (S₁ ∪ S₂)`. **symm**: exchange `f₁`, `f₂`.
 **isBSPair_diff_inter_iff**: with `s = S₁ ∩ S₂`: `(O \ s) \ ((S₁ \ s) ∪ (S₂ \ s)) = O \ (S₁ ∪ S₂)` and `(O \ s) \ (S_j \ s) = O \ S_j`. Rewrite the sets.

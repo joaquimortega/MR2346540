@@ -6,14 +6,17 @@ Notation: `z_j(t) = t + iφ_j(t)`, `z_j' = 1 + iφ_j'`, `f = trapezoid x X h` (`
 
 **The logarithm.** Let `ζ` be off the arc over `[x,X]`, and `Λ(ζ) = ∫_x^X z'(t)/(z(t)−ζ) dt`. If `ξ = Re ζ ∈ [x,X]` and `ζ` is above the graph (`Im ζ > φ(ξ)`), `w(t) = z(t) − ζ` avoids `i[0,∞)`, so `i w(t)` is in the slit plane and `Λ = Log(iw(X)) − Log(iw(x))`; below the graph, use `−i`. If `ξ ∉ [x,X]` both formulas
 are valid (`Re w` has constant sign). So `|Im Λ| ≤ 2π` always and `Re Λ = log(|z(X)−ζ|/|z(x)−ζ|)`.
+State this formula as a private lemma; it is used three times.
+**IsHolderC1.mono**: proof in `scratch/rv3/T.lean` (`|φ'(s)−φ'(t)| ≤ 1` for all `s,t`).
 **tendsto_graphCauchy_left** (`A = z(x)`, `f(x) = 0`). Let `ξ' = clamp_{[x,X]}(Re ζ)`. `∫ f z'/(z−ζ) = ∫ (f(t) − f(ξ')) z'/(z−ζ) dt + f(ξ')Λ(ζ)`. First integral: `|f(t)−f(ξ')| ≤ |t−ξ'|/h ≤ |z(t)−ζ|/h`, so the integrand is bounded by `3/(2h)` and dominated convergence applies as `ζ → A`
 (pointwise for `t ≠ x`). Second: `f(ξ') ≤ |ζ−A|/h`, `|Λ| ≤ |log|z(x)−ζ|| + C`, and `s|log s| → 0`.
 **le_norm_graphCauchy_left** (the paper's I, II, III). `I`: `[x, x+h]`, `|integrand| ≤ ((t−x)/h)(3/2)/(t−x)`, so `|I| ≤ 3/(4π) < 1`. `III`: `[X−h, X]`, `X − t ≤ t − x`: the same. `II`: `(1/2π)|Log ratio| ≥ (1/2π) log(|z(X−h)−A|/|z(x+h)−A|) ≥ (1/2π)log((X−h−x)/((3/2)h)) ≥ (1/2π) log((X−x−2h)/(2h))`;
 the integral of `z'/(z−A)` over `[x+h, X−h]` is a difference of `Log(z(t)−A)`, `Re(z(t)−A) > 0`.
 
-**pairKernel_eq** ((22)–(23)). Multiply by `(z₁(t)−z₀)(z₂(t)−z₀)`, `z₀ = z₁(t₀)`; with `τ = t − t₀`: `z₁(t)−z₀ = τ + i(φ₁(t)−φ₁(t₀))`, `z₂(t)−z₀ = τ + i(φ₂(t)−φ₁(t₀))`; the numerator is `z₁'(z₂−z₀) − z₂'(z₁−z₀)`. Expand and use `φ_j(t) = φ_j(t₀) + φ_j'(t)τ + R(φ_j)(t)`. `ring` after `field_simp`; the denominators do
-not vanish as `Re = τ ≠ 0`.
-**exists_norm_truncated_pairKernel_le.** `Δ = φ₂ − φ₁`, `D = |Δ(t₀)| ∈ (0, h]`. All integrals are over `{δ < |t−t₀|}`; the bounds do not depend on `δ`.
+**pairKernel_eq** ((22)–(23)). Multiply by `(z₁(t)−z₀)(z₂(t)−z₀)`, `z₀ = z₁(t₀)`; with `τ = t − t₀`: `z₁(t)−z₀ = τ + i(φ₁(t)−φ₁(t₀))`, `z₂(t)−z₀ = τ + i(φ₂(t)−φ₁(t₀))`; the numerator is `z₁'(z₂−z₀) − z₂'(z₁−z₀)`. Expand and use `φ_j(t) = φ_j(t₀) + φ_j'(t)τ + R(φ_j)(t)`. The denominators do not vanish as `Re = τ ≠ 0`. `div_sub_div`, `← add_div`, `congr 1`,
+`simp only [taylorRest, hd, graphPt, graphDeriv]` (`hd`: derivative of the difference), `push_cast`, then (tested, `scratch/rv3/T.lean`)
+`linear_combination (((deriv φ₁ t : ℝ) : ℂ) * (φ₂ t - φ₂ t₀) - ((deriv φ₂ t : ℝ) : ℂ) * (φ₁ t - φ₁ t₀)) * I_sq`.
+**exists_norm_truncated_pairKernel_le.** `Δ = φ₂ − φ₁`, `D = |Δ(t₀)| ∈ (0, h]`. All integrals are over `{δ < |t−t₀|}`; the bounds do not depend on `δ`. `C = 6HL^ε/ε + 4 + 24 + (2 log(3/2) + 2π + 1)` is chosen before the functions; `0 ≤ H` (from `holder` at `0, 1`) and `0 < L` are derived inside the proof.
 * `K₁`: `|R(φ_j)(t)| ≤ H|t−t₀|^{1+ε}` (mean value), so the numerator is `≤ 3H|t−t₀|^{1+ε}`, the denominator `≥ |t−t₀|²`: `|∫ f K₁| ≤ 3H∫_{x}^{X}|t−t₀|^{ε−1}dt ≤ 6HL^ε/ε` ((24)).
 * `K₂` for `|t−t₀| > D`: `≤ 2D∫_{|t−t₀|>D}(t−t₀)⁻² = 4` ((26)).
 * `K₂` for `t ∈ a = [x,X] ∩ [t₀−D, t₀+D]`: `F(t) = f(t)/(z₂(t)−z₀)`, `|z₂(t)−z₀| ≥ |φ₂(t)−φ₁(t₀)| ≥ D − |t−t₀|/2 ≥ D/2`. `F(t) = (F(t)−F(t₀)) + F(t₀)`.
@@ -27,6 +30,6 @@ not vanish as `Re = τ ≠ 0`.
  `−w₀(t₀−δ)/δ` have the same limit `z'(t₀)`. For `Re w > 0`: `Log(±iw) = Log w ± iπ/2`; for `Re w < 0`, `Log(±iw) = Log(−w) ∓ iπ/2`. So `Λ(ζ) → PV ± iπ`. Hence every cluster value of `2πi·graphCauchy(ζ) + w(ζ)` is `J ± iπf(t₀)`, with `J = lim_δ(truncated integral) + w(z₀)`, `|J| ≤ C`. The estimate `≤ C + π + η` holds near `z₀` separately on
  the points above and below the graph. `t₀ = x` or `X`: `f(t₀) = 0`, the limit is the value at `z₀` as in `tendsto_graphCauchy_left` (at `X` by symmetry, a private lemma for both ends), and the truncated integrals tend to it.
 **norm_le_of_forall_eventually_le.** Let `m = sup_{Kᶜ}|F|`, suppose `m > C`. `F` is bounded near `K` (compactness), near `∞` and on compact subsets of `Kᶜ`, so `m < ∞`. Take `ζ_n` with `|F(ζ_n)| → m`; `ζ_n` is bounded and stays away from `K`, so a subsequence tends to `ζ* ∈ Kᶜ` with `|F(ζ*)| = m`. By the maximum principle `|F| = m` on the
-component `V` of `ζ*` in `Kᶜ` (`Complex.norm_eqOn_of_isPreconnected_of_isMaxOn`). `V` is open. If `V` is unbounded, `|F| → 0` at `∞`, contradiction with `m > 0`. If it is bounded it has a boundary point, in `K`, near which `|F| ≤ (C+m)/2 < m`. (`K = ∅`: `V = ℂ`.)
+component `V` of `ζ*` in `Kᶜ` (`Complex.norm_eqOn_of_isPreconnected_of_isMaxOn`). `V` is open. If `V` is unbounded, `|F| → 0` at `∞`, contradiction with `m > 0`. If it is bounded it has a boundary point, in `K` (`TauCeti.frontier_connectedComponentIn_subset_compl`), near which `|F| ≤ (C+m)/2 < m`. (`K = ∅`: `V = ℂ`.)
 **exists_norm_graphCauchy_sub_le.** `F = 2πi(graphCauchy φ₁ − graphCauchy φ₂)`, `K = arc₁ ∪ arc₂`, disjoint arcs. At `z₀ = z₁(t₀)`: `limsup_norm_graphCauchy_le` for `φ₁` with `w = −2πi graphCauchy φ₂`, continuous at `z₀`; the truncated integral plus `w(z₀)` is the limit of `∫_{|t−t₀|>δ} f·pairKernel`, so it is at most `C₀ + η`
-eventually. At `z₀ = z₂(t₀)` exchange `φ₁`, `φ₂` (the previous lemma is symmetric). The maximum principle: `|F| ≤ C₀ + π`. A point near `z₀` off `K` is off the arc of `φ₁`, and `𝓝[Kᶜ] ≤ 𝓝[arcᶜ]`.
+eventually. At `z₀ = z₂(t₀)` exchange `φ₁`, `φ₂` (the previous lemma is symmetric). The maximum principle with `max C₀ 0`: `|F| ≤ max C₀ 0 + π`. A point near `z₀` off `K` is off the arc of `φ₁`, and `𝓝[Kᶜ] ≤ 𝓝[arcᶜ]`.

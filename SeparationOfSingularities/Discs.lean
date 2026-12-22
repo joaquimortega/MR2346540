@@ -71,9 +71,17 @@ theorem DiscData.isRelClosed_discsBelow (h : DiscData g b ξ r) :
 
 /-- The hyperbolic distance of `ζ_n` and its reflection in the right half-plane is comparable with
 `g(ξ_n) / ξ_n`: the pseudo-hyperbolic distance of `ξ + iη` and `ξ - iη` is `η / √(ξ² + η²)`. -/
-theorem pseudoHyperbolic_conj {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+theorem pseudoHyperbolic_conj {x y : ℝ} (hy : 0 ≤ y) :
     ‖((x : ℂ) + y * I) - conj ((x : ℂ) + y * I)‖ / ‖((x : ℂ) + y * I) + ((x : ℂ) + y * I)‖ =
       y / Real.sqrt (x ^ 2 + y ^ 2) := sorry
+
+/-- **The note after Theorem 8.** The pseudo-hyperbolic distance `|z - w| / |z + w̄|` in the right
+half-plane of the points of `B_n` and of its reflection is comparable with `g(ξ_n) / ξ_n`. -/
+theorem DiscData.exists_pseudoHyperbolic_bounds (h : DiscData g b ξ r) :
+    ∃ c C : ℝ, 0 < c ∧ ∀ n, ∀ z ∈ closedBall (graphPt g (ξ n)) (r n),
+      ∀ w ∈ closedBall (conj (graphPt g (ξ n))) (r n),
+      c * (g (ξ n) / ξ n) ≤ ‖z - w‖ / ‖z + conj w‖ ∧
+        ‖z - w‖ / ‖z + conj w‖ ≤ C * (g (ξ n) / ξ n) := sorry
 
 /-- **The singular part of a bounded function at a disc.** If `f` is analytic and bounded by `M` in
 the annulus `r < |z - c| < R`, then `f = p + q` there, where `q` is analytic in `|z - c| < R` and
@@ -93,6 +101,12 @@ theorem eq_integral_verticalLine {k : ℂ → ℂ} {e e' M : ℝ} (he : e' < e)
     (hk : DifferentiableOn ℂ k {z | e' < z.re}) (hM : ∀ z : ℂ, e' < z.re → ‖k z‖ ≤ M / (1 + ‖z‖))
     {ζ : ℂ} (hζ : e < ζ.re) :
     k ζ = -(2 * π * I)⁻¹ * ∫ y : ℝ, k (e + y * I) * I / ((e + y * I) - ζ) := sorry
+
+/-- The Cauchy integral over the line `Re z = e` vanishes for a function that is analytic on the
+other side of the line. -/
+theorem integral_verticalLine_eq_zero {p : ℂ → ℂ} {e e' M : ℝ} (he : e < e')
+    (hp : DifferentiableOn ℂ p {z | z.re < e'}) (hM : ∀ z : ℂ, z.re < e' → ‖p z‖ ≤ M / (1 + ‖z‖))
+    {ζ : ℂ} (hζ : e < ζ.re) : ∫ y : ℝ, p (e + y * I) * I / ((e + y * I) - ζ) = 0 := sorry
 
 /-- **The estimate (42)**: the Cauchy integral over the line `Re z = e` of a function bounded by
 `M / |1 + z|` is `O(log(1 / (Re ζ - e)))`, uniformly in `0 ≤ e`. -/

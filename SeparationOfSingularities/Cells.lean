@@ -65,6 +65,9 @@ theorem exists_conformal_map (g : Cell) :
       ∀ r ∈ Ioo (0 : ℝ) 1, ∫ θ in (0 : ℝ)..(2 * π), r * ‖deriv Φ (circleMap 0 r θ)‖ ≤ g.length :=
   sorry
 
+/-- `l(∂g) > 0`. -/
+theorem length_pos (g : Cell) : 0 < g.length := sorry
+
 /-- `ρ(g) > 0`. -/
 theorem rotundity_pos (g : Cell) : 0 < g.rotundity := sorry
 

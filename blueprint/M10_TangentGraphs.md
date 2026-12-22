@@ -4,7 +4,7 @@
 **exists_square_cell.** Length `≤ 8r`, distance `r`: `ρ ≥ π/4`.
 **isRelClosed_graph.** `O \ graph` is open: the compact set `graphPt φ '' [0,b]` is the graph plus the point `0 ∉ O`.
 
-**theorem5.** `ψ_j`, `b'` from `exists_isHolderC1_eqOn` for `φ_j` (a common `b'`, `ε`, `H`: take minima and maxima, on `|s−t| ≤ 1` or using `|ψ'| ≤ 1/2`). `E = (0, x₀)`, `x₀` small. For `x ∈ E` (2.5.2): `ε(x) = sup{(|φ₁(t)| + |φ₂(t)|)/t : 0 < t ≤ 2x}`, `→ 0` because `φ_j(0) = φ_j'(0) = 0`, and `> 0` as `φ₁ < φ₂`;
+**theorem5.** `ψ_j`, `b'` from `exists_isHolderC1_eqOn` for `φ_j` (a common `b'`, `ε`, `H`: `IsHolderC1.mono`). `E = (0, x₀)`, `x₀` small. For `x ∈ E` (2.5.2): `ε(x) = sup{(|φ₁(t)| + |φ₂(t)|)/t : 0 < t ≤ 2x}`, `→ 0` because `φ_j(0) = φ_j'(0) = 0`, and `> 0` as `φ₁ < φ₂`;
 `X = 2x`, `h = 2xε(x)`. `x₀` is such that `2x ≤ b'`, `4ε(x) < 1` (so `2h < X − x`), `3x√(1+k²) < R`, `|φ₁(t)| ≤ kt/2` for `t ≤ 2x`. (30): `|φ₂−φ₁| ≤ ε(x)t ≤ h` on `[x,2x]`. `K_j = graphArc φ_j x X ⊆ S_j`, `g` from `exists_sector_cell` with centre `A = x + iφ₁(x)`; `K₁ ⊆ g ⊆ A_k ∩ ball 0 R ⊆ O`.
 `φ₁ˣ = graphCauchy ψ₁ x X h`, `φ₂ˣ = −graphCauchy ψ₂ x X h`. (a) as `φ₁ < φ₂`; (b), (c) from M09 (`L = b'`); (d): the limit at `A` is `≥ (1/2π)log((x−2h)/(2h)) − 2 → ∞` as `h/x → 0`, and `𝓝[K₁ᶜ] A ≠ ⊥` (points below the graph); (e) from the cell lemma. `scheme_2_3_2`, `isRelClosed_graph`.
 **theorem6** (2.6). `ψ_j`, `b'` as before, and `b'` so small that `|φ_j'| ≤ 1/2` and `φ₁(t) ≤ min(t,k t)/4`. `Δ = φ₂−φ₁`. By `hlim`, for each `n` there are arbitrarily small `x` with `Δ(x)/φ₁(x) < 1/n` (`Filter.frequently_lt_of_liminf_lt`). For such `x`: `X = x + φ₁(x)/2`, `ε(x) = Δ(x)/φ₁(x) + sup_{[0,X]}|Δ'|`, `h = 2φ₁(x)ε(x) > 0`,

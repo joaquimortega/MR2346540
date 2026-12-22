@@ -42,6 +42,10 @@ theorem exists_isHolderC1_eqOn {φ : ℝ → ℝ} {b : ℝ} (hb : 0 < b) (hφ : 
     ∃ (ψ : ℝ → ℝ) (b' ε H : ℝ), 0 < b' ∧ b' ≤ b ∧ 0 < ε ∧ IsHolderC1 ψ ε H ∧ deriv ψ 0 = 0 ∧
       EqOn ψ φ (Icc 0 b') := sorry
 
+/-- The Hölder exponent can be decreased. -/
+theorem IsHolderC1.mono {φ : ℝ → ℝ} {ε ε' H : ℝ} (hφ : IsHolderC1 φ ε H) (h0 : 0 < ε')
+    (h : ε' ≤ ε) : IsHolderC1 φ ε' (max H 1) := sorry
+
 /-- The piecewise linear function `f^x` of Section 2.4 (Figure 5): `0` outside `(x, X)`, `1` on
 `[x + h, X - h]`, linear on `[x, x + h]` and on `[X - h, X]`. -/
 def trapezoid (x X h t : ℝ) : ℝ := max 0 (min 1 (min ((t - x) / h) ((X - t) / h)))
@@ -73,7 +77,7 @@ theorem tendsto_graphCauchy_cocompact (hφ : ContDiff ℝ 1 φ) (hx : x < X) :
 
 /-- The value of the Cauchy integral at the initial point `A = x + iφ(x)` is its limit at `A`. -/
 theorem tendsto_graphCauchy_left (hφ : ContDiff ℝ 1 φ) (hd : ∀ t, |deriv φ t| ≤ 1 / 2)
-    (hh : 0 < h) (hx : 2 * h < X - x) :
+    (hh : 0 < h) (hx : x < X) :
     Tendsto (graphCauchy φ x X h) (𝓝[(graphArc φ x X)ᶜ] (graphPt φ x))
       (𝓝 (graphCauchy φ x X h (graphPt φ x))) := sorry
 
@@ -120,8 +124,8 @@ theorem exists_norm_truncated_pairKernel_le (hε : 0 < ε) (L : ℝ) :
 limits of `2πi` times the Cauchy integral from both sides are the principal value plus or minus `πi
 f(t₀)`. So if the truncated integrals (with a perturbation `w` continuous at `z₀`) are bounded by
 `C`, the limsup at `z₀` is at most `C + π`. -/
-theorem limsup_norm_graphCauchy_le (hφ : IsHolderC1 φ ε H) (hε : 0 < ε) (hh : 0 < h)
-    (hx : 2 * h < X - x) {t₀ : ℝ} (ht₀ : t₀ ∈ Icc x X) {w : ℂ → ℂ}
+theorem limsup_norm_graphCauchy_le (hφ : ContDiff ℝ 1 φ) (hd : ∀ t, |deriv φ t| ≤ 1 / 2)
+    (hh : 0 < h) (hx : x < X) {t₀ : ℝ} (ht₀ : t₀ ∈ Icc x X) {w : ℂ → ℂ}
     (hw : ContinuousAt w (graphPt φ t₀)) {C : ℝ}
     (hC : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ‖(∫ t in Icc x X ∩ {t | δ < |t - t₀|}, (trapezoid x X h t : ℂ) *
       graphDeriv φ t / (graphPt φ t - graphPt φ t₀)) + w (graphPt φ t₀)‖ ≤ C) :

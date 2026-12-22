@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import SeparationOfSingularities.Defs
+public import SeparationOfSingularities.Discs
 import SeparationOfSingularities.Basic
 import SeparationOfSingularities.TangentGraphs
 
@@ -42,9 +42,9 @@ theorem section3_3_condition_printed_false {ξ r : ℕ → ℝ} (hξ : StrictAnt
     (hr : 0 < r (n + 1)) :
     ¬ r (n + 1) < 1 / 2 * min (ξ (n + 1) - ξ n) (ξ (n + 2) - ξ (n + 1)) := sorry
 
-/-- The inclusion `S₊ ⊆ A₂` of the proof of Theorem 8 can fail for a disc with centre `ξ + ig(ξ)`
-and radius `r < min(g(ξ), ξ/2)`, `g(ξ) ≤ ξ`: take `ξ = g(ξ) = 1` and `r` near `1/2`. -/
+/-- The inclusion `S₊ ⊆ A₂` of the proof of Theorem 8 can fail, for example for `g(ξ) = ξ`,
+`ξ_n = 100⁻ⁿ`, `r_n = 0.49 · 200⁻ⁿ`. -/
 theorem section3_3_inclusion_printed_false :
-    ¬ closedBall (1 + I : ℂ) (49 / 100) ⊆ sector 2 := sorry
+    ∃ (g : ℝ → ℝ) (b : ℝ) (ξ r : ℕ → ℝ), DiscData g b ξ r ∧ ¬ discsAbove g ξ r ⊆ sector 2 := sorry
 
 end SepSing

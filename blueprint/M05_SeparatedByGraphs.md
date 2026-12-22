@@ -16,5 +16,6 @@ Let `f ∈ H^∞(O \ S)`, `f̃` its extension by `0`, `ρ = f̃ dbar(cplx χ')`;
 (`IsWeakDbarSol.mono`); `isBSPair_of_exists_bounded_solution`. In its hypothesis the right side is `f · dbar(cplx χ')` with the given `f`; it agrees with `ρ` on `O` because `dbar(cplx χ') = 0` near `S`.
 **theorem4.** `χ₀ = corridorCutoff g μ`, `χ₁` smooth, real, `0 ≤ χ₁ ≤ 1`, compact support, `χ₁ = 1` on `|z| < R`, `S₁ ∪ S₂ ⊆ ball 0 R`. `χ = χ₀χ₁`. Take `U₁ = {η < g(ξ)}`, `U₂ = {η > (1+μ)g(ξ)} ∩ ball 0 R` (the paper writes `U₂` without the ball: there `χ` need not be `1`). `|∇χ| ≤ |∇χ₀| + ‖∇χ₁‖_∞ 1_{supp χ₁}`:
 the second term is a bounded density with bounded support (`isCarlesonHalfPlane_withDensity_of_le`), and `Im z` is bounded on `supp χ₁`. `theorem3`.
+**isBSPair_of_graphs**: `g = ((φ₁+φ₂)/2) ∘ clamp_{[0,b]}`, Lipschitz, `≥ 0`, `0` for `ξ ≤ 0`; `μ = l'/4`, `l' = min l 1`. Below: `η ≤ φ₁ < g`. Above, `0 < ξ ≤ b`: `(1+μ)(φ₁+φ₂) < 2φ₂ ⟺ μ(2φ₁ + (φ₂−φ₁)) < φ₂−φ₁`, true since `2φ₁ ≤ (2/l')(φ₂−φ₁)`; `ξ ≤ 0`: `g = 0 < η`. `theorem4`.
 **example1**: `g(ξ) = k max(ξ,0)`, Lipschitz. `S₂`: if `Re z ≤ 0`, `(1+μ)g = 0 < Im z`. **example2**: `infDist · Gᶜ` is 1-Lipschitz and `≥ 0` (for `G = ℝ` it is `0`, and then `S₁ = ∅`). **example3**: `S₁ ∪ S₂ ⊆ ball 0 R`; replace `g` by
 `g ∘ clamp_{[−R,R]}`, Lipschitz because `g'` is bounded on `[−R, R]`; on `S_j` nothing changes.

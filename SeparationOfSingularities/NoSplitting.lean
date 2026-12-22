@@ -38,7 +38,8 @@ theorem SplitsBoundedly.exists_norm_le (hG₁ : IsOpen G₁) (hG₂ : IsOpen G�
 
 /-- The quintuple of Section 2.3.1 for the constants `C` and `M`: a cell `g` with centre `A ∈ K₁`
 and rotundity at least `C⁻¹`, disjoint compact sets `K₁ ⊆ g` and `K₂`, and functions `φ_j` analytic
-in `ℂ \ K_j` such that `φ_j(∞) = 0`, `|φ₁ + φ₂| ≤ C` off `K₁ ∪ K₂` and `limsup_A |φ₁| > M`. -/
+in `ℂ \ K_j` such that `φ_j(∞) = 0`, `|φ₁ + φ₂| ≤ C` off `K₁ ∪ K₂` and `limsup_A |φ₁| > M`. As in
+the paper; the proof of Lemma 2 does not use `disjoint`, `isCompact₂` and `tendsto₂`. -/
 structure IsBadQuintuple (C M : ℝ) (g : Cell) (K₁ K₂ : Set ℂ) (φ₁ φ₂ : ℂ → ℂ) : Prop where
   /-- `K₁` is compact. -/
   isCompact₁ : IsCompact K₁
@@ -76,10 +77,10 @@ theorem lemma2 (hO : IsOpen O) (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S
 
 /-- **The scheme of Section 2.3.2.** A family of quintuples `(K₁ˣ, K₂ˣ, φ₁ˣ, φ₂ˣ, gˣ)`, `x ∈ E`,
 with the properties (a)–(e) gives pairs `(S₁, S₂)` that are not bs-pairs in `O`: it is enough that
-`gˣ ⊆ O` and `K_jˣ ⊆ S_j` for all `x`. -/
+`gˣ ⊆ O` and `K_jˣ ⊆ S_j` for all `x`. (Property (a), `K₁ˣ ∩ K₂ˣ = ∅`, follows from `S₁ ∩ S₂ = ∅`.)
+-/
 theorem scheme_2_3_2 {E : Type*} {g : E → Cell} {K₁ K₂ : E → Set ℂ} {φ₁ φ₂ : E → ℂ → ℂ}
     (hK₁ : ∀ x, IsCompact (K₁ x)) (hK₂ : ∀ x, IsCompact (K₂ x))
-    (ha : ∀ x, Disjoint (K₁ x) (K₂ x))
     (hφ₁ : ∀ x, DifferentiableOn ℂ (φ₁ x) (K₁ x)ᶜ) (hφ₂ : ∀ x, DifferentiableOn ℂ (φ₂ x) (K₂ x)ᶜ)
     (hb₁ : ∀ x, Tendsto (φ₁ x) (cocompact ℂ) (𝓝 0))
     (hb₂ : ∀ x, Tendsto (φ₂ x) (cocompact ℂ) (𝓝 0))
