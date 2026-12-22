@@ -8,15 +8,11 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import SeparationOfSingularities.Defs
-import Mathlib.Analysis.BoundedVariation
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Geometry.Manifold.PartitionOfUnity
-import Mathlib.Topology.EMetricSpace.VariationOnFromTo
 import TauCeti.Analysis.Complex.Conformal.ImageSimplyConnected
 import TauCeti.Analysis.Complex.Conformal.Jordan.Approach
 import TauCeti.Analysis.Complex.Conformal.LocalDegree
 import TauCeti.Analysis.Complex.Pompeiu.Basic
+import TauCeti.Topology.EMetricSpace.CurveLength
 
 /-!
 # Cells and their rotundity (Sections 2.1 and 2.2)
@@ -29,6 +25,15 @@ The paper proves Lemma 1 with the angular boundary values of `h ∈ H^∞(g)`. H
 is taken over the images `Φ(|z| = r)` of circles under a Riemann map `Φ : 𝔻 → g` instead. By the
 theorem of Carathéodory `Φ` is a homeomorphism of the closed disc and the closure of `g`, and the
 length of `Φ(|z| = r)` is at most `l(∂g)`.
+
+## Main results
+
+* `SepSing.Cell`: a cell `(g, A)`; `Cell.length` is `l(∂g)` and `Cell.rotundity` is `ρ(g)`.
+* `SepSing.Cell.exists_conformal_map`: the Riemann map of `g` and the length of the curves
+  `Φ(|z| = r)`.
+* `SepSing.Cell.rotundity_le_one` and `SepSing.Cell.rotundity_eq_one_iff`: `ρ(g) ≤ 1`, with
+  equality if and only if `g` is a disc with centre `A`.
+* `SepSing.lemma1`: Lemma 1.
 -/
 
 @[expose] public noncomputable section
@@ -52,125 +57,23 @@ structure Cell where
   /-- `A ∈ g`. -/
   center_mem : center ∈ domain
 
-/-- A preconnected set containing `p` and `q` has length at least `|p - q|`. -/
-private theorem ofReal_dist_le_hausdorffMeasure {s : Set ℂ} (hs : IsPreconnected s) {p q : ℂ}
-    (hp : p ∈ s) (hq : q ∈ s) : ENNReal.ofReal (dist p q) ≤ μH[1] s := by
-  have hf : LipschitzWith 1 fun w : ℂ ↦ dist w p := LipschitzWith.dist_left p
-  have hsub : Icc 0 (dist q p) ⊆ (fun w : ℂ ↦ dist w p) '' s :=
-    (hs.image _ hf.continuous.continuousOn).Icc_subset ⟨p, hp, dist_self p⟩ ⟨q, hq, rfl⟩
-  calc ENNReal.ofReal (dist p q) = μH[1] (Icc 0 (dist q p)) := by
-        rw [hausdorffMeasure_real, Real.volume_Icc, sub_zero, dist_comm]
-    _ ≤ μH[1] ((fun w : ℂ ↦ dist w p) '' s) := measure_mono hsub
-    _ ≤ μH[1] s := by simpa using hf.hausdorffMeasure_image_le zero_le_one s
-
-private theorem eVariationOn_le_hausdorffMeasure_image {γ : ℝ → ℂ} {a b : ℝ}
-    (hγ : ContinuousOn γ (Icc a b)) (hinj : InjOn γ (Ico a b)) :
-    eVariationOn γ (Icc a b) ≤ μH[1] (γ '' Icc a b) := by
-  refine iSup_le fun ⟨n, u, hu, hus⟩ ↦ ?_
-  change ∑ i ∈ Finset.range n, edist (γ (u (i + 1))) (γ (u i)) ≤ _
-  set A : ℕ → Set ℂ := fun i ↦ γ '' Icc (u i) (u (i + 1))
-  have hsub : ∀ i, Icc (u i) (u (i + 1)) ⊆ Icc a b := fun i ↦
-    Icc_subset_Icc (hus i).1 (hus (i + 1)).2
-  have hterm : ∀ i, edist (γ (u (i + 1))) (γ (u i)) ≤ μH[1] (A i) := fun i ↦ by
-    have hle : u i ≤ u (i + 1) := hu i.le_succ
-    rw [edist_dist]
-    exact ofReal_dist_le_hausdorffMeasure (isPreconnected_Icc.image _ (hγ.mono (hsub i)))
-      (mem_image_of_mem _ (right_mem_Icc.2 hle)) (mem_image_of_mem _ (left_mem_Icc.2 hle))
-  have hmeas : ∀ i, NullMeasurableSet (A i) μH[1] := fun i ↦
-    (isCompact_Icc.image_of_continuousOn (hγ.mono (hsub i))).isClosed.measurableSet
-      |>.nullMeasurableSet
-  have hdisj : ∀ i j, i < j → AEDisjoint μH[1] (A i) (A j) := by
-    intro i j hij
-    have : NullSingletonClass (μH[1] : Measure ℂ) := Measure.nullSingletonClass_hausdorff ℂ one_pos
-    refine measure_mono_null (t := {γ (u (i + 1)), γ b}) ?_
-      (Set.Finite.measure_zero (toFinite _) _)
-    rintro w ⟨⟨x, hx, rfl⟩, y, hy, hxy⟩
-    have h1 : u (i + 1) ≤ u j := hu hij
-    have hxy' : x ≤ y := hx.2.trans (h1.trans hy.1)
-    have hxI := hsub i hx
-    have hyI := hsub j hy
-    rcases hyI.2.lt_or_eq with hyb | hyb
-    · have : y = x := hinj ⟨hyI.1, hyb⟩ ⟨hxI.1, hxy'.trans_lt hyb⟩ hxy
-      left
-      rw [le_antisymm hx.2 (h1.trans (hy.1.trans this.le))]
-    · right
-      rw [← hxy, hyb, mem_singleton_iff]
-  calc ∑ i ∈ Finset.range n, edist (γ (u (i + 1))) (γ (u i))
-      ≤ ∑ i ∈ Finset.range n, μH[1] (A i) := Finset.sum_le_sum fun i _ ↦ hterm i
-    _ = μH[1] (⋃ i ∈ Finset.range n, A i) := by
-        refine (measure_biUnion_finset₀ (fun i _ j _ hij ↦ ?_) fun i _ ↦ hmeas i).symm
-        rcases hij.lt_or_gt with h | h
-        · exact hdisj i j h
-        · exact (hdisj j i h).symm
-    _ ≤ μH[1] (γ '' Icc a b) :=
-        measure_mono (iUnion₂_subset fun i _ ↦ image_mono (hsub i))
-
-private theorem hausdorffMeasure_image_le_eVariationOn {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b) :
-    μH[1] (γ '' Icc a b) ≤ eVariationOn γ (Icc a b) := by
-  rcases eq_or_ne (eVariationOn γ (Icc a b)) ∞ with htop | htop
-  · rw [htop]; exact le_top
-  have hbv : BoundedVariationOn γ (Icc a b) := htop
-  have hloc := hbv.locallyBoundedVariationOn
-  have haI : a ∈ Icc a b := left_mem_Icc.2 hab
-  set v : ℝ → ℝ := variationOnFromTo γ (Icc a b) a with hv
-  have hdist : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, s ≤ t → dist (γ s) (γ t) ≤ v t - v s := by
-    intro s hs t ht hst
-    have hadd := variationOnFromTo.add hloc haI hs ht
-    have h1 : v t - v s = variationOnFromTo γ (Icc a b) s t := by
-      simp only [hv]; linarith
-    rw [h1, variationOnFromTo.eq_of_le _ _ hst, dist_edist]
-    exact ENNReal.toReal_mono (hbv.mono inter_subset_left)
-      (eVariationOn.edist_le γ ⟨hs, left_mem_Icc.2 hst⟩ ⟨ht, right_mem_Icc.2 hst⟩)
-  have hdist' : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b, dist (γ s) (γ t) ≤ dist (v s) (v t) := by
-    intro s hs t ht
-    rw [Real.dist_eq]
-    rcases le_total s t with h | h
-    · rw [abs_sub_comm]; exact (hdist s hs t ht h).trans (le_abs_self _)
-    · rw [dist_comm]; exact (hdist t ht s hs h).trans (le_abs_self _)
-  set Γ : ℝ → ℂ := fun x ↦ γ (Function.invFunOn v (Icc a b) x)
-  have hΓv : ∀ t ∈ Icc a b, Γ (v t) = γ t := by
-    intro t ht
-    have hex : ∃ s ∈ Icc a b, v s = v t := ⟨t, ht, rfl⟩
-    have h := hdist' _ (Function.invFunOn_mem hex) t ht
-    rw [Function.invFunOn_eq hex, dist_self] at h
-    exact dist_le_zero.1 h
-  have hlip : LipschitzOnWith 1 Γ (v '' Icc a b) := by
-    refine LipschitzOnWith.of_dist_le_mul ?_
-    rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
-    rw [hΓv s hs, hΓv t ht, NNReal.coe_one, one_mul]
-    exact hdist' s hs t ht
-  have himg : γ '' Icc a b = Γ '' (v '' Icc a b) := by
-    rw [image_image]
-    exact image_congr fun t ht ↦ (hΓv t ht).symm
-  have hsub : v '' Icc a b ⊆ Icc 0 (eVariationOn γ (Icc a b)).toReal := by
-    rintro _ ⟨t, ht, rfl⟩
-    refine ⟨variationOnFromTo.nonneg_of_le _ _ ht.1, ?_⟩
-    simp only [hv, variationOnFromTo.eq_of_le _ _ ht.1]
-    exact ENNReal.toReal_mono htop (eVariationOn.mono γ inter_subset_left)
-  calc μH[1] (γ '' Icc a b) ≤ μH[1] (v '' Icc a b) := by
-        rw [himg]; simpa using hlip.hausdorffMeasure_image_le zero_le_one
-    _ ≤ μH[1] (Icc 0 (eVariationOn γ (Icc a b)).toReal) := measure_mono hsub
-    _ = eVariationOn γ (Icc a b) := by
-        rw [hausdorffMeasure_real, Real.volume_Icc, sub_zero, ENNReal.ofReal_toReal htop]
-
-/-- **The length of a simple curve is its one-dimensional Hausdorff measure.** -/
-theorem hausdorffMeasure_image_eq_eVariationOn {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
-    (hγ : ContinuousOn γ (Icc a b)) (hinj : InjOn γ (Ico a b)) :
-    μH[1] (γ '' Icc a b) = eVariationOn γ (Icc a b) :=
-  le_antisymm (hausdorffMeasure_image_le_eVariationOn hab)
-    (eVariationOn_le_hausdorffMeasure_image hγ hinj)
-
 /-! ### The length of the curves `Φ(|z| = r)` -/
+
+private theorem circleMap_mem_unitBall {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) (θ : ℝ) :
+    circleMap 0 r θ ∈ ball (0 : ℂ) 1 :=
+  closedBall_subset_ball hr (circleMap_mem_closedBall 0 hr0 θ)
 
 /-- The derivative of `θ ↦ Φ(re^{iθ})`. -/
 private theorem hasDerivAt_comp_circleMap {Φ : ℂ → ℂ} (hd : DifferentiableOn ℂ Φ (ball 0 1))
     {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) (θ : ℝ) :
     HasDerivAt (fun θ ↦ Φ (circleMap 0 r θ))
-      (deriv Φ (circleMap 0 r θ) * (circleMap 0 r θ * I)) θ := by
-  have hmem : circleMap 0 r θ ∈ ball (0 : ℂ) 1 :=
-    closedBall_subset_ball hr (sphere_subset_closedBall (circleMap_mem_sphere 0 hr0 θ))
-  exact (hd.differentiableAt (isOpen_ball.mem_nhds hmem)).hasDerivAt.comp θ
+      (deriv Φ (circleMap 0 r θ) * (circleMap 0 r θ * I)) θ :=
+  (hd.differentiableAt (isOpen_ball.mem_nhds (circleMap_mem_unitBall hr0 hr θ))).hasDerivAt.comp θ
     (hasDerivAt_circleMap 0 r θ)
+
+private theorem continuous_comp_circleMap {Φ : ℂ → ℂ} (hd : DifferentiableOn ℂ Φ (ball 0 1))
+    {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) : Continuous fun θ ↦ Φ (circleMap 0 r θ) :=
+  continuous_iff_continuousAt.2 fun θ ↦ (hasDerivAt_comp_circleMap hd hr0 hr θ).continuousAt
 
 private theorem norm_deriv_comp_circleMap {Φ : ℂ → ℂ} {r : ℝ} (hr0 : 0 ≤ r) (θ : ℝ) :
     ‖deriv Φ (circleMap 0 r θ) * (circleMap 0 r θ * I)‖ = r * ‖deriv Φ (circleMap 0 r θ)‖ := by
@@ -178,8 +81,8 @@ private theorem norm_deriv_comp_circleMap {Φ : ℂ → ℂ} {r : ℝ} (hr0 : 0 
 
 private theorem continuous_deriv_circleMap {Φ : ℂ → ℂ} (hd : DifferentiableOn ℂ Φ (ball 0 1))
     {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) : Continuous fun θ ↦ deriv Φ (circleMap 0 r θ) :=
-  (hd.deriv isOpen_ball).continuousOn.comp_continuous (continuous_circleMap 0 r) fun θ ↦
-    closedBall_subset_ball hr (sphere_subset_closedBall (circleMap_mem_sphere 0 hr0 θ))
+  (hd.deriv isOpen_ball).continuousOn.comp_continuous (continuous_circleMap 0 r)
+    (circleMap_mem_unitBall hr0 hr)
 
 /-- A polygon inscribed in the image of the unit circle is not longer than the image. -/
 private theorem sum_norm_sub_le_of_sphere {Φ : ℂ → ℂ} {s : Set ℂ}
@@ -211,7 +114,7 @@ private theorem sum_norm_sub_le_of_sphere {Φ : ℂ → ℂ} {s : Set ℂ}
     ⟨mul_nonneg (Nat.cast_nonneg _) hh0.le,
       hnh ▸ mul_le_mul_of_nonneg_right (Nat.cast_le.2 (min_le_right j n)) hh0.le⟩
   have h1 := eVariationOn.sum_le (f := γ) (n := n) humono hus
-  rw [← hausdorffMeasure_image_eq_eVariationOn Real.two_pi_pos.le hγc.continuousOn hγi] at h1
+  rw [hγc.continuousOn.eVariationOn_eq_hausdorffMeasure_image (hγi.mono Ioo_subset_Ico_self)] at h1
   have h2 := h1.trans (measure_mono (t := s) (image_subset_iff.2 fun θ _ ↦ hs (hmem θ)))
   have h3 := ENNReal.toReal_mono hfin h2
   rw [ENNReal.toReal_sum fun _ _ ↦ edist_ne_top _ _] at h3
@@ -300,7 +203,7 @@ private theorem integral_norm_deriv_circleMap_le {Φ : ℂ → ℂ} {s : Set ℂ
     ∫ θ in (0 : ℝ)..(2 * π), r * ‖deriv Φ (circleMap 0 r θ)‖ ≤ (μH[1] s).toReal := by
   set β : ℝ → ℂ := fun θ ↦ Φ (circleMap 0 r θ) with hβ
   have hβd := hasDerivAt_comp_circleMap hd hr0 hr
-  have hβc : Continuous β := continuous_iff_continuousAt.2 fun θ ↦ (hβd θ).continuousAt
+  have hβc : Continuous β := continuous_comp_circleMap hd hr0 hr
   set h : ℕ → ℝ := fun n ↦ 2 * π / (n + 1 : ℕ) with hh
   have hh0 : ∀ n, 0 < h n := fun n ↦ div_pos Real.two_pi_pos (by positivity)
   have hle : ∀ n, ∫ θ in (0 : ℝ)..(2 * π), ‖β (θ + h n) - β θ‖ / h n ≤ (μH[1] s).toReal := by
@@ -312,11 +215,10 @@ private theorem integral_norm_deriv_circleMap_le {Φ : ℂ → ℂ} {s : Set ℂ
     have hrot : ∀ t, β (θ + t) = Φ (circleMap 0 r θ * circleMap 0 1 t) := fun t ↦ by
       simp only [hβ, circleMap_zero_mul, mul_one]
     simp only [hrot]
-    have hz : circleMap 0 r θ ∈ ball (0 : ℂ) 1 :=
-      closedBall_subset_ball hr (sphere_subset_closedBall (circleMap_mem_sphere 0 hr0 θ))
     exact sum_norm_sub_le_of_ball hd hc (fun j : ℕ ↦ circleMap 0 1 (j * h n))
       (fun _ ↦ by rw [norm_circleMap_zero, abs_one])
-      (fun w hw ↦ sum_norm_sub_le_of_sphere hc hinj hs hfin n.succ_pos hw) hz
+      (fun w hw ↦ sum_norm_sub_le_of_sphere hc hinj hs hfin n.succ_pos hw)
+      (circleMap_mem_unitBall hr0 hr θ)
   obtain ⟨C, hC⟩ := (isCompact_sphere (0 : ℂ) r).exists_bound_of_continuousOn
     (f := deriv Φ) ((hd.deriv isOpen_ball).continuousOn.mono
       (sphere_subset_closedBall.trans (closedBall_subset_ball hr)))
@@ -392,6 +294,22 @@ private theorem circleIntegral_comp_mul_div {Φ h : ℂ → ℂ}
   simp only [hF, smul_eq_mul, h1]
   field_simp
 
+/-- `∮ dΦ / (Φ - Φ(y)) = 2πi` over `Φ(|z| = r)`, if `|y| < r`. -/
+private theorem circleIntegral_deriv_div {Φ : ℂ → ℂ} (hd : DifferentiableOn ℂ Φ (ball 0 1))
+    (hinj : InjOn Φ (ball 0 1)) {r : ℝ} (hr : r < 1) {y : ℂ} (hy : y ∈ ball (0 : ℂ) r) :
+    (∮ z in C(0, r), deriv Φ z / (Φ z - Φ y)) = 2 * π * I := by
+  simpa using circleIntegral_comp_mul_div (h := fun _ ↦ 1) hd hinj (differentiableOn_const 1) hr hy
+
+/-- The integrand `dΦ / (Φ - w)` is continuous on `|z| = r` for `w` inside the curve. -/
+private theorem continuousOn_deriv_div {Φ : ℂ → ℂ} (hd : DifferentiableOn ℂ Φ (ball 0 1))
+    (hinj : InjOn Φ (ball 0 1)) {r : ℝ} (hr : r < 1) {w : ℂ} (hw : w ∈ Φ '' ball 0 r) :
+    ContinuousOn (fun z ↦ deriv Φ z / (Φ z - w)) (sphere (0 : ℂ) r) := by
+  have hsub : sphere (0 : ℂ) r ⊆ ball 0 1 :=
+    sphere_subset_closedBall.trans (closedBall_subset_ball hr)
+  exact ((hd.deriv isOpen_ball).continuousOn.mono hsub).div
+    ((hd.continuousOn.mono hsub).sub continuousOn_const)
+    fun z hz ↦ sub_ne_zero.2 (ne_of_mem_image_ball hinj hr hz hw)
+
 /-- A bound for an integral over `Φ(|z| = r)` of `F(z) dΦ(z) / (Φ(z) - p)`. -/
 private theorem norm_circleIntegral_mul_div_le {Φ F : ℂ → ℂ}
     (hd : DifferentiableOn ℂ Φ (ball 0 1)) {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) {p : ℂ}
@@ -400,9 +318,7 @@ private theorem norm_circleIntegral_mul_div_le {Φ F : ℂ → ℂ}
     ‖∮ z in C(0, r), F z * (deriv Φ z / (Φ z - p))‖ ≤
       M / δ * ∫ θ in (0 : ℝ)..(2 * π), r * ‖deriv Φ (circleMap 0 r θ)‖ := by
   have hmem : ∀ θ, circleMap 0 r θ ∈ sphere (0 : ℂ) r := circleMap_mem_sphere 0 hr0
-  have hcont : Continuous fun θ ↦ deriv Φ (circleMap 0 r θ) :=
-    (hd.deriv isOpen_ball).continuousOn.comp_continuous (continuous_circleMap 0 r) fun θ ↦
-      closedBall_subset_ball hr (sphere_subset_closedBall (hmem θ))
+  have hcont := continuous_deriv_circleMap hd hr0 hr
   rw [← intervalIntegral.integral_const_mul, circleIntegral]
   refine intervalIntegral.norm_integral_le_of_norm_le (by positivity)
     (Eventually.of_forall fun θ _ ↦ ?_) (Continuous.intervalIntegrable (by fun_prop) _ _)
@@ -495,8 +411,7 @@ private theorem integral_div_le_of_arc {Φ : ℂ → ℂ} (hd : DifferentiableOn
   set f : ℝ → ℝ := fun θ ↦ L θ / ‖Φ (circleMap 0 r θ) - p‖ with hf
   have hLc : Continuous L := (continuous_deriv_circleMap hd hr0 hr).norm.const_mul r
   have hL0 : ∀ θ, 0 ≤ L θ := fun θ ↦ mul_nonneg hr0 (norm_nonneg _)
-  have hΦc : Continuous fun θ ↦ Φ (circleMap 0 r θ) := continuous_iff_continuousAt.2 fun θ ↦
-    (hasDerivAt_comp_circleMap hd hr0 hr θ).continuousAt
+  have hΦc := continuous_comp_circleMap hd hr0 hr
   have hfc : Continuous f := hLc.div₀ (hΦc.sub continuous_const).norm
     fun θ ↦ (hd₁.trans_le (h₁ θ)).ne'
   have hper : ∀ g : ℝ → ℝ, Function.Periodic g (2 * π) →
@@ -632,10 +547,9 @@ theorem length_pos (g : Cell) : 0 < g.length := by
   have hne : ((e.symm 1 : frontier g.domain) : ℂ) ≠ (e.symm (-1) : frontier g.domain) := by
     intro h
     exact Circle.neg_ne_self 1 (e.symm.injective (Subtype.ext h)).symm
-  have h := ofReal_dist_le_hausdorffMeasure hpre (e.symm 1).property (e.symm (-1)).property
-  have h0 : μH[1] (frontier g.domain) ≠ 0 := fun h0 ↦ by
-    rw [h0, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h
-    exact h.not_gt (dist_pos.2 hne)
+  have h := hpre.edist_le_hausdorffMeasure (e.symm 1).property (e.symm (-1)).property
+  have h0 : μH[1] (frontier g.domain) ≠ 0 := fun h0 ↦
+    hne (edist_le_zero.1 (h.trans_eq h0))
   exact ENNReal.toReal_pos h0 g.length_ne_top
 
 /-- The boundary of a cell is not empty. -/
@@ -643,11 +557,16 @@ private theorem frontier_nonempty (g : Cell) : (frontier g.domain).Nonempty := b
   obtain ⟨e⟩ := g.isJordanDomain.frontier
   exact ⟨_, (e.symm 1).property⟩
 
-/-- `dist(A, ∂g) > 0`. -/
-private theorem infDist_center_pos (g : Cell) : 0 < infDist g.center (frontier g.domain) := by
+/-- A point of the cell has positive distance to the boundary. -/
+private theorem infDist_frontier_pos (g : Cell) {p : ℂ} (hp : p ∈ g.domain) :
+    0 < infDist p (frontier g.domain) := by
   refine (isClosed_frontier.notMem_iff_infDist_pos g.frontier_nonempty).1 fun h ↦ ?_
   rw [g.isJordanDomain.isOpen.frontier_eq] at h
-  exact h.2 g.center_mem
+  exact h.2 hp
+
+/-- `dist(A, ∂g) > 0`. -/
+private theorem infDist_center_pos (g : Cell) : 0 < infDist g.center (frontier g.domain) :=
+  g.infDist_frontier_pos g.center_mem
 
 /-- `ρ(g) > 0`. -/
 theorem rotundity_pos (g : Cell) : 0 < g.rotundity :=
@@ -665,13 +584,13 @@ theorem rotundity_le_one (g : Cell) : g.rotundity ≤ 1 := by
     obtain ⟨r, hr, hr1⟩ := exists_between (max_lt hr₁ (mem_ball_zero_iff.1 hy))
     have hyr : y ∈ ball (0 : ℂ) r := mem_ball_zero_iff.2 ((le_max_right _ _).trans_lt hr)
     have hr0 : 0 < r := (norm_nonneg y).trans_lt (mem_ball_zero_iff.1 hyr)
-    have h1 := circleIntegral_comp_mul_div (h := fun _ ↦ 1) hd hbij.injOn
-      (differentiableOn_const 1) hr1 hyr
+    have h1 := circleIntegral_deriv_div hd hbij.injOn hr1 hyr
     have h2 := norm_circleIntegral_mul_div_le (F := fun _ ↦ 1) hd hr0.le hr1
       (p := g.center) zero_le_one (sub_pos.2 hε.2) (fun _ _ ↦ by simp)
       (h₁ r ⟨(le_max_left _ _).trans_lt hr, hr1⟩)
     rw [← hyA] at h2
-    rw [h1, mul_one, norm_mul, norm_mul, norm_I, mul_one, Complex.norm_two,
+    simp only [one_mul] at h2
+    rw [h1, norm_mul, norm_mul, norm_I, mul_one, Complex.norm_two,
       Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le] at h2
     have h3 := h2.trans (mul_le_mul_of_nonneg_left (hlen r ⟨hr0, hr1⟩)
       (div_nonneg zero_le_one (sub_pos.2 hε.2).le))
@@ -760,12 +679,10 @@ private theorem frontier_subset_sphere (g : Cell) (hρ : g.rotundity = 1) :
     have hr0 : 0 < r := (norm_nonneg y).trans_lt (mem_ball_zero_iff.1 hyr)
     have h2π : 2 * π ≤ ∫ θ in (0 : ℝ)..(2 * π),
         r * ‖deriv Φ (circleMap 0 r θ)‖ / ‖Φ (circleMap 0 r θ) - g.center‖ := by
-      have h1 := circleIntegral_comp_mul_div (h := fun _ ↦ 1) hd hbij.injOn
-        (differentiableOn_const 1) hr1 hyr
       have h2 := norm_circleIntegral_comp_le Φ hr0.le g.center
       rw [← hyA] at h2 ⊢
-      simp only [one_mul, mul_one] at h1
-      rw [h1, norm_mul, norm_mul, norm_I, mul_one, Complex.norm_two, Complex.norm_real,
+      rw [circleIntegral_deriv_div hd hbij.injOn hr1 hyr, norm_mul, norm_mul, norm_I, mul_one,
+        Complex.norm_two, Complex.norm_real,
         Real.norm_of_nonneg Real.pi_pos.le] at h2
       exact h2
     have hfar := harc r ⟨hr₂r, hr1⟩
@@ -941,8 +858,7 @@ private theorem circleIntegral_comp_eq_zero {Φ φ : ℂ → ℂ} (hd : Differen
     (image_mono ball_subset_closedBall) hφ hφ₀
   set c : ℝ → ℂ := circleMap 0 r with hc
   have hmem : ∀ θ, c θ ∈ sphere (0 : ℂ) r := circleMap_mem_sphere 0 hr0.le
-  have hΦc : Continuous fun θ ↦ Φ (c θ) := continuous_iff_continuousAt.2 fun θ ↦
-    (hasDerivAt_comp_circleMap hd hr0.le hr θ).continuousAt
+  have hΦc : Continuous fun θ ↦ Φ (c θ) := continuous_comp_circleMap hd hr0.le hr
   have hΦ'c : Continuous fun θ ↦ deriv Φ (c θ) := continuous_deriv_circleMap hd hr0.le hr
   have hderiv : ∀ θ, deriv c θ = c θ * I := deriv_circleMap 0 r
   have hTU' : insert p T ⊆ Φ '' ball 0 r := insert_subset hp hTU
@@ -978,23 +894,18 @@ private theorem circleIntegral_comp_eq_zero {Φ φ : ℂ → ℂ} (hd : Differen
     rw [hφρ _ hnot, TauCeti.cauchyTransform_apply, integral_mul_const]
     simp only [smul_eq_mul]
     ring
+  have hci : ∀ w ∈ Φ '' ball 0 r,
+      CircleIntegrable (fun z ↦ deriv Φ z / (Φ z - w)) 0 r ∧
+        (∮ z in C(0, r), deriv Φ z / (Φ z - w)) = 2 * π * I := by
+    intro w hw
+    refine ⟨(continuousOn_deriv_div hd hinj hr hw).circleIntegrable hr0.le, ?_⟩
+    obtain ⟨y, hy, rfl⟩ := hw
+    exact circleIntegral_deriv_div hd hinj hr hy
   have hzero : ∀ᵐ ζ : ℂ, (∫ θ in (0 : ℝ)..(2 * π), G θ ζ) = 0 := by
     filter_upwards [volume.ae_ne p] with ζ hζp
     rcases eq_or_ne (ρ ζ) 0 with h0 | h0
     · simp [hG, h0]
     have hζ : ζ ∈ Φ '' ball 0 r := hTU (by_contra fun h ↦ h0 (hρ0 ζ h))
-    have hci : ∀ w ∈ Φ '' ball 0 r,
-        CircleIntegrable (fun z ↦ deriv Φ z / (Φ z - w)) 0 r ∧
-          (∮ z in C(0, r), deriv Φ z / (Φ z - w)) = 2 * π * I := by
-      intro w hw
-      refine ⟨ContinuousOn.circleIntegrable hr0.le ?_, ?_⟩
-      · refine ((hd.deriv isOpen_ball).continuousOn.mono
-          (sphere_subset_closedBall.trans hsub)).div
-          ((hd.continuousOn.mono (sphere_subset_closedBall.trans hsub)).sub continuousOn_const)
-          fun z hz ↦ sub_ne_zero.2 (ne_of_mem_image_ball hinj hr hz hw)
-      · obtain ⟨y, hy, rfl⟩ := hw
-        simpa using circleIntegral_comp_mul_div (h := fun _ ↦ 1) hd hinj
-          (differentiableOn_const 1) hr hy
     have h1 : (∫ θ in (0 : ℝ)..(2 * π), G θ ζ) = ∮ z in C(0, r), ρ ζ * (ζ - p)⁻¹ *
         (deriv Φ z / (Φ z - ζ) - deriv Φ z / (Φ z - p)) := by
       refine intervalIntegral.integral_congr fun θ _ ↦ ?_
@@ -1038,10 +949,7 @@ private theorem norm_le_of_forall_norm_sub_le (g : Cell) {K : Set ℂ} (hK : IsC
   obtain ⟨Φ, hd, hc, hbij, hbd, hlen⟩ := g.exists_conformal_map
   set d := infDist p (frontier g.domain) with hd_def
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM p hp)
-  have hd0 : 0 < d := by
-    refine (isClosed_frontier.notMem_iff_infDist_pos g.frontier_nonempty).1 fun h ↦ ?_
-    rw [g.isJordanDomain.isOpen.frontier_eq] at h
-    exact h.2 hp.1
+  have hd0 : 0 < d := g.infDist_frontier_pos hp.1
   have hgs : Disjoint g.domain (frontier g.domain) := by
     rw [disjoint_iff_inter_eq_empty, g.isJordanDomain.isOpen.inter_frontier_eq]
   obtain ⟨r₀, hr₀, hK₀⟩ := exists_radius_subset_image hc hbij hbd.mapsTo hgs
@@ -1065,10 +973,7 @@ private theorem norm_le_of_forall_norm_sub_le (g : Cell) {K : Set ℂ} (hK : IsC
     have h2 : (∮ z in C(0, r), h (Φ z) * (deriv Φ z / (Φ z - p))) = 2 * π * I * h p := by
       obtain ⟨y, hy, rfl⟩ := hpU
       exact circleIntegral_comp_mul_div hd hbij.injOn (hbij.image_eq ▸ hh) hr1 hy
-    have hcont : ContinuousOn (fun z ↦ deriv Φ z / (Φ z - p)) (sphere (0 : ℂ) r) :=
-      ((hd.deriv isOpen_ball).continuousOn.mono hsphere).div
-        ((hd.continuousOn.mono hsphere).sub continuousOn_const)
-        fun z hz ↦ sub_ne_zero.2 (ne_of_mem_image_ball hbij.injOn hr1 hz hpU)
+    have hcont := continuousOn_deriv_div hd hbij.injOn hr1 hpU
     have hhc : ContinuousOn (fun z ↦ h (Φ z)) (sphere (0 : ℂ) r) :=
       hh.continuousOn.comp (hd.continuousOn.mono hsphere) fun z hz ↦ (hmaps hz).1
     have hφc : ContinuousOn (fun z ↦ φ (Φ z)) (sphere (0 : ℂ) r) :=

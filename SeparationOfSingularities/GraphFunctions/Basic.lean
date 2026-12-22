@@ -6,18 +6,18 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import SeparationOfSingularities.Defs
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.AbsMax
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # The Cauchy integrals over arcs of graphs (Section 2.4)
 
 The definitions, the elementary facts on the trapezoid and on the parametrization of a graph, the
 logarithm as a primitive of `z' / (z - ζ)`, and the limit of the Cauchy integral at an end point.
+
+## Main definitions and results
+
+* `SepSing.IsHolderC1`: condition (18); `SepSing.exists_isHolderC1_eqOn`: extension to the line.
+* `SepSing.trapezoid`, `SepSing.graphArc`, `SepSing.graphCauchy`: formulas (19) and (20).
+* `SepSing.differentiableOn_graphCauchy`, `SepSing.tendsto_graphCauchy_cocompact`.
 -/
 
 @[expose] public noncomputable section
@@ -35,6 +35,11 @@ structure IsHolderC1 (φ : ℝ → ℝ) (ε H : ℝ) : Prop where
   holder : ∀ s t : ℝ, |deriv φ s - deriv φ t| ≤ H * |s - t| ^ ε
   /-- `|φ'| ≤ 1/2`. -/
   abs_deriv_le : ∀ t, |deriv φ t| ≤ 1 / 2
+
+/-- The projection `s ↦ max x (min s X)` on `[x, X]` does not increase distances. -/
+private lemma abs_clamp_sub_clamp_le (x X s t : ℝ) :
+    |max x (min s X) - max x (min t X)| ≤ |s - t| := by
+  simpa [Real.dist_eq] using ((LipschitzWith.id.min_const X).const_max x).dist_le_mul s t
 
 /-- A `C^{1+ε}` function on `[0, b]` with `φ(0) = φ'(0) = 0` agrees near `0` with a `C^{1+ε}`
 function on the line with `|φ'| ≤ 1/2`. -/
@@ -73,9 +78,7 @@ theorem exists_isHolderC1_eqOn {φ : ℝ → ℝ} {b : ℝ} (hb : 0 < b) (hφ : 
   · intro s t
     rw [hderiv]
     refine (hH _ (hcmem' s) _ (hcmem' t)).trans (mul_le_mul_of_nonneg_left
-      (Real.rpow_le_rpow (abs_nonneg _) ?_ hε.le) hH0)
-    refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) ?_)
-    exact (abs_min_sub_min_le_max _ _ _ _).trans (max_le le_rfl (by simp))
+      (Real.rpow_le_rpow (abs_nonneg _) (abs_clamp_sub_clamp_le _ _ _ _) hε.le) hH0)
   · intro t
     rw [hderiv]
     have h1 := hH _ (hcmem' t) 0 (left_mem_Icc.2 hb.le)
@@ -411,9 +414,7 @@ private lemma tendsto_integral_sub_trapezoid {φ : ℝ → ℝ} {x X h t₀ : �
     rw [uIoc_of_le hx] at ht
     have h1 : |t - max x (min ζ.re X)| ≤ ‖graphPt φ t - ζ‖ := by
       have e : max x (min t X) = t := by rw [min_eq_left ht.2, max_eq_right ht.1.le]
-      have h2 : |max x (min t X) - max x (min ζ.re X)| ≤ |t - ζ.re| := by
-        refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) ?_)
-        exact (abs_min_sub_min_le_max _ _ _ _).trans (max_le le_rfl (by simp))
+      have h2 := abs_clamp_sub_clamp_le x X t ζ.re
       rw [e] at h2
       refine h2.trans (le_of_eq_of_le ?_ (abs_re_le_norm _))
       simp [graphPt]
@@ -508,9 +509,7 @@ private lemma tendsto_graphCauchy_end {φ : ℝ → ℝ} {x X h t₀ : ℝ} (hφ
       rw [hf0, sub_zero, abs_of_nonneg (trapezoid_nonneg ..)] at h3
       refine h3.trans (div_le_div_of_nonneg_right ?_ hh.le)
       have e : max x (min t₀ X) = t₀ := by rw [min_eq_left hmem.2, max_eq_right hmem.1]
-      have h4 : |max x (min ζ.re X) - max x (min t₀ X)| ≤ |ζ.re - t₀| := by
-        refine (abs_max_sub_max_le_max _ _ _ _).trans (max_le (by simp) ?_)
-        exact (abs_min_sub_min_le_max _ _ _ _).trans (max_le le_rfl (by simp))
+      have h4 := abs_clamp_sub_clamp_le x X ζ.re t₀
       rw [e] at h4
       refine h4.trans (le_of_eq_of_le ?_ (abs_re_le_norm _))
       simp [graphPt, abs_sub_comm]

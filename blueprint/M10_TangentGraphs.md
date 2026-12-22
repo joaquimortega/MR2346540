@@ -1,4 +1,5 @@
 # M10 TangentGraphs (Theorems 5, 6; Sections 2.5.2–2.6)
+**exists_cell_of_convex** (private, used by both). A bounded open convex set with a point `A`, boundary length `≤ ℓ` and at distance `≥ d` from `A` is a cell of rotundity `≥ 2πd/ℓ`.
 **exists_sector_cell.** `g = A_k ∩ {Re < 3x}` is the open triangle with vertices `0`, `3x(1 ± ik)`: open, convex, bounded, so a Jordan domain (`TauCeti.isJordanCurve_frontier_of_convex`, `TauCeti.isJordanCurve_iff`). Its frontier is contained in three segments of total length `ℓ = 3x(2k + 2√(1+k²))` (`hausdorffMeasure_segment`), so
 `μH[1] ≤ ℓ`. `dist(A, ∂g) ≥ c_kx`: distance to `Re = 3x` is `2x`; to the lines `Im = ±k Re`: `|kx ∓ Im A|/√(1+k²) ≥ kx/(2√(1+k²))`. So `ρ ≥ c`. (By scaling one can take `x = 1`.)
 **exists_square_cell.** Length `≤ 8r`, distance `r`: `ρ ≥ π/4`.
@@ -18,3 +19,4 @@ The index set `E` is the set of the small `x` with `ε(x) < 1/8`; `ε` has infim
 * Theorem 5: `|φ_j(t)| ≤ e t` for each `j` separately, `h = 4xe`, `e ≤ min (η/4) (1/16)`.
 * Theorem 6: `|φ_j'| ≤ e/4` on `[x, X]` and `Δ(x)/φ₁(x) < e/2`, `h = 2 φ₁(x) e`, so `h/(X−x) = 4e`.
 * NOTEBOOK: in 2.6 the paper prints `h/(X−x) = ε(x)`; it is `4ε(x)`.
+* Theorem 6: the choice of `x` from `hlim` is the private lemma `exists_lt_of_liminf_eq_zero`.

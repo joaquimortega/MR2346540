@@ -13,6 +13,12 @@ import all SeparationOfSingularities.GraphFunctions.Basic
 
 The lower estimate at the initial point of the arc (Section 2.4), the identity (22)-(23) and the
 estimates (24)-(31) of the truncated integrals.
+
+## Main results
+
+* `SepSing.le_norm_graphCauchy_left`: the lower estimate of Section 2.4.
+* `SepSing.pairKernel_eq`: the identity (22)-(23).
+* `SepSing.exists_norm_truncated_pairKernel_le`: the estimates (24)-(31).
 -/
 
 @[expose] public noncomputable section
@@ -135,6 +141,32 @@ theorem pairKernel_eq (hφ₁ : Differentiable ℝ φ₁) (hφ₂ : Differentiab
     ((deriv φ₂ t : ℝ) : ℂ) * (φ₁ t - φ₁ t₀)) * I_sq
 
 /-! ### The truncated integrals -/
+
+private lemma ne_of_le_abs_sub {t t₀ δ : ℝ} (hδ : 0 < δ) (h : δ ≤ |t - t₀|) : t ≠ t₀ := by
+  rintro rfl
+  rw [sub_self, abs_zero] at h
+  exact h.not_gt hδ
+
+private lemma truncated_eq_union {α β t₀ δ : ℝ} (hα : α ≤ t₀) (hβ : t₀ ≤ β) (hδ : 0 < δ) :
+    Icc α β ∩ {t | δ < |t - t₀|} = Ico α (t₀ - δ) ∪ Ioc (t₀ + δ) β := by
+  ext t
+  simp only [mem_inter_iff, mem_Icc, mem_ofPred_eq, mem_union, mem_Ico, mem_Ioc, lt_abs]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3 | h3⟩
+    · exact Or.inr ⟨by linarith, h2⟩
+    · exact Or.inl ⟨h1, by linarith⟩
+  · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
+    · exact ⟨⟨h1, by linarith⟩, Or.inr (by linarith)⟩
+    · exact ⟨⟨by linarith, h2⟩, Or.inl (by linarith)⟩
+
+/-- The integrand `z'(t) / (z(t) - w(t₀))` is continuous away from `t₀`. -/
+private lemma continuousOn_graphDeriv_div {φ ψ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) {t₀ δ : ℝ}
+    (hδ : 0 < δ) (x X : ℝ) :
+    ContinuousOn (fun t ↦ graphDeriv φ t / (graphPt φ t - graphPt ψ t₀))
+      (Icc x X ∩ {t | δ ≤ |t - t₀|}) :=
+  (continuous_graphDeriv hφ).continuousOn.div
+    ((continuous_graphPt hφ.continuous).sub continuous_const).continuousOn
+    fun _ ht ↦ graphPt_sub_graphPt_ne (ne_of_le_abs_sub hδ ht.2)
 
 private lemma integrableOn_truncated {x X t₀ δ : ℝ} {g : ℝ → ℂ}
     (hg : ContinuousOn g (Icc x X ∩ {t | δ ≤ |t - t₀|})) :
@@ -370,23 +402,9 @@ private lemma norm_setIntegral_graphDeriv_div_le {φ : ℝ → ℝ} (hφ : ContD
       |Real.log (max (β - t₀) δ) - Real.log (max (t₀ - α) δ)| +
         (2 * Real.log (3 / 2) + 2 * π) := by
   set g : ℝ → ℂ := fun t ↦ graphDeriv φ t / (graphPt φ t - graphPt φ t₀)
-  have hgi : IntegrableOn g (Icc α β ∩ {t | δ < |t - t₀|}) := by
-    refine integrableOn_truncated ((continuous_graphDeriv hφ).continuousOn.div
-      ((continuous_graphPt hφ.continuous).sub continuous_const).continuousOn fun t ht ↦ ?_)
-    refine graphPt_sub_graphPt_ne fun e ↦ ?_
-    have h2 : δ ≤ |t - t₀| := ht.2
-    rw [e, sub_self, abs_zero] at h2
-    linarith
-  have hset : Icc α β ∩ {t | δ < |t - t₀|} = Ico α (t₀ - δ) ∪ Ioc (t₀ + δ) β := by
-    ext t
-    simp only [mem_inter_iff, mem_Icc, mem_ofPred_eq, mem_union, mem_Ico, mem_Ioc, lt_abs]
-    constructor
-    · rintro ⟨⟨h1, h2⟩, h3 | h3⟩
-      · exact Or.inr ⟨by linarith, h2⟩
-      · exact Or.inl ⟨h1, by linarith⟩
-    · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-      · exact ⟨⟨h1, by linarith⟩, Or.inr (by linarith)⟩
-      · exact ⟨⟨by linarith, h2⟩, Or.inl (by linarith)⟩
+  have hgi : IntegrableOn g (Icc α β ∩ {t | δ < |t - t₀|}) :=
+    integrableOn_truncated (continuousOn_graphDeriv_div hφ hδ α β)
+  have hset := truncated_eq_union hα hβ hδ
   have hdisj : Disjoint (Ico α (t₀ - δ)) (Ioc (t₀ + δ) β) :=
     disjoint_left.2 fun t h1 h2 ↦ by linarith [h1.2, h2.1]
   have hR : ∫ t in Ioc (t₀ + δ) β, g t = ∫ t in (t₀ + 1 * δ)..(t₀ + 1 * max (β - t₀) δ), g t := by
@@ -569,13 +587,9 @@ private lemma norm_setIntegral_kernelTwo_near_le {φ₁ φ₂ : ℝ → ℝ} (h�
     apply Complex.ext <;> simp [w, c, graphPt]
   have hc0 : c ≠ 0 :=
     mul_ne_zero I_ne_zero (ofReal_ne_zero.2 (abs_pos.1 (hD ▸ hD0)))
-  have hne : ∀ t, δ ≤ |t - t₀| → t ≠ t₀ := fun t ht e ↦ by
-    rw [e, sub_self, abs_zero] at ht
-    linarith
+  have hne : ∀ t, δ ≤ |t - t₀| → t ≠ t₀ := fun _ ↦ ne_of_le_abs_sub hδ
   have hgc : ContinuousOn g (Icc (max x (t₀ - D)) (min X (t₀ + D)) ∩ {t | δ ≤ |t - t₀|}) :=
-    (continuous_graphDeriv hφ₁).continuousOn.div
-      ((continuous_graphPt hφ₁.continuous).sub continuous_const).continuousOn
-      fun t ht ↦ graphPt_sub_graphPt_ne (hne t ht.2)
+    continuousOn_graphDeriv_div hφ₁ hδ _ _
   have hFc : ContinuousOn F (Icc (max x (t₀ - D)) (min X (t₀ + D)) ∩ {t | δ ≤ |t - t₀|}) :=
     (continuous_ofReal.comp (continuous_trapezoid x X h)).continuousOn.div
       ((continuous_graphPt hφ₂.continuous).sub continuous_const).continuousOn
@@ -639,10 +653,7 @@ private lemma norm_setIntegral_kernelOne_le {φ₁ φ₂ : ℝ → ℝ} {ε H x 
   have hb : ∀ᵐ t ∂volume.restrict S, ‖(trapezoid x X h t : ℂ) *
       (pairKernel φ₁ φ₂ t₀ t - kernelTwo φ₁ φ₂ t₀ t)‖ ≤ 3 * H * |t - t₀| ^ (ε - 1) := by
     filter_upwards [ae_restrict_mem (measurableSet_truncated x X t₀ δ)] with t ht
-    have htne : t ≠ t₀ := fun e ↦ by
-      have h3 : δ < |t - t₀| := ht.2
-      rw [e, sub_self, abs_zero] at h3
-      linarith
+    have htne : t ≠ t₀ := ne_of_le_abs_sub hδ (le_of_lt ht.2)
     have h2 : pairKernel φ₁ φ₂ t₀ t - kernelTwo φ₁ φ₂ t₀ t = _ := sub_eq_of_eq_add
       (pairKernel_eq (hφ₁.contDiff.differentiable one_ne_zero)
         (hφ₂.contDiff.differentiable one_ne_zero) htne)
@@ -713,9 +724,7 @@ theorem exists_norm_truncated_pairKernel_le (hε : 0 < ε) (L : ℝ) :
   set D := |φ₂ t₀ - φ₁ t₀| with hD
   have hD0 : 0 < D := abs_pos.2 (sub_ne_zero.2 (hsep t₀ ht₀).1.symm)
   have hDh : D ≤ h := (hsep t₀ ht₀).2
-  have hne : ∀ t, δ ≤ |t - t₀| → t ≠ t₀ := fun t ht e ↦ by
-    rw [e, sub_self, abs_zero] at ht
-    linarith
+  have hne : ∀ t, δ ≤ |t - t₀| → t ≠ t₀ := fun _ ↦ ne_of_le_abs_sub hδ
   set f : ℝ → ℂ := fun t ↦ (trapezoid x X h t : ℂ)
   set K₂ : ℝ → ℂ := kernelTwo φ₁ φ₂ t₀
   set K₁ : ℝ → ℂ := fun t ↦ pairKernel φ₁ φ₂ t₀ t - kernelTwo φ₁ φ₂ t₀ t
@@ -730,10 +739,8 @@ theorem exists_norm_truncated_pairKernel_le (hε : 0 < ε) (L : ℝ) :
       (hc₁.mul hc₂) fun t ht ↦ mul_ne_zero (graphPt_sub_graphPt_ne (hne t ht.2))
         (graphPt_sub_graphPt_ne (hne t ht.2))
   have hKc : ContinuousOn (pairKernel φ₁ φ₂ t₀) (Icc x X ∩ {t | δ ≤ |t - t₀|}) :=
-    ((continuous_graphDeriv hφ₁.contDiff).continuousOn.div hc₁
-      fun t ht ↦ graphPt_sub_graphPt_ne (hne t ht.2)).sub
-    ((continuous_graphDeriv hφ₂.contDiff).continuousOn.div hc₂
-      fun t ht ↦ graphPt_sub_graphPt_ne (hne t ht.2))
+    (continuousOn_graphDeriv_div hφ₁.contDiff hδ x X).sub
+      (continuousOn_graphDeriv_div hφ₂.contDiff hδ x X)
   have hi₁ : IntegrableOn (fun t ↦ f t * K₁ t) S :=
     integrableOn_truncated (hfc.continuousOn.mul (hKc.sub hK₂c))
   have hi₂ : IntegrableOn (fun t ↦ f t * K₂ t) S :=

@@ -19,6 +19,12 @@ For a real function `φ`, `graphCauchy φ x X h` is the Cauchy integral
 
 The functions `φ_j` are defined on the whole line here: a function of class `C^{1+ε}` on `[0, b]`
 extends to the line (`exists_isHolderC1_eqOn`), and the arcs only use the values on `[0, b]`.
+
+## Main results
+
+* `SepSing.limsup_norm_graphCauchy_le`: the Sokhotski-Plemelj estimate at a point of an arc.
+* `SepSing.norm_le_of_forall_eventually_le`: the maximum principle off a compact set.
+* `SepSing.exists_norm_graphCauchy_sub_le`: the upper estimate of Section 2.5.
 -/
 
 @[expose] public noncomputable section
@@ -114,23 +120,9 @@ private lemma tendsto_setIntegral_graphDeriv_div {φ : ℝ → ℝ} (hφ : ContD
     with δ (hδ : 0 < δ) hδm
   obtain ⟨h1, h2⟩ := lt_min_iff.1 hδm
   set g : ℝ → ℂ := fun t ↦ graphDeriv φ t / (graphPt φ t - graphPt φ t₀)
-  have hset : Icc x X ∩ {t | δ < |t - t₀|} = Ico x (t₀ - δ) ∪ Ioc (t₀ + δ) X := by
-    ext t
-    simp only [mem_inter_iff, mem_Icc, mem_ofPred_eq, mem_union, mem_Ico, mem_Ioc, lt_abs]
-    constructor
-    · rintro ⟨⟨a, b⟩, c | c⟩
-      · exact Or.inr ⟨by linarith, b⟩
-      · exact Or.inl ⟨a, by linarith⟩
-    · rintro (⟨a, b⟩ | ⟨a, b⟩)
-      · exact ⟨⟨a, by linarith⟩, Or.inr (by linarith)⟩
-      · exact ⟨⟨by linarith, b⟩, Or.inl (by linarith)⟩
-  have hgi : IntegrableOn g (Icc x X ∩ {t | δ < |t - t₀|}) := by
-    refine integrableOn_truncated ((continuous_graphDeriv hφ).continuousOn.div
-      ((continuous_graphPt hφ.continuous).sub continuous_const).continuousOn fun t ht ↦ ?_)
-    refine graphPt_sub_graphPt_ne fun e ↦ ?_
-    have h3 : δ ≤ |t - t₀| := ht.2
-    rw [e, sub_self, abs_zero] at h3
-    linarith
+  have hset := truncated_eq_union ht₀.1.le ht₀.2.le hδ
+  have hgi : IntegrableOn g (Icc x X ∩ {t | δ < |t - t₀|}) :=
+    integrableOn_truncated (continuousOn_graphDeriv_div hφ hδ x X)
   have hdisj : Disjoint (Ico x (t₀ - δ)) (Ioc (t₀ + δ) X) :=
     disjoint_left.2 fun t a b ↦ by linarith [a.2, b.1]
   have hR : ∫ t in Ioc (t₀ + δ) X, g t = log (1 * (graphPt φ X - graphPt φ t₀)) -
@@ -211,11 +203,8 @@ private lemma norm_principalValue_le {φ : ℝ → ℝ} {x X h t₀ : ℝ} (hφ 
   refine le_of_tendsto ((h1.add h2).add_const (c)).norm ?_
   filter_upwards [hC, self_mem_nhdsWithin] with δ hδ (hδ0 : 0 < δ)
   refine le_of_eq_of_le (congrArg (fun u ↦ ‖u + c‖) ?_) hδ
-  have hne : ∀ t ∈ Icc x X ∩ {t | δ ≤ |t - t₀|}, graphPt φ t - z₀ ≠ 0 := fun t ht ↦ by
-    refine graphPt_sub_graphPt_ne fun e ↦ ?_
-    have h3 : δ ≤ |t - t₀| := ht.2
-    rw [e, sub_self, abs_zero] at h3
-    linarith
+  have hne : ∀ t ∈ Icc x X ∩ {t | δ ≤ |t - t₀|}, graphPt φ t - z₀ ≠ 0 := fun t ht ↦
+    graphPt_sub_graphPt_ne (ne_of_le_abs_sub hδ0 ht.2)
   have hz : ContinuousOn (fun t ↦ graphPt φ t - z₀) (Icc x X ∩ {t | δ ≤ |t - t₀|}) :=
     ((continuous_graphPt hφ.continuous).sub continuous_const).continuousOn
   have hi : IntegrableOn (fun t ↦ ((trapezoid x X h t - f₀ : ℝ) : ℂ) * graphDeriv φ t /
@@ -224,7 +213,7 @@ private lemma norm_principalValue_le {φ : ℝ → ℝ} {x X h t₀ : ℝ} (hφ 
       continuous_const)).mul (continuous_graphDeriv hφ)).continuousOn).div hz hne)
   have hj : IntegrableOn (fun t ↦ graphDeriv φ t / (graphPt φ t - z₀))
       (Icc x X ∩ {t | δ < |t - t₀|}) :=
-    integrableOn_truncated ((continuous_graphDeriv hφ).continuousOn.div hz hne)
+    integrableOn_truncated (continuousOn_graphDeriv_div hφ hδ0 x X)
   rw [← integral_const_mul, ← integral_add hi (hj.const_mul _)]
   refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
   push_cast
@@ -449,10 +438,7 @@ private lemma eventually_norm_sub_le {φ₁ φ₂ : ℝ → ℝ} {ε H x X h t�
       refine integrableOn_truncated ((((continuous_ofReal.comp
         (continuous_trapezoid x X h)).mul (continuous_graphDeriv hφ₁.contDiff)).continuousOn).div
         ((continuous_graphPt hφ₁.contDiff.continuous).sub continuous_const).continuousOn
-        fun t ht ↦ graphPt_sub_graphPt_ne fun e ↦ ?_)
-      have h3 : δ ≤ |t - t₀| := ht.2
-      rw [e, sub_self, abs_zero] at h3
-      linarith
+        fun t ht ↦ graphPt_sub_graphPt_ne (ne_of_le_abs_sub hδ0 ht.2))
     have hsub : (∫ t in Icc x X ∩ {t | δ < |t - t₀|}, g φ₁ t) -
         (∫ t in Icc x X ∩ {t | δ < |t - t₀|}, g φ₂ t) =
         ∫ t in Icc x X ∩ {t | δ < |t - t₀|},

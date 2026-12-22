@@ -18,6 +18,13 @@ import TauCeti.Topology.JordanCurve.Basic
 The graphs over `(0, b]` of two functions `φ₁ < φ₂` of class `C^{1+ε}` with `φ_j(0) = φ_j'(0) = 0`.
 The cells are the truncated sectors `A_k ∩ {Re ζ < 3x}` for Theorem 5 and squares with centre `x +
 iφ₁(x)` and side `2φ₁(x)` for Theorem 6.
+
+## Main results
+
+* `SepSing.exists_sector_cell`, `SepSing.exists_square_cell`: the two families of cells are
+  uniformly rotund.
+* `SepSing.isRelClosed_graph`: the graphs are relatively closed in `O` if `0 ∉ O`.
+* `SepSing.theorem5`, `SepSing.theorem6`: Theorems 5 and 6.
 -/
 
 public section
@@ -53,6 +60,12 @@ private theorem exists_cell_of_convex {U : Set ℂ} (hU : IsOpen U) (hc : Convex
   exact div_le_div₀ (mul_nonneg Real.two_pi_pos.le infDist_nonneg)
     (mul_le_mul_of_nonneg_left h2 Real.two_pi_pos.le) g.length_pos h1
 
+/-- The triangle `A_k ∩ {Re ζ < 3x}` is open. -/
+private theorem isOpen_triangle (k x : ℝ) : IsOpen (sector k ∩ {z | z.re < 3 * x}) :=
+  ((isOpen_lt continuous_const continuous_re).inter
+    (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter
+    (isOpen_lt continuous_re continuous_const)
+
 /-- The frontier of the triangle `A_k ∩ {Re ζ < 3x}` lies on its three sides. -/
 private theorem frontier_triangle_subset {x : ℝ} (hk : 0 < k) (hx : 0 < x) :
     frontier (sector k ∩ {z | z.re < 3 * x}) ⊆
@@ -65,11 +78,7 @@ private theorem frontier_triangle_subset {x : ℝ} (hk : 0 < k) (hx : 0 < x) :
       isClosed_le continuous_im.abs (continuous_const.mul continuous_re)
     have h2 : IsClosed {w : ℂ | w.re ≤ 3 * x} := isClosed_le continuous_re continuous_const
     exact closure_minimal (fun w hw ↦ ⟨hw.1.2.le, le_of_lt hw.2⟩) (h1.inter h2)
-  have hopen : IsOpen (sector k ∩ {z | z.re < 3 * x}) :=
-    ((isOpen_lt continuous_const continuous_re).inter
-      (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter
-      (isOpen_lt continuous_re continuous_const)
-  obtain ⟨⟨h1, h2⟩, h3⟩ := And.intro (hcl hz.1) (hopen.interior_eq ▸ hz.2)
+  obtain ⟨⟨h1, h2⟩, h3⟩ := And.intro (hcl hz.1) ((isOpen_triangle k x).interior_eq ▸ hz.2)
   have hre : 0 ≤ z.re := nonneg_of_mul_nonneg_right ((abs_nonneg _).trans h1) hk
   have hside : ∀ s : ℝ, z.im = s * z.re → z ∈ segment ℝ 0 ⟨3 * x, s * (3 * x)⟩ := by
     intro s hs
@@ -177,10 +186,7 @@ theorem exists_sector_cell (hk : 0 < k) :
   have hm0 : 0 < m := lt_min two_pos (by positivity)
   refine ⟨2 * π * m / (6 * (√(1 + k ^ 2) + k)), by positivity, fun x A hx hre him ↦ ?_⟩
   set U : Set ℂ := sector k ∩ {z | z.re < 3 * x} with hU
-  have hopen : IsOpen U :=
-    ((isOpen_lt continuous_const continuous_re).inter
-      (isOpen_lt continuous_im.abs (continuous_const.mul continuous_re))).inter
-      (isOpen_lt continuous_re continuous_const)
+  have hopen : IsOpen U := isOpen_triangle k x
   have hconv : Convex ℝ U := by
     have h : U = {z : ℂ | 0 < reLm z} ∩ {z | (imLm - k • reLm) z < 0} ∩
         {z | (-imLm - k • reLm) z < 0} ∩ {z | reLm z < 3 * x} := by
@@ -571,14 +577,14 @@ theorem theorem5 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
     · exact hg1 ▸ graphArc_subset_triangle hk hx0 hk1
 
 /-- The square of Theorem 6 lies in `A_k⁺ ∩ {|ζ| < R}` for small `x`. -/
-private theorem square_subset_sector_inter_ball {x r : ℝ} (hk : 0 < k) (hx : 0 < x)
+private theorem square_subset_sector_inter_ball {x r : ℝ} (hk : 0 < k)
     (hr4 : r ≤ x / 4) (hrk : r ≤ k * x / 4) (hxR : 3 * x < R) :
     Ioo (x - r) (x + r) ×ℂ Ioo 0 (r + r) ⊆ upperSector k ∩ ball 0 R := by
   rintro z ⟨⟨a1, a2⟩, a3, a4⟩
   have hz0 : 0 < z.re := by linarith
   have hzk : z.im < k * z.re := by
     have := mul_le_mul_of_nonneg_left (show 3 * x / 4 ≤ z.re by linarith) hk.le
-    nlinarith [mul_pos hk hx]
+    nlinarith
   refine ⟨⟨hz0, a3, hzk⟩, mem_ball_zero_iff.2 ?_⟩
   refine (norm_le_abs_re_add_abs_im z).trans_lt ?_
   rw [abs_of_pos hz0, abs_of_pos a3]
@@ -626,6 +632,16 @@ private theorem abs_sub_le_of_deriv {ψ₁ ψ₂ : ℝ → ℝ} {x X e r : ℝ} 
   have h2 := abs_sub_abs_le_abs_sub (ψ₂ t - ψ₁ t) (ψ₂ x - ψ₁ x)
   nlinarith [mul_pos he hr]
 
+/-- If `liminf_{t → 0+} f t = 0`, then `f` takes values less than any `η > 0` arbitrarily near
+`0`. -/
+private theorem exists_lt_of_liminf_eq_zero {f : ℝ → ℝ}
+    (h : liminf (fun t ↦ (f t : EReal)) (𝓝[>] 0) = 0) {η δ : ℝ} (hη : 0 < η) (hδ : 0 < δ) :
+    ∃ x ∈ Ioo 0 δ, f x < η := by
+  have hfreq : ∃ᶠ t in 𝓝[>] (0 : ℝ), (f t : EReal) < (η : EReal) :=
+    frequently_lt_of_liminf_lt (by isBoundedDefault) (h.trans_lt (EReal.coe_pos.2 hη))
+  obtain ⟨x, hx, hxδ⟩ := (hfreq.and_eventually (Ioo_mem_nhdsGT hδ)).exists
+  exact ⟨x, hxδ, EReal.coe_lt_coe_iff.1 hx⟩
+
 /-- **Theorem 6.** Let `S_j` be the graph over `(0, b]` of `φ_j`, where `0 < φ₁ < φ₂` on `(0, b]`,
 `φ_j` is of class `C^{1+ε}`, `φ_j(0) = φ_j'(0) = 0` and `liminf_{t → 0} (φ₂(t) - φ₁(t)) / φ₁(t) =
 0`. If the open set `O` contains `S₁`, `S₂` and `A_k⁺ ∩ {|ζ| < R}`, but not the origin, then `(S₁,
@@ -656,26 +672,10 @@ theorem theorem6 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
     (show 0 < e / 4 by positivity)
   set δ := min (min δ₁ δ₂) (min b' (R / 3)) / 2 with hδ
   have hδ0 : 0 < δ := half_pos (lt_min (lt_min hδ₁ hδ₂) (lt_min hb' (by positivity)))
-  have hδ1 : 2 * δ ≤ δ₁ := by
-    have := (min_le_left (min δ₁ δ₂) (min b' (R / 3))).trans (min_le_left _ _)
-    linarith
-  have hδ2 : 2 * δ ≤ δ₂ := by
-    have := (min_le_left (min δ₁ δ₂) (min b' (R / 3))).trans (min_le_right _ _)
-    linarith
-  have hδb : 2 * δ ≤ b' := by
-    have := (min_le_right (min δ₁ δ₂) (min b' (R / 3))).trans (min_le_left _ _)
-    linarith
-  have hδR : 2 * δ ≤ R / 3 := by
-    have := (min_le_right (min δ₁ δ₂) (min b' (R / 3))).trans (min_le_right _ _)
-    linarith
-  have hfreq : ∃ᶠ t in 𝓝[>] (0 : ℝ), (((φ₂ t - φ₁ t) / φ₁ t : ℝ) : EReal) < ((e / 2 : ℝ) : EReal)
-    := by
-    refine frequently_lt_of_liminf_lt (by isBoundedDefault) ?_
-    rw [hlim]
-    exact_mod_cast half_pos he0
-  obtain ⟨x, hxr, hx0, hxδ⟩ :=
-    (hfreq.and_eventually (Ioo_mem_nhdsGT hδ0)).exists
-  rw [EReal.coe_lt_coe_iff] at hxr
+  obtain ⟨⟨hδ1, hδ2⟩, hδb, hδR⟩ : (2 * δ ≤ δ₁ ∧ 2 * δ ≤ δ₂) ∧ 2 * δ ≤ b' ∧ 2 * δ ≤ R / 3 := by
+    rw [show 2 * δ = min (min δ₁ δ₂) (min b' (R / 3)) by rw [hδ]; ring]
+    exact ⟨le_min_iff.1 (min_le_left _ _), le_min_iff.1 (min_le_right _ _)⟩
+  obtain ⟨x, ⟨hx0, hxδ⟩, hxr⟩ := exists_lt_of_liminf_eq_zero hlim (half_pos he0) hδ0
   have hxb' : x ∈ Icc 0 b' := ⟨hx0.le, by linarith⟩
   set r := ψ₁ x with hr
   have hr1 : r = φ₁ x := he₁ hxb'
@@ -716,7 +716,7 @@ theorem theorem6 (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hb : 0 < b) (hφ₁ : I
     have him : (graphPt ψ₁ x).im = r := by simp [graphPt, hr]
     rw [hre, him, sub_self] at hg1
     refine ⟨g, hg2, ?_, ?_, hg3⟩
-    · exact hg1 ▸ square_subset_sector_inter_ball hk hx0 hr4 hrk (by linarith) |>.trans hOk
+    · exact hg1 ▸ square_subset_sector_inter_ball hk hr4 hrk (by linarith) |>.trans hOk
     · exact hg1 ▸ graphArc_subset_square hψ₁ hr0
 
 end SepSing

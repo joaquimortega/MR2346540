@@ -8,8 +8,6 @@ module
 
 public import SeparationOfSingularities.Basic
 public import SeparationOfSingularities.Cells
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Normed.Operator.Banach
 
 /-!
 # Pairs that do not admit bounded separation: the abstract scheme (Section 2.3)
@@ -17,6 +15,12 @@ import Mathlib.Analysis.Normed.Operator.Banach
 If all functions of `H^∞(O \ (S₁ ∪ S₂))` split, the open mapping theorem gives a splitting with
 bounds. Lemma 2 contradicts these bounds. The hypothesis of the paper that `S₁` and `S₂` are nowhere
 dense is not needed.
+
+## Main results
+
+* `SepSing.SplitsBoundedly.exists_norm_le`: the splitting with bounds.
+* `SepSing.IsBadQuintuple`: the data of 2.3.1.
+* `SepSing.lemma2`: Lemma 2; `SepSing.scheme_2_3_2`: the scheme of 2.3.2.
 -/
 
 @[expose] public section
