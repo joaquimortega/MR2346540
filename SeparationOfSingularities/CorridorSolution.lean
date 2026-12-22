@@ -8,6 +8,7 @@ module
 public import AnalysisToolkit.Complex.CauchyTransform
 public import SeparationOfSingularities.Corridor
 import SeparationOfSingularities.Localization
+import SeparationOfSingularities.Reduction
 
 /-!
 # An explicit solution for a tangential corridor (Section 1.7)
@@ -15,8 +16,8 @@ import SeparationOfSingularities.Localization
 Here `g ≥ 0` is of class `C^{1+ε}`, `g = 0` on `(-∞, 0]` and `g > 0` on `(0, ∞)`. The function `u(ζ)
 = (1/π) ∫_{ℂ⁺} f ∂̄χ / (ζ - z) dA + (c / 2πi) ∫_{γ̄₁} f(z̄) dz / (ζ - z)`, where `γ̄₁` is the
 reflected graph `ξ ↦ ξ - i g(ξ)`, `0 ≤ ξ ≤ b`, solves `∂̄u = f ∂̄χ` in `ℂ⁺` for every constant `c`.
-**It is bounded for `c = 1`.** The paper prints `c = μ`, for which the function is not bounded,
-unless `μ = 1`.
+**It is bounded for `c = 1`.** The paper prints `c = μ`, for which it is in general not bounded, for
+example for `f = 1`, unless `μ = 1`.
 -/
 
 @[expose] public noncomputable section
@@ -43,8 +44,9 @@ structure IsCorridorProfile (g : ℝ → ℝ) (ε : ℝ) : Prop where
   eps_pos : 0 < ε
   /-- `g` is of class `C¹`. -/
   contDiff : ContDiff ℝ 1 g
-  /-- `g'` is Hölder continuous with exponent `ε`. -/
-  holder : ∃ H : ℝ, ∀ s t : ℝ, |deriv g s - deriv g t| ≤ H * |s - t| ^ ε
+  /-- `g'` is Hölder continuous with exponent `ε` on the bounded intervals. -/
+  holder : ∀ B : ℝ, ∃ H : ℝ, ∀ s ∈ Icc (-B) B, ∀ t ∈ Icc (-B) B,
+    |deriv g s - deriv g t| ≤ H * |s - t| ^ ε
   /-- `g` vanishes on `(-∞, 0]`. -/
   eq_zero : ∀ t ≤ 0, g t = 0
   /-- `g` is positive on `(0, ∞)`. -/
@@ -52,9 +54,9 @@ structure IsCorridorProfile (g : ℝ → ℝ) (ε : ℝ) : Prop where
 
 variable {g : ℝ → ℝ} {ε : ℝ}
 
-/-- `|g'| ≤ C g^{ε/(1+ε)}` for a non-negative function of class `C^{1+ε}` on the line. -/
-theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) :
-    ∃ C : ℝ, ∀ t, |deriv g t| ≤ C * g t ^ (ε / (1 + ε)) := sorry
+/-- `|g'| ≤ C g^{ε/(1+ε)}` on `(-∞, B]` for a non-negative function of class `C^{1+ε}`. -/
+theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) (B : ℝ) :
+    ∃ C : ℝ, ∀ t ≤ B, |deriv g t| ≤ C * g t ^ (ε / (1 + ε)) := sorry
 
 /-- The hypotheses of Section 1.7 on the cutoff function `χ = χ₀ χ₁`, the sets and `f`: `χ₁` is of
 class `C¹` with compact support and is `1` on the corridor over `(0, b)`, the sets are separated by
@@ -94,11 +96,28 @@ theorem isWeakDbarSol_corridorSolution (hg : IsCorridorProfile g ε)
     IsWeakDbarSol upperHalfPlaneSet (corridorSolution c f ρ g b) ρ := sorry
 
 /-- **Section 1.7, corrected.** The function of Section 1.7 with the coefficient `1 / 2πi` in front
-of the contour integral (instead of `μ / 2πi`) is bounded in `ℂ⁺`. -/
-theorem exists_norm_corridorSolution_le (hg : IsCorridorProfile g ε)
-    (h : CorridorData S₁ S₂ f g μ b χ₁) :
-    let ρ : ℂ → ℂ := fun z ↦ f z * dbar (cplx fun z ↦ corridorCutoff g μ z * χ₁ z) z
-    ∃ M : ℝ, ∀ ζ ∈ upperHalfPlaneSet, ‖corridorSolution 1 f ρ g b ζ‖ ≤ M := sorry
+of the contour integral (instead of `μ / 2πi`) is bounded in `ℂ⁺` by `K sup |f|`, where `K` does not
+depend on `f` nor on the sets. -/
+theorem exists_norm_corridorSolution_le (hg : IsCorridorProfile g ε) (μ b : ℝ) (χ₁ : ℂ → ℝ) :
+    ∃ K : ℝ, ∀ (S₁ S₂ : Set ℂ) (f : ℂ → ℂ) (M : ℝ), CorridorData S₁ S₂ f g μ b χ₁ →
+      (∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M) →
+      let ρ : ℂ → ℂ := fun z ↦ f z * dbar (cplx fun z ↦ corridorCutoff g μ z * χ₁ z) z
+      ∀ ζ ∈ upperHalfPlaneSet, ‖corridorSolution 1 f ρ g b ζ‖ ≤ K * M := sorry
+
+/-- **The splitting operator of Section 1.7.** If `S₁` and `S₂` are bounded and separated by the
+corridor of a function `g` as above, there are linear operators `f ↦ f₁`, `f ↦ f₂` with
+`f = f₁ + f₂` and `sup |f_j| ≤ K sup |f|`. -/
+theorem exists_linearMap_splitting (hg : IsCorridorProfile g ε) (hμ : 0 < μ)
+    (h₁ : IsRelClosed S₁ upperHalfPlaneSet) (h₂ : IsRelClosed S₂ upperHalfPlaneSet)
+    (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂)
+    (hS₁ : ∀ z ∈ S₁, z.im < g z.re) (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) :
+    ∃ (T₁ T₂ : hInfSubmodule (upperHalfPlaneSet \ (S₁ ∪ S₂)) →ₗ[ℂ] ℂ → ℂ) (K : ℝ),
+      ∀ (f : hInfSubmodule (upperHalfPlaneSet \ (S₁ ∪ S₂))) (M : ℝ),
+        (∀ z ∈ upperHalfPlaneSet \ (S₁ ∪ S₂), ‖(f : ℂ → ℂ) z‖ ≤ M) →
+          IsHInf (T₁ f) (upperHalfPlaneSet \ S₁) ∧ IsHInf (T₂ f) (upperHalfPlaneSet \ S₂) ∧
+          (∀ z ∈ upperHalfPlaneSet \ S₁, ‖T₁ f z‖ ≤ K * M) ∧
+          (∀ z ∈ upperHalfPlaneSet \ S₂, ‖T₂ f z‖ ≤ K * M) ∧
+          ∀ z ∈ upperHalfPlaneSet \ (S₁ ∪ S₂), (f : ℂ → ℂ) z = T₁ f z + T₂ f z := sorry
 
 /-- **The formula printed in Section 1.7 is wrong unless `μ = 1`**: for `f = 1`, the function with
 the coefficient `μ / 2πi` is unbounded in `ℂ⁺`. -/

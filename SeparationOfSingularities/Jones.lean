@@ -45,9 +45,8 @@ theorem lintegral_exp_neg_measure_Iic_le_one (m : Measure ℝ) [IsFiniteMeasure 
 
 variable {σ : ℂ → ℝ} {α : ℝ} {ρ : ℂ → ℂ}
 
-/-- The function of Jones solves `∂̄u = ρ` in the upper half-plane. -/
-theorem isWeakDbarSol_jonesSolution (hα : 0 ≤ α) (hσ₀ : ∀ z, 0 ≤ σ z)
-    (hσ : IntegrableOn σ upperHalfPlaneSet)
+/-- The function of Jones solves `∂̄u = ρ` in the upper half-plane, for every real `α`. -/
+theorem isWeakDbarSol_jonesSolution (hσ : IntegrableOn σ upperHalfPlaneSet)
     (hC : IsCarlesonHalfPlane
       ((volume.restrict upperHalfPlaneSet).withDensity fun z ↦ ENNReal.ofReal (σ z)))
     (hρ : AEStronglyMeasurable ρ (volume.restrict upperHalfPlaneSet))
@@ -55,8 +54,7 @@ theorem isWeakDbarSol_jonesSolution (hα : 0 ≤ α) (hσ₀ : ∀ z, 0 ≤ σ z
     IsWeakDbarSol upperHalfPlaneSet (jonesSolution σ α ρ) ρ := sorry
 
 /-- The function of Jones is bounded, with a bound that depends only on `σ` and `α`. -/
-theorem exists_norm_jonesSolution_le (hα : 0 < α) (hσ₀ : ∀ z, 0 ≤ σ z)
-    (hσ : IntegrableOn σ upperHalfPlaneSet)
+theorem exists_norm_jonesSolution_le (hα : 0 < α) (hσ : IntegrableOn σ upperHalfPlaneSet)
     (hC : IsCarlesonHalfPlane
       ((volume.restrict upperHalfPlaneSet).withDensity fun z ↦ ENNReal.ofReal (σ z)))
     (hb : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict upperHalfPlaneSet, σ z * z.im ≤ C) :

@@ -27,7 +27,7 @@ Shorter proofs that we found are only described in `NOTEBOOK.md`.
 | M03 | Reduction | Section 1.1 | M01 |
 | M04 | Carleson, Jones | Theorem 2, Section 1.5 | – |
 | M05 | Corridor, SeparatedByGraphs | Sections 1.3, 1.4, Theorems 3, 4 | M03, M04 |
-| M06 | CorridorSolution | Section 1.7 | M02, M05 |
+| M06 | CorridorSolution | Section 1.7, with the linear splitting operator | M02, M03, M05 |
 | M07 | SectorSolution, Transversal | Section 1.6; transversal pairs of [HN01] | M02, M03, M05 |
 | M08 | Cells, NoSplitting | Sections 2.1–2.3, Lemmas 1, 2 | M01 |
 | M09 | GraphFunctions | Sections 2.4, 2.5 | – |

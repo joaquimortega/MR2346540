@@ -42,6 +42,19 @@ structure IsHInf (f : ℂ → ℂ) (U : Set ℂ) : Prop where
   /-- `f` is bounded on `U`. -/
   exists_bound : ∃ C : ℝ, ∀ z ∈ U, ‖f z‖ ≤ C
 
+/-- `H^∞(U)` as a subspace of the space of all functions `ℂ → ℂ`. -/
+def hInfSubmodule (U : Set ℂ) : Submodule ℂ (ℂ → ℂ) where
+  carrier := {f | IsHInf f U}
+  zero_mem' := ⟨differentiableOn_const 0, 0, fun _ _ ↦ by simp⟩
+  add_mem' := by
+    rintro f g ⟨hf, C, hC⟩ ⟨hg, D, hD⟩
+    exact ⟨hf.add hg, C + D, fun z hz ↦ (norm_add_le _ _).trans (add_le_add (hC z hz) (hD z hz))⟩
+  smul_mem' := by
+    rintro c f ⟨hf, C, hC⟩
+    refine ⟨hf.const_smul c, ‖c‖ * C, fun z hz ↦ ?_⟩
+    rw [Pi.smul_apply, norm_smul]
+    exact mul_le_mul_of_nonneg_left (hC z hz) (norm_nonneg c)
+
 /-- `S` is a relatively closed subset of `O`. -/
 def IsRelClosed (S O : Set ℂ) : Prop := ∃ F : Set ℂ, IsClosed F ∧ S = O ∩ F
 

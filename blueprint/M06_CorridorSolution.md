@@ -2,10 +2,10 @@
 The paper gives the formula and refers to [HO06] for the proof. The proof below is ours. The printed coefficient `μ/(2πi)` must be `1/(2πi)`.
 Write `Z_t(ξ) = ξ + itg(ξ)`, `1 ≤ t ≤ 1+μ`; `C` denotes constants that do not depend on `ζ = x + iy ∈ ℂ⁺`; `‖f‖ ≤ M₀`.
 
-**exists_abs_deriv_le.** `g ≥ 0` on the line. If `p = |g'(t)| > 0`, move from `t` a distance `s > 0` in the direction where `g` decreases: `0 ≤ g(t) − ps + H s^{1+ε}` (`H ≥ 1` the Hölder constant). With `s = (p/2H)^{1/ε}`: `ps/2 ≤ g(t)`, so `p^{1+1/ε} ≤ C g(t)`.
+**exists_abs_deriv_le.** `g ≥ 0` on the line; `t ∈ [−1, B]` (`g = 0` on `(−∞,0]`), `H` the Hölder constant on `[−B−2, B+2]`, enlarged so that `H ≥ sup |g'|/2` there and then `s ≤ 1` below. If `p = |g'(t)| > 0`, move from `t` a distance `s > 0` in the direction where `g` decreases: `0 ≤ g(t) − ps + H s^{1+ε}` (`H ≥ 1` the Hölder constant). With `s = (p/2H)^{1/ε}`: `ps/2 ≤ g(t)`, so `p^{1+1/ε} ≤ C g(t)`.
 
 **Reductions.** `g` is only locally Lipschitz; `χ₁` has support in `|z| ≤ B`; there `g` may be replaced by `g ∘ clamp_{[−B−1,B+1]}`, which is Lipschitz, so the lemmas of `Corridor` apply.
-`ρ = f χ₁ ∂̄χ₀ + f χ₀ ∂̄χ₁` (at points of differentiability). The second term is bounded with bounded support. In the first, `∂̄χ₀ = 0` off the closed corridor and `|∂̄χ₀| ≤ K/g(ξ)` in it; the part over `ξ ≥ b/2` is bounded with bounded support. So (`exists_norm_cauchyTransform_le`)
+`ρ = f χ₁ ∂̄χ₀ + f χ₀ ∂̄χ₁` (a.e.: `χ₀` is `C¹` off the graphs of `g` and `(1+μ)g`, or Rademacher as in M05). The second term is bounded with bounded support. In the first, `∂̄χ₀ = 0` off the closed corridor and `|∂̄χ₀| ≤ K/g(ξ)` in it; the part over `ξ ≥ b/2` is bounded with bounded support. So (`exists_norm_cauchyTransform_le`)
 the Cauchy transform of `1_{ℂ⁺}ρ` is `V + O(1)`, `V = C[ρ₀]`, where `ρ₀ = f ∂̄χ₀` on `R = {0 < ξ < b, g < η < (1+μ)g}` (`χ₁ = 1` near the points of `R`).
 **isWeakDbarSol_corridorSolution**: `ρ` is integrable on `ℂ⁺` (bounded support and `∫_{R}K/g = Kμb`), toolkit `isWeakDbarSol_cauchyTransform`, `.mono`, `.congr`; the contour integral is holomorphic in `ℂ⁺`, as the path lies in `Im ≤ 0`.
 
@@ -28,4 +28,11 @@ Let `M = 4(1+μ)(1+L)`, `L` a Lipschitz constant of `g` on the relevant interval
  * `|V(ζ) − V(ζ')| ≤ C r ∫_R |ρ₀(z)|/(|ζ−z||ζ'−z|) dA`, `|ζ'−z| ≥ c(|x−ξ|+r)`. For `|ξ−x| ≤ r/(2(1+L))`: `|ρ₀| ≤ 2KM₀/r`, the points `z` lie in a disc of centre `ζ` and radius `Cr`, `∫ dA/|ζ−z| ≤ Cr`; total `C r·r⁻¹·r⁻¹·r = C`.
    For the other `ξ`: `|ζ−z| ≥ |x−ξ|`, `∫|ρ₀|dη ≤ KM₀μ`; total `≤ C r∫_{|ξ−x| ≥ cr} dξ/|x−ξ|² ≤ C`.
 
-**corridorSolution_printed_unbounded.** `u_μ = u_1 + ((μ−1)/(2πi)) W`, `u_1` bounded. For `f = 1`, `W(ζ) = ∫ dz/(ζ−z) = log ζ − log(ζ − Z̄_1(b))` with the principal logarithms composed with a rotation (`ζ − Z̄_1(ξ) ∈ ℂ⁺` for `ζ ∈ ℂ⁺`, so the principal branch works), unbounded for `ζ = iy`, `y → 0`.
+**corridorSolution_printed_unbounded.** `u_μ = u_1 + ((μ−1)/(2πi)) W`, `u_1` bounded. For `f = 1`, `W(ζ) = ∫ dz/(ζ−z) = log ζ − log(ζ − Z̄_1(b))` with the principal `Log`: `ζ − Z̄_1(ξ) ∈ ℂ⁺ ⊆ slitPlane`, so `−Log(ζ − Z̄_1(ξ))` is a primitive of the integrand on `[0,b]`, unbounded for `ζ = iy`, `y → 0`.
+
+**Uniformity.** All the constants above are products of `M₀ = sup|f|` and of numbers that depend only on `g, ε, μ, b, χ₁`. For the quantifiers: if no `CorridorData` exists for `μ, b, χ₁` the claim is empty; otherwise take one to get `0 < μ`, `0 < b`, … and fix `K`.
+
+**exists_linearMap_splitting** (last sentence of 1.7, with 1.1). `b = 1`; `S₁ ∪ S₂` and the corridor over `(0,1)` lie in `ball 0 R`; `χ₁` smooth with compact support, `0 ≤ χ₁ ≤ 1`, `χ₁ = 1` on `ball 0 R`; `χ = χ₀χ₁`. For `f ∈ H^∞(ℂ⁺\S)` let `f̃ = f` on `ℂ⁺\S` and `0` elsewhere, `u = corridorSolution 1 f̃ (f̃ ∂̄χ) g 1`,
+`T₁f = 1_{ℂ⁺}(f̃(1−χ) + u)`, `T₂f = 1_{ℂ⁺}(f̃χ − u)`. Linear: for `ζ ∈ ℂ⁺` both integrands are integrable (`ρ` is bounded near `ζ` and integrable; the path lies in `Im ≤ 0`). Bounds: the uniform theorem, `K+1`.
+`u` is continuous in `ℂ⁺`: near `ζ₀` split `ρ = ρ1_{ball ζ₀ r} + rest`; the first has compact support and is bounded (`|∂̄χ₀| ≤ C/η`): `continuous_cauchyTransform_of_norm_le`; the second is holomorphic in the ball. So `T₁f`, `T₂f` are continuous weak solutions of `∂̄ = 0` in `ℂ⁺\S₁`, `ℂ⁺\S₂` (as in M03: `χ = 0` near `S₁`,
+`χ = 1` near `S₂`; there is a set `U₁`, `U₂` as in `theorem4`), hence holomorphic (toolkit `IsWeakDbarSol.differentiableOn`).

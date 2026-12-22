@@ -28,7 +28,7 @@ variable {O S₁ S₂ U₁ U₂ : Set ℂ}
 /-- **Theorem 3.** Let `S₁`, `S₂` be relatively closed subsets of the open set `O ⊆ ℂ⁺`. Suppose
 that there is a locally Lipschitz real function `χ` in `ℂ⁺` with `χ = 0` near `S₁` and `χ = 1` near
 `S₂`, vanishing for `|z| > R`, such that `|∇χ| dA` is a Carleson measure in `ℂ⁺` and
-`|∇χ(ζ)| ≤ C / Im ζ`. Then `(S₁, S₂)` is a bs-pair in `O`. -/
+`|∇χ(ζ)| ≤ C / Im ζ` for almost all `ζ`. Then `(S₁, S₂)` is a bs-pair in `O`. -/
 theorem theorem3 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelClosed S₁ O)
     (h₂ : IsRelClosed S₂ O) {χ : ℂ → ℝ} (hχ : LocallyLipschitzOn upperHalfPlaneSet χ)
     (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂) (hSU₁ : S₁ ⊆ U₁) (hSU₂ : S₂ ⊆ U₂)
@@ -36,7 +36,7 @@ theorem theorem3 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     {R : ℝ} (hR : ∀ z ∈ upperHalfPlaneSet, R < ‖z‖ → χ z = 0)
     (ha : IsCarlesonHalfPlane
       ((volume.restrict upperHalfPlaneSet).withDensity fun z ↦ ‖fderiv ℝ χ z‖ₑ))
-    (hb : ∃ C : ℝ, ∀ z ∈ upperHalfPlaneSet, ‖fderiv ℝ χ z‖ ≤ C / z.im) :
+    (hb : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict upperHalfPlaneSet, ‖fderiv ℝ χ z‖ ≤ C / z.im) :
     IsBSPair O S₁ S₂ := sorry
 
 /-- **Theorem 4.** Let `S₁`, `S₂` be bounded relatively closed subsets of the open set `O ⊆ ℂ⁺`, `g`
@@ -63,7 +63,7 @@ theorem isBSPair_of_graphs (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁
 /-- **Example 1**: sets separated by a sector `{ξ + iη : ξ > 0, kξ < η < (1 + μ)kξ}`. -/
 theorem example1 (h₁ : IsRelClosed S₁ upperHalfPlaneSet) (h₂ : IsRelClosed S₂ upperHalfPlaneSet)
     (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂) {k μ : ℝ} (hk : 0 < k)
-    (hμ : 0 < μ) (hS₁ : ∀ z ∈ S₁, 0 < z.re ∧ z.im < k * z.re)
+    (hμ : 0 < μ) (hS₁ : ∀ z ∈ S₁, z.im < k * z.re)
     (hS₂ : ∀ z ∈ S₂, z.re ≤ 0 ∨ (1 + μ) * k * z.re < z.im) :
     IsBSPair upperHalfPlaneSet S₁ S₂ := sorry
 

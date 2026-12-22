@@ -47,11 +47,11 @@ theorem locallyLipschitzOn_corridorCutoff (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t)
 
 /-- `∇χ₀ = 0` outside the closed corridor. -/
 theorem fderiv_corridorCutoff_eq_zero (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t) (hgc : Continuous g) {z : ℂ}
-    (hz : 0 < z.im) (h : z.im < g z.re ∨ (1 + μ) * g z.re < z.im) :
+    (h : z.im < g z.re ∨ (1 + μ) * g z.re < z.im) :
     fderiv ℝ (corridorCutoff g μ) z = 0 := sorry
 
-/-- `|∇χ₀(ξ + iη)| ≤ K / g(ξ)` where `g(ξ) > 0`, with a constant `K` that depends only on `μ` and on
-the Lipschitz constant of `g`. -/
+/-- `|∇χ₀(ξ + iη)| ≤ K / g(ξ)` where `g(ξ) > 0`, with a constant `K` that does not depend on the
+point. -/
 theorem exists_norm_fderiv_corridorCutoff_le (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t)
     (hL : LipschitzWith L g) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ z : ℂ, 0 < z.im → 0 < g z.re →
