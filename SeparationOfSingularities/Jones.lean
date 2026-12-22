@@ -17,6 +17,13 @@ import TauCeti.Analysis.Complex.ParametricIntegralHolomorphy
 The kernel of the paper is written with a majorant `σ ≥ |ρ|` in the exponent, so that for a fixed
 `σ` the solution is linear in `ρ`; the formula printed in the paper is the case `σ = |ρ|`. Any real
 number `α > 0` gives a bounded solution.
+
+## Main results
+
+* `isWeakDbarSol_jonesSolution`: `jonesSolution` solves `∂̄u = ρ` in the upper half-plane.
+* `exists_norm_jonesSolution_le`: it is bounded when `σ dA` is Carleson and `σ Im z` is bounded.
+* `theorem2`: Theorem 2 of the paper.
+* `lintegral_exp_neg_measure_Iic_le_one`: the measure inequality behind the bound.
 -/
 
 @[expose] public noncomputable section
@@ -39,6 +46,40 @@ def jonesKernel (σ : ℂ → ℝ) (α : ℝ) (z ζ : ℂ) : ℂ :=
 /-- The solution `u(z) = ∫_{Im ζ > 0} K(z, ζ) ρ(ζ) dA(ζ)` of `∂̄u = ρ`. -/
 def jonesSolution (σ : ℂ → ℝ) (α : ℝ) (ρ : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ ζ in upperHalfPlaneSet, jonesKernel σ α z ζ * ρ ζ
+
+/-- The lower set `{t : m(-∞, t] < L}` has measure at most `L`. -/
+private theorem measure_setOf_measure_Iic_toReal_lt_le (m : Measure ℝ) [IsFiniteMeasure m]
+    (L : ℝ) : m {t | (m (Iic t)).toReal < L} ≤ ENNReal.ofReal L := by
+  set F : ℝ → ℝ := fun t ↦ (m (Iic t)).toReal
+  have hFmono : Monotone F := fun a b hab ↦
+    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (Iic_subset_Iic.2 hab))
+  have hle : ∀ t, F t < L → m (Iic t) ≤ ENNReal.ofReal L := fun t ht ↦
+    ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _)
+      (ENNReal.toReal_nonneg.trans ht.le) |>.2 ht.le
+  change m {t | F t < L} ≤ ENNReal.ofReal L
+  set E : Set ℝ := {t | F t < L}
+  rcases E.eq_empty_or_nonempty with hE | hE
+  · simp [hE]
+  by_cases hbdd : BddAbove E
+  · by_cases hmem : sSup E ∈ E
+    · exact (measure_mono fun t ht ↦ le_csSup hbdd ht).trans (hle _ hmem)
+    obtain ⟨u, humono, hulim, huE⟩ := exists_seq_tendsto_sSup hE hbdd
+    have hsub : E ⊆ ⋃ n, Iic (u n) := by
+      intro t ht
+      have hlt : t < sSup E := (le_csSup hbdd ht).lt_of_ne fun h ↦ hmem (h ▸ ht)
+      obtain ⟨n, hn⟩ := (hulim.eventually_const_lt hlt).exists
+      exact mem_iUnion.2 ⟨n, hn.le⟩
+    refine (measure_mono hsub).trans ?_
+    have hmono : Monotone fun n ↦ Iic (u n) := fun a b h ↦ Iic_subset_Iic.2 (humono h)
+    rw [hmono.measure_iUnion]
+    exact iSup_le fun n ↦ hle _ (huE n)
+  · have hsub : E ⊆ ⋃ n : ℕ, Iic (n : ℝ) := fun t _ ↦ mem_iUnion.2 (exists_nat_ge t)
+    refine (measure_mono hsub).trans ?_
+    have hmono : Monotone fun n : ℕ ↦ Iic (n : ℝ) := fun a b h ↦ Iic_subset_Iic.2 (Nat.cast_le.2 h)
+    rw [hmono.measure_iUnion]
+    refine iSup_le fun n ↦ ?_
+    obtain ⟨t, htE, ht⟩ := not_bddAbove_iff.1 hbdd n
+    exact hle _ ((hFmono ht.le).trans_lt htE)
 
 /-- `∫ exp(-m(-∞, t]) dm(t) ≤ 1` for every finite measure on the line. This is the inequality of the
 paper `∫₀^∞ f(r) exp(-∫₀^r f) dr ≤ 1`. -/
@@ -65,37 +106,6 @@ theorem lintegral_exp_neg_measure_Iic_le_one (m : Measure ℝ) [IsFiniteMeasure 
       simp only [G, S, indicator_apply, mem_ofPred_eq, mem_Ioi]
     rw [this, setLIntegral_indicator measurableSet_Ioi, Ioi_inter_Ioi,
       max_eq_left ENNReal.toReal_nonneg, hexp]
-  -- the set `{t : m(-∞, t] < L}` is a lower set of measure at most `L`
-  have h2 : ∀ L : ℝ, m {t | F t < L} ≤ ENNReal.ofReal L := by
-    intro L
-    have hle : ∀ t, F t < L → m (Iic t) ≤ ENNReal.ofReal L := fun t ht ↦
-      ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _)
-        (ENNReal.toReal_nonneg.trans ht.le) |>.2 ht.le
-    set E : Set ℝ := {t | F t < L}
-    rcases E.eq_empty_or_nonempty with hE | hE
-    · simp [hE]
-    by_cases hbdd : BddAbove E
-    · by_cases hmem : sSup E ∈ E
-      · exact (measure_mono fun t ht ↦ le_csSup hbdd ht).trans (hle _ hmem)
-      obtain ⟨u, humono, hulim, huE⟩ := exists_seq_tendsto_sSup hE hbdd
-      have hsub : E ⊆ ⋃ n, Iic (u n) := by
-        intro t ht
-        have hlt : t < sSup E := (le_csSup hbdd ht).lt_of_ne fun h ↦ hmem (h ▸ ht)
-        obtain ⟨n, hn⟩ := (hulim.eventually_const_lt hlt).exists
-        exact mem_iUnion.2 ⟨n, hn.le⟩
-      refine (measure_mono hsub).trans ?_
-      have hmono : Monotone fun n ↦ Iic (u n) := fun a b h ↦ Iic_subset_Iic.2 (humono h)
-      rw [hmono.measure_iUnion]
-      exact iSup_le fun n ↦ hle _ (huE n)
-    · have hsub : E ⊆ ⋃ n : ℕ, Iic (n : ℝ) := fun t _ ↦
-        mem_iUnion.2 (exists_nat_ge t)
-      refine (measure_mono hsub).trans ?_
-      have hmono : Monotone fun n : ℕ ↦ Iic (n : ℝ) := fun a b h ↦
-        Iic_subset_Iic.2 (Nat.cast_le.2 h)
-      rw [hmono.measure_iUnion]
-      refine iSup_le fun n ↦ ?_
-      obtain ⟨t, htE, ht⟩ := not_bddAbove_iff.1 hbdd n
-      exact hle _ ((hFmono ht.le).trans_lt htE)
   -- `∫₀^∞ L e^{-L} dL = 1`
   have h3 : ∫⁻ L in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-L) * L) = 1 := by
     have hint := Real.GammaIntegral_convergent (s := 2) two_pos
@@ -115,7 +125,7 @@ theorem lintegral_exp_neg_measure_Iic_le_one (m : Measure ℝ) [IsFiniteMeasure 
           simp only [G, S, indicator_apply, mem_ofPred_eq]
         rw [this, lintegral_indicator_const (measurableSet_lt hF measurable_const),
           ENNReal.ofReal_mul (Real.exp_pos _).le]
-        exact mul_le_mul_right (h2 L) _
+        exact mul_le_mul_right (measure_setOf_measure_Iic_toReal_lt_le m L) _
     _ = 1 := h3
 
 variable {σ : ℂ → ℝ} {α : ℝ} {ρ : ℂ → ℂ}
@@ -123,8 +133,7 @@ variable {σ : ℂ → ℝ} {α : ℝ} {ρ : ℂ → ℂ}
 /-! ### The exponent -/
 
 private theorem im_add_im_le_norm (z w : ℂ) : z.im + w.im ≤ ‖z - conj w‖ := by
-  have h := (le_abs_self _).trans (abs_im_le_norm (z - conj w))
-  simpa using h
+  simpa using im_le_norm (z - conj w)
 
 private theorem measurableSet_strip (y : ℝ) : MeasurableSet {w : ℂ | 0 < w.im ∧ w.im ≤ y} :=
   (measurable_im measurableSet_Ioi).inter (measurable_im measurableSet_Iic)
@@ -268,6 +277,14 @@ private theorem exists_integral_poissonTerm_le (hσ : IntegrableOn σ upperHalfP
         linarith [hw.2]
     _ = 2 * (σ w * (ζ.im / ‖w - conj ζ‖ ^ 2)) := by ring
 
+private theorem integral_poissonTerm_mul_nonneg
+    (hσ0 : ∀ᵐ z ∂volume.restrict upperHalfPlaneSet, 0 ≤ σ z) {z : ℂ} (hz : 0 < z.im) (y : ℝ) :
+    0 ≤ ∫ w in {w : ℂ | 0 < w.im ∧ w.im ≤ y}, poissonTerm z w * σ w := by
+  refine integral_nonneg_of_ae ?_
+  filter_upwards [ae_restrict_mem (measurableSet_strip _),
+    ae_restrict_of_ae_restrict_of_subset (strip_subset _) hσ0] with w hw hσw
+  exact mul_nonneg (poissonTerm_nonneg hz hw.1) hσw
+
 /-! ### The kernel -/
 
 private theorem norm_jonesKernel {z ζ : ℂ} (hζ : 0 < ζ.im) :
@@ -321,16 +338,8 @@ private theorem norm_jonesKernel_le_of_le_im (hσ : IntegrableOn σ upperHalfPla
   have hS0 : 0 ≤ S := integral_nonneg_of_ae hσ0
   have h1 : ζ.im / ‖z - conj ζ‖ ≤ 1 :=
     div_le_one_of_le₀ (by linarith [im_add_im_le_norm z ζ]) (norm_nonneg _)
-  have hQ0 : 0 ≤ ∫ w in {w : ℂ | 0 < w.im ∧ w.im ≤ ζ.im}, poissonTerm z w * σ w := by
-    refine integral_nonneg_of_ae ?_
-    filter_upwards [ae_restrict_mem (measurableSet_strip _),
-      ae_restrict_of_ae_restrict_of_subset (strip_subset _) hσ0] with w hw hσw
-    exact mul_nonneg (poissonTerm_nonneg hz0 hw.1) hσw
-  have hP0 : 0 ≤ ∫ w in {w : ℂ | 0 < w.im ∧ w.im ≤ ζ.im}, poissonTerm ζ w * σ w := by
-    refine integral_nonneg_of_ae ?_
-    filter_upwards [ae_restrict_mem (measurableSet_strip _),
-      ae_restrict_of_ae_restrict_of_subset (strip_subset _) hσ0] with w hw hσw
-    exact mul_nonneg (poissonTerm_nonneg hζ hw.1) hσw
+  have hQ0 := integral_poissonTerm_mul_nonneg hσ0 hz0 ζ.im
+  have hP0 := integral_poissonTerm_mul_nonneg hσ0 hζ ζ.im
   have hQ : ∫ w in {w : ℂ | 0 < w.im ∧ w.im ≤ ζ.im}, poissonTerm z w * σ w ≤ S / δ := by
     calc _ ≤ ∫ w in {w : ℂ | 0 < w.im ∧ w.im ≤ ζ.im}, 1 / δ * σ w := by
           refine integral_mono_ae (integrableOn_poissonTerm hσ hz0 _)

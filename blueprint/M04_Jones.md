@@ -32,3 +32,4 @@ Work with `∫⁻` and `ENNReal.ofReal`. The bound does not depend on `ρ`. If `
 * `I₂`: it is enough to bound `Im ζ σ(ζ) ≤ C` and `|z−ζ̄| ≥ Im z` directly; this gives `I₂ ≤ πC`, without the two-sided bound on `Im ζ`.
 * Measurability: `σ` is replaced by a measurable function equal to it a.e., which does not change the exponent anywhere; then `StronglyMeasurable.integral_prod_right'` applies.
 * Weak equation: one bound `|K(z,ζ)| ≤ (2/π) exp(|α|(2K + ‖σ‖₁/δ)) / |z−ζ|` for `Im z ≥ δ` serves all real `α`.
+* The estimate `m {t : m(-∞,t] < L} ≤ L` is the private lemma `measure_setOf_measure_Iic_toReal_lt_le`.

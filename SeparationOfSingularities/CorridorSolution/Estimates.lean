@@ -35,7 +35,7 @@ private theorem norm_slice_sub_reflected_integrand_le (hg : IsCorridorProfile g 
         (ζ - conj (graphPt g ξ))‖ ≤
       4 * M * c * (|deriv g ξ| * (|ξ - ζ.re| + ζ.im)⁻¹ +
         g ξ * ((|ξ - ζ.re| + ζ.im) ^ 2)⁻¹) := by
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   set s := |ξ - ζ.re| + ζ.im
   have hs0 : 0 < s := add_pos_of_nonneg_of_pos (abs_nonneg _) hζ
   have hZ0 : 0 < ‖ζ - liftPt g 1 ξ‖ := pos_of_mul_pos_right (hs0.trans_le hsZ) hc.le
@@ -71,27 +71,23 @@ private theorem norm_slice_sub_reflected_integrand_le (hg : IsCorridorProfile g 
     · rw [norm_mul, norm_real, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_left hζξ (abs_nonneg _)
     · rw [norm_real, Real.norm_of_nonneg (hg.nonneg _)]
-  have hstep : ‖sliceIntegrand f g ζ 1 ξ - f (graphPt g ξ) *
-      (1 - ((deriv g ξ : ℝ) : ℂ) * I) / (ζ - conj (graphPt g ξ))‖ ≤
-      4 * M * c * (|deriv g ξ| * s⁻¹ + g ξ * (s ^ 2)⁻¹) := by
-    have hg0 := hg.nonneg ξ
-    rw [hdiff, norm_div, norm_mul (ζ - liftPt g 1 ξ)]
-    refine (div_le_div₀ (by positivity) hnum (by positivity)
-      (mul_le_mul_of_nonneg_left hW hZ0.le)).trans ?_
-    have h1 : g ξ / ‖ζ - liftPt g 1 ξ‖ ≤ c * g ξ / s := by
-      rw [div_le_div_iff₀ hZ0 hs0]
-      nlinarith [mul_le_mul_of_nonneg_left hsZ hg0]
-    have h2 : M * (2 * (|deriv g ξ| * (c * ‖ζ - liftPt g 1 ξ‖) + g ξ)) /
-        (‖ζ - liftPt g 1 ξ‖ * (s / 2)) =
-        4 * M / s * (|deriv g ξ| * c + g ξ / ‖ζ - liftPt g 1 ξ‖) := by
-      field_simp
-      ring
-    have h3 : 4 * M * c * (|deriv g ξ| * s⁻¹ + g ξ * (s ^ 2)⁻¹) =
-        4 * M / s * (|deriv g ξ| * c + c * g ξ / s) := by
-      field_simp
-    rw [h2, h3]
-    exact mul_le_mul_of_nonneg_left (add_le_add le_rfl h1) (by positivity)
-  exact hstep
+  have hg0 := hg.nonneg ξ
+  rw [hdiff, norm_div, norm_mul (ζ - liftPt g 1 ξ)]
+  refine (div_le_div₀ (by positivity) hnum (by positivity)
+    (mul_le_mul_of_nonneg_left hW hZ0.le)).trans ?_
+  have h1 : g ξ / ‖ζ - liftPt g 1 ξ‖ ≤ c * g ξ / s := by
+    rw [div_le_div_iff₀ hZ0 hs0]
+    nlinarith [mul_le_mul_of_nonneg_left hsZ hg0]
+  have h2 : M * (2 * (|deriv g ξ| * (c * ‖ζ - liftPt g 1 ξ‖) + g ξ)) /
+      (‖ζ - liftPt g 1 ξ‖ * (s / 2)) =
+      4 * M / s * (|deriv g ξ| * c + g ξ / ‖ζ - liftPt g 1 ξ‖) := by
+    field_simp
+    ring
+  have h3 : 4 * M * c * (|deriv g ξ| * s⁻¹ + g ξ * (s ^ 2)⁻¹) =
+      4 * M / s * (|deriv g ξ| * c + c * g ξ / s) := by
+    field_simp
+  rw [h2, h3]
+  exact mul_le_mul_of_nonneg_left (add_le_add le_rfl h1) (by positivity)
 
 /-- The bound of `|g'(ξ)|/s + g(ξ)/s²` by the values of `g` and `g'` at `x`. -/
 private theorem profile_le_of_holder (hg : IsCorridorProfile g ε) {x ξ y H : ℝ} (hy : 0 < y)
@@ -190,7 +186,7 @@ private theorem exists_norm_slice_sub_reflected_le (hg : IsCorridorProfile g ε)
   refine ⟨4 * c * (8 * P + 4 * H * Q + 2), by positivity, ?_⟩
   intro S₁ S₂ f χ₁ M h hf ζ hζ hx hy hdist
   have hμ := h.mu_pos
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   set x := ζ.re
   set y := ζ.im
   set p := |deriv g x|
@@ -261,7 +257,7 @@ private theorem exists_norm_main_high_le (hg : IsCorridorProfile g ε) {μ b L :
   have hE0 : 0 ≤ E := by positivity
   refine ⟨E, hE0, ?_⟩
   intro S₁ S₂ f χ₁ M h hf ζ hζ hx1 hx2 hy
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   have hx : |ζ.re| ≤ b := abs_le.2 ⟨by linarith, by linarith⟩
   have hdist : ∀ t ∈ Icc 1 (1 + μ), ∀ ξ ∈ Icc 0 b,
       |ζ.re - ξ| + ζ.im ≤ c * ‖ζ - liftPt g t ξ‖ := fun t ht ξ hξ ↦
@@ -348,7 +344,7 @@ theorem exists_norm_reflected_sub_le (hg : IsCorridorProfile g ε) {μ b L A : �
       ‖reflectedIntegral f g b ζ - reflectedIntegral f g b ζ'‖ ≤ C * M := by
   refine ⟨(1 + L) * A * (4 + 2 * L) ^ 2 * 2, by positivity, ?_⟩
   intro S₁ S₂ f χ₁ M h hf ζ ζ' hζ hζ' hre hx hr hdist
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   set x := ζ.re
   set r := g x with hrdef
   obtain ⟨i3, b3⟩ := integral_inv_sq_abs_sub_le hb.le hx hr
@@ -406,11 +402,10 @@ private theorem norm_mainDensity_le_near (hg : IsCorridorProfile g ε) {μ b L M
   nlinarith only [mul_le_mul_of_nonneg_left h8 (mul_nonneg hM0 hK0)]
 
 /-- The points of the corridor near `re ζ` lie in a disc of centre `ζ` and radius `C g(re ζ)`. -/
-private theorem norm_sub_le_near (hg : IsCorridorProfile g ε) {μ b R δ M₁ : ℝ} (hμ : 0 < μ)
+private theorem norm_sub_le_near (hg : IsCorridorProfile g ε) {μ b δ M₁ : ℝ} (hμ : 0 < μ)
     {ζ z : ℂ} (hr : 0 < g ζ.re) (hz : z ∈ corridorSet g μ b) (hcase : |z.re - ζ.re| ≤ δ)
     (hδ : δ ≤ g ζ.re / 2) (h : |g z.re - g ζ.re| ≤ g ζ.re / 2) (hζ : 0 < ζ.im)
-    (hy : ζ.im ≤ M₁ * g ζ.re) (hR : R = (M₁ + 2 * (1 + μ) + 1) * g ζ.re := by rfl) :
-    ‖z - ζ‖ ≤ R := by
+    (hy : ζ.im ≤ M₁ * g ζ.re) : ‖z - ζ‖ ≤ (M₁ + 2 * (1 + μ) + 1) * g ζ.re := by
   refine (norm_le_abs_re_add_abs_im _).trans ?_
   have h9 : |(z - ζ).re| ≤ g ζ.re / 2 := by
     rw [sub_re]
@@ -423,7 +418,6 @@ private theorem norm_sub_le_near (hg : IsCorridorProfile g ε) {μ b R δ M₁ :
   have h11 := hz.2.2
   have h12 := mul_le_mul_of_nonneg_left (show g z.re ≤ 3 * g ζ.re / 2 by
     linarith [(abs_le.1 h).2]) (show 0 ≤ 1 + μ by linarith)
-  rw [hR]
   nlinarith only [h9, h10, h11, h12, hy, mul_pos hμ hr, hr]
 
 /-- The bound of the product of the two kernels far from `re ζ`. -/
@@ -464,6 +458,41 @@ private theorem dist_corridor_ge (hg : IsCorridorProfile g ε) {μ b L : ℝ} (h
   refine le_mul_of_one_le_left (hg.nonneg _) ?_
   nlinarith [mul_nonneg hμ.le hL]
 
+/-- The points `z` of the corridor with `re z` near `re ζ` lie in a disc of centre `ζ`, and there
+the product of the density and the two kernels is `≤ C r⁻² |z - ζ|⁻¹`, `r = g(re ζ)`. -/
+private theorem norm_mainDensity_div_le_near (hg : IsCorridorProfile g ε) {μ b L M : ℝ}
+    (hμ : 0 < μ) (hL0 : 0 ≤ L) (hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L)
+    (hf : ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M) {ζ ζ' z : ℂ} (hζ : 0 < ζ.im) (hr : 0 < g ζ.re)
+    (hz : z ∈ corridorSet g μ b) (hlip : |g z.re - g ζ.re| ≤ L * |z.re - ζ.re|)
+    (hcase : |z.re - ζ.re| ≤ g ζ.re / (2 * (1 + L)))
+    (hy : ζ.im ≤ 4 * (1 + μ) * (1 + L) * g ζ.re) (h5 : 0 < ‖ζ - z‖)
+    (h9 : g ζ.re / (1 + 4 * (1 + μ) * (1 + L)) ≤ ‖ζ' - z‖) :
+    z ∈ closedBall ζ ((4 * (1 + μ) * (1 + L) + 2 * (1 + μ) + 1) * g ζ.re) ∧
+      ‖mainDensity f g μ b z‖ / (‖ζ - z‖ * ‖ζ' - z‖) ≤
+        2 * M * ((1 + (1 + μ) * L) / (2 * μ)) / g ζ.re *
+          ((1 + 4 * (1 + μ) * (1 + L)) / g ζ.re) * ‖z - ζ‖⁻¹ := by
+  have hM0 := nonneg_of_norm_le hf
+  have hhalf : L * |z.re - ζ.re| ≤ g ζ.re / 2 := by
+    rw [le_div_iff₀ (by positivity)] at hcase
+    nlinarith [abs_nonneg (z.re - ζ.re)]
+  have hρ := norm_mainDensity_le_near hg hμ hL0 hLb hf hM0 hz (hlip.trans hhalf) hr
+  refine ⟨?_, ?_⟩
+  · rw [mem_closedBall, dist_eq_norm]
+    exact norm_sub_le_near hg hμ hr hz hcase (div_le_div_of_nonneg_left hr.le two_pos
+      (by linarith)) (hlip.trans hhalf) hζ hy
+  rw [norm_sub_rev z]
+  refine (div_le_div₀ (by positivity) hρ (mul_pos h5 (div_pos hr (by positivity)))
+    (mul_le_mul_of_nonneg_left h9 h5.le)).trans_eq ?_
+  field_simp
+
+/-- The distance from a point to a point above it is at most the height of the latter. -/
+private theorem norm_sub_le_im_of_re_eq {ζ ζ' : ℂ} (hre : ζ'.re = ζ.re) (h0 : 0 ≤ ζ.im)
+    (h : ζ.im ≤ ζ'.im) : ‖ζ' - ζ‖ ≤ ζ'.im := by
+  have h1 : ζ' - ζ = ((ζ'.im - ζ.im : ℝ) : ℂ) * I := by
+    apply Complex.ext <;> simp [hre]
+  rw [h1, norm_mul, norm_I, mul_one, norm_real, Real.norm_of_nonneg (sub_nonneg.2 h)]
+  linarith
+
 /-- The pointwise bound of `ρ₀(z) ((ζ - z)⁻¹ - (ζ' - z)⁻¹)`: near `re ζ` the density is `≤ C/r`
 and `z` lies in a disc of radius `C r`; far from `re ζ` the kernels are small. -/
 private theorem norm_kernel_sub_kernel_mul_le (hg : IsCorridorProfile g ε) {μ b L M : ℝ}
@@ -483,21 +512,17 @@ private theorem norm_kernel_sub_kernel_mul_le (hg : IsCorridorProfile g ε) {μ 
   set M₁ := 4 * (1 + μ) * (1 + L)
   set c := 1 + M₁
   have hc0 : 0 < c := by positivity
-  set K := (1 + (1 + μ) * L) / (2 * μ) with hK
+  set K := (1 + (1 + μ) * L) / (2 * μ)
   set A := M₁ + 2 * (1 + μ) + 1
-  set x := ζ.re with hxdef
+  set x := ζ.re
   set r := g x
   have hζ' : 0 < ζ'.im := hζ.trans_le hy
   have hxmem : x ∈ Icc (-b) b := abs_le.1 hx
   set ρ₀ := mainDensity f g μ b
   set δ := r / (2 * (1 + L))
   have hδ0 : 0 < δ := div_pos hr (by positivity)
-  have hdist : ‖ζ' - ζ‖ ≤ M₁ * r := by
-    have h1 : ζ' - ζ = ((ζ'.im - ζ.im : ℝ) : ℂ) * I := by
-      apply Complex.ext <;> simp [hre, ← hxdef]
-    rw [h1, norm_mul, norm_I, mul_one, norm_real, Real.norm_of_nonneg (by linarith), ← him]
-    linarith
-  set D := 2 * M * K / r * (c / r) with hD
+  have hdist : ‖ζ' - ζ‖ ≤ M₁ * r := him ▸ norm_sub_le_im_of_re_eq hre hζ.le hy
+  set D := 2 * M * K / r * (c / r)
   set near : ℂ → ℝ := (closedBall ζ (A * r)).indicator fun z ↦ D * ‖z - ζ‖⁻¹ with hnear
   set k : ℝ → ℝ := fun ξ ↦ 4 * ((|ξ - x| + δ) ^ 2)⁻¹ with hk
   have hk0 : ∀ ξ, 0 ≤ k ξ := fun ξ ↦ by positivity
@@ -532,24 +557,12 @@ private theorem norm_kernel_sub_kernel_mul_le (hg : IsCorridorProfile g ε) {μ 
   · have h9 : r / c ≤ ‖ζ' - z‖ := by
       rw [div_le_iff₀' hc0]
       exact le_trans (le_add_of_nonneg_left (abs_nonneg _)) h2
-    have hρ := norm_mainDensity_le_near hg hμ hL0 hLb hf hM0 hzR (hlipξ.trans
-      (show L * |ξ - x| ≤ r / 2 by
-        rw [le_div_iff₀ (by positivity)] at hcase
-        nlinarith [abs_nonneg (ξ - x)])) hr
-    have hball : z ∈ closedBall ζ (A * r) := by
-      rw [mem_closedBall, dist_eq_norm]
-      refine norm_sub_le_near hg hμ hr hzR hcase (div_le_div_of_nonneg_left hr.le two_pos
-        (by linarith)) (hlipξ.trans ?_) hζ (him ▸ hy)
-      rw [le_div_iff₀ (by positivity)] at hcase
-      nlinarith [abs_nonneg (ξ - x)]
+    obtain ⟨hball, hle⟩ := norm_mainDensity_div_le_near hg hμ hL0 hLb hf hζ hr hzR hlipξ hcase
+      (him ▸ hy) h5 h9
     refine le_add_of_le_of_nonneg ?_
       (mul_nonneg hc0.le (mul_nonneg (hk0 _) (norm_nonneg _)))
-    rw [hnear, indicator_of_mem hball, norm_sub_rev z]
-    refine (div_le_div₀ (by positivity) hρ (mul_pos h5 (div_pos hr hc0))
-      (mul_le_mul_of_nonneg_left h9 h5.le)).trans_eq ?_
-    rw [hD, hK]
-    field_simp
-    exact mul_div_cancel_right₀ M hr.ne'
+    rw [hnear, indicator_of_mem hball]
+    exact hle
   · refine le_add_of_nonneg_of_le (hnear0 z) ?_
     set a := |ξ - x| with ha
     have ha0 : 0 < a := hδ0.trans hcase
@@ -578,7 +591,7 @@ private theorem exists_norm_cauchyTransform_sub_le (hg : IsCorridorProfile g ε)
   set A := M₁ + 2 * (1 + μ) + 1
   refine ⟨M₁ * K * c * (8 * π * A + 16 * μ * (1 + L)) / π, by positivity, ?_⟩
   intro S₁ S₂ f χ₁ M h hf ζ ζ' hζ hre him hx hr hy
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   set x := ζ.re
   set r := g x
   have hζ' : 0 < ζ'.im := hζ.trans_le hy
@@ -649,6 +662,43 @@ private theorem norm_reflectedIntegral_le (hg : IsCorridorProfile g ε) {b d L M
       exact div_le_div₀ ((norm_nonneg _).trans h3) h3 hd (hdist ξ hξ)
   rwa [sub_zero, abs_of_pos hb] at h2
 
+/-- The pointwise bound of `ρ₀(z) (ζ - z)⁻¹` when `re ζ` is away from `b`: for `re z < b / 2` the
+kernel is bounded, and for `re z ≥ b / 2` the density is bounded. -/
+private theorem norm_sub_inv_mul_mainDensity_le (hg : IsCorridorProfile g ε) {μ b L M m : ℝ}
+    (hμ : 0 < μ) (hb : 0 < b) (hL0 : 0 ≤ L)
+    (hlip : ∀ s ∈ Icc (-b) b, ∀ t ∈ Icc (-b) b, |g s - g t| ≤ L * |s - t|)
+    (hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L) (hf : ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M)
+    (hm0 : 0 < m) (hm : ∀ ξ ∈ Icc (b / 2) b, m ≤ g ξ) {ζ : ℂ}
+    (hfar : ∀ ξ ∈ Ioo 0 (b / 2), b / 4 ≤ |ζ.re - ξ|) (z : ℂ) :
+    ‖(ζ - z)⁻¹ * mainDensity f g μ b z‖ ≤ 4 / b * ‖mainDensity f g μ b z‖ +
+      (closedBall (0 : ℂ) (b + (1 + μ) * (L * b))).indicator
+        (fun z ↦ M * ((1 + (1 + μ) * L) / (2 * μ)) / m * ‖(ζ - z)⁻¹‖) z := by
+  have hM0 := nonneg_of_norm_le hf
+  set K := (1 + (1 + μ) * L) / (2 * μ)
+  have hK0 : 0 ≤ K := by positivity
+  set R := b + (1 + μ) * (L * b)
+  have h0 : 0 ≤ (closedBall (0 : ℂ) R).indicator (fun z ↦ M * K / m * ‖(ζ - z)⁻¹‖) z :=
+    indicator_nonneg (fun _ _ ↦ by positivity) _
+  have h1 : 0 ≤ 4 / b * ‖mainDensity f g μ b z‖ := by positivity
+  by_cases hzR : z ∈ corridorSet g μ b
+  swap
+  · rw [mainDensity, indicator_of_notMem hzR, mul_zero, norm_zero]
+    exact add_nonneg (by positivity) h0
+  rw [norm_mul]
+  rcases lt_or_ge z.re (b / 2) with hz | hz
+  · refine le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)) h0
+    have h2 : b / 4 ≤ ‖ζ - z‖ := (hfar _ ⟨hzR.1.1, hz⟩).trans
+      (by simpa using abs_re_le_norm (ζ - z))
+    rw [norm_inv, ← inv_div b 4]
+    exact inv_anti₀ (by positivity) h2
+  · refine le_add_of_nonneg_of_le h1 ?_
+    have hzb : z ∈ closedBall (0 : ℂ) R :=
+      mem_closedBall_zero_iff.2 (norm_le_of_mem_corridorSet hg hμ.le hL0 hlip hzR)
+    rw [indicator_of_mem hzb, mul_comm (M * K / m)]
+    refine mul_le_mul_of_nonneg_left ((norm_mainDensity_le hg hμ hLb hf hzR).trans ?_)
+      (norm_nonneg _)
+    exact div_le_div_of_nonneg_left (mul_nonneg hM0 hK0) hm0 (hm _ ⟨hz, hzR.1.2.le⟩)
+
 /-- **Case A**: away from the point `b` the two terms are separately bounded. -/
 private theorem exists_norm_main_away_le (hg : IsCorridorProfile g ε) {μ b : ℝ} (hμ : 0 < μ)
     (hb : 0 < b) :
@@ -665,18 +715,14 @@ private theorem exists_norm_main_away_le (hg : IsCorridorProfile g ε) {μ b : �
   set m := g t₀
   have hm0 : 0 < m := hg.pos _ (by linarith [ht₀.1])
   set K := (1 + (1 + μ) * L) / (2 * μ)
-  have hK0 : 0 ≤ K := by positivity
-  set R := b + (1 + μ) * (L * b) with hR
+  set R := b + (1 + μ) * (L * b)
   set V := 2 * π + (volume (closedBall (0 : ℂ) R)).toReal
   set d := min (b / 4) m
   have hd0 : 0 < d := lt_min (by positivity) hm0
   set Ca := π⁻¹ * (4 / b * (K * μ * b) + K / m * V) + (2 * π)⁻¹ * ((1 + L) / d * b) with hCa
   have hCa0 : 0 ≤ Ca := by positivity
   refine ⟨Ca, hCa0, fun S₁ S₂ f χ₁ M h hf ζ hζ hcase ↦ ?_⟩
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
-  have h2π : ‖(2 * π * I : ℂ)⁻¹‖ = (2 * π)⁻¹ := by
-    rw [norm_inv, norm_mul, norm_mul, norm_I, mul_one, norm_real,
-      Real.norm_of_nonneg Real.pi_pos.le, RCLike.norm_ofNat]
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   set x := ζ.re with hxdef
   have hfar : ∀ ξ ∈ Ioo 0 (b / 2), b / 4 ≤ |x - ξ| := fun ξ hξ ↦ by
     rcases not_and_or.1 hcase with h1 | h1
@@ -686,41 +732,10 @@ private theorem exists_norm_main_away_le (hg : IsCorridorProfile g ε) {μ b : �
   have hmle : ∀ ξ ∈ Icc (b / 2) b, m ≤ g ξ := fun ξ hξ ↦ hmin hξ
   obtain ⟨hρi, hρle⟩ :=
     integrable_mainDensity hg hμ hb.le hLb hL0 h.aestronglyMeasurable hf hM0
-  set ρ₀ := mainDensity f g μ b with hρ₀
+  set ρ₀ := mainDensity f g μ b
   have hpt : ∀ z, ‖(ζ - z)⁻¹ * ρ₀ z‖ ≤ 4 / b * ‖ρ₀ z‖ +
-      (closedBall (0 : ℂ) R).indicator (fun z ↦ M * K / m * ‖(ζ - z)⁻¹‖) z := by
-    intro z
-    have h0 : 0 ≤ (closedBall (0 : ℂ) R).indicator (fun z ↦ M * K / m * ‖(ζ - z)⁻¹‖) z :=
-      indicator_nonneg (fun _ _ ↦ by positivity) _
-    have h1 : 0 ≤ 4 / b * ‖ρ₀ z‖ := by positivity
-    by_cases hzR : z ∈ corridorSet g μ b
-    swap
-    · rw [hρ₀, mainDensity, indicator_of_notMem hzR, mul_zero, norm_zero]
-      exact add_nonneg (by positivity) h0
-    rw [norm_mul]
-    rcases lt_or_ge z.re (b / 2) with hz | hz
-    · refine le_add_of_le_of_nonneg (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)) h0
-      have h2 : b / 4 ≤ ‖ζ - z‖ := (hfar _ ⟨hzR.1.1, hz⟩).trans
-        (by simpa using abs_re_le_norm (ζ - z))
-      rw [norm_inv, ← inv_div b 4]
-      exact inv_anti₀ (by positivity) h2
-    · refine le_add_of_nonneg_of_le h1 ?_
-      have hzb : z ∈ closedBall (0 : ℂ) R := by
-        rw [mem_closedBall_zero_iff]
-        refine (norm_le_abs_re_add_abs_im z).trans ?_
-        have hre := hzR.1
-        have h3 := hlip z.re ⟨by linarith [hre.1], hre.2.le⟩ 0 ⟨by linarith, hb.le⟩
-        rw [hg.eq_zero 0 le_rfl, sub_zero, sub_zero, abs_of_nonneg (hg.nonneg _),
-          abs_of_pos hre.1] at h3
-        have h4 : g z.re ≤ L * b := h3.trans (mul_le_mul_of_nonneg_left hre.2.le hL0)
-        have h5 : z.im ≤ (1 + μ) * (L * b) :=
-          hzR.2.2.le.trans (mul_le_mul_of_nonneg_left h4 (by linarith))
-        rw [abs_of_pos hre.1, abs_of_pos ((hg.nonneg _).trans_lt hzR.2.1), hR]
-        exact add_le_add hre.2.le h5
-      rw [indicator_of_mem hzb, mul_comm (M * K / m)]
-      refine mul_le_mul_of_nonneg_left ((norm_mainDensity_le hg hμ hLb hf hzR).trans ?_)
-        (norm_nonneg _)
-      exact div_le_div_of_nonneg_left (mul_nonneg hM0 hK0) hm0 (hmle _ ⟨hz, hzR.1.2.le⟩)
+      (closedBall (0 : ℂ) R).indicator (fun z ↦ M * K / m * ‖(ζ - z)⁻¹‖) z := fun z ↦
+    norm_sub_inv_mul_mainDensity_le hg hμ hb hL0 hlip hLb hf hm0 hmle hfar z
   have hind : Integrable ((closedBall (0 : ℂ) R).indicator fun z ↦ M * K / m * ‖(ζ - z)⁻¹‖) :=
     (integrable_indicator_iff measurableSet_closedBall).2
       ((integrableOn_norm_sub_inv_closedBall ζ R).const_mul _)
@@ -745,7 +760,7 @@ private theorem exists_norm_main_away_le (hg : IsCorridorProfile g ε) {μ b : �
     · refine (min_le_right _ _).trans ((hmle ξ ⟨hz, hξ.2⟩).trans ?_)
       exact le_trans (le_add_of_nonneg_left hζ.le) (im_add_le_norm_sub_conj g ζ ξ)
   refine (norm_add_le _ _).trans ?_
-  rw [norm_mul, h2π]
+  rw [norm_mul, norm_inv_two_pi_I]
   refine (add_le_add hVle (mul_le_mul_of_nonneg_left hWle (by positivity))).trans_eq ?_
   rw [hCa]
   ring
@@ -767,17 +782,14 @@ private theorem exists_norm_main_le (hg : IsCorridorProfile g ε) {μ b : ℝ} (
   obtain ⟨Ca, hCa0, hCa⟩ := exists_norm_main_away_le hg hμ hb
   refine ⟨Ca + Ch + (Cv + (2 * π)⁻¹ * Cw), ?_⟩
   intro S₁ S₂ f χ₁ M h hf ζ hζ
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
-  have h2π : ‖(2 * π * I : ℂ)⁻¹‖ = (2 * π)⁻¹ := by
-    rw [norm_inv, norm_mul, norm_mul, norm_I, mul_one, norm_real,
-      Real.norm_of_nonneg Real.pi_pos.le, RCLike.norm_ofNat]
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   have hsum : (Ca + Ch + (Cv + (2 * π)⁻¹ * Cw)) * M =
       Ca * M + Ch * M + (Cv * M + (2 * π)⁻¹ * (Cw * M)) := by ring
   have hCaM : 0 ≤ Ca * M := mul_nonneg hCa0 hM0
   have hChM : 0 ≤ Ch * M := mul_nonneg hCh0 hM0
   have hrest : 0 ≤ Cv * M + (2 * π)⁻¹ * (Cw * M) := by positivity
   rw [hsum]
-  set x := ζ.re with hxdef
+  set x := ζ.re
   by_cases hcase : -(b / 4) < x ∧ x < 3 * b / 4
   swap
   · refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg ?_ hChM) hrest
@@ -792,15 +804,11 @@ private theorem exists_norm_main_le (hg : IsCorridorProfile g ε) {μ b : ℝ} (
     refine le_add_of_nonneg_of_le hCaM ?_
     have hr : 0 < g x :=
       pos_of_mul_pos_right (hζ.trans hy) hM₁0.le
-    set ζ' : ℂ := ⟨x, M₁ * g x⟩ with hζ'
+    set ζ' : ℂ := ⟨x, M₁ * g x⟩
     have hζ'0 : 0 < ζ'.im := mul_pos hM₁0 hr
     have hhigh := hCh S₁ S₂ f χ₁ M h hf ζ' hζ'0 hx1 hx2 le_rfl
     have hVd := hCv S₁ S₂ f χ₁ M h hf ζ ζ' hζ rfl rfl hx hr hy.le
-    have hdist : ‖ζ' - ζ‖ ≤ M₁ * g x := by
-      have h1 : ζ' - ζ = ((M₁ * g x - ζ.im : ℝ) : ℂ) * I := by
-        apply Complex.ext <;> simp [hζ', ← hxdef]
-      rw [h1, norm_mul, norm_I, mul_one, norm_real, Real.norm_of_nonneg (by linarith)]
-      linarith
+    have hdist : ‖ζ' - ζ‖ ≤ M₁ * g x := norm_sub_le_im_of_re_eq rfl hζ.le hy.le
     have hWd := hCw S₁ S₂ f χ₁ M h hf ζ ζ' hζ hζ'0 rfl hx hr hdist
     have hhigh' : ‖TauCeti.cauchyTransform (mainDensity f g μ b) ζ' +
         (2 * π * I)⁻¹ * reflectedIntegral f g b ζ'‖ ≤ Ch * M := hhigh
@@ -813,7 +821,7 @@ private theorem exists_norm_main_le (hg : IsCorridorProfile g ε) {μ b : ℝ} (
     rw [h1]
     refine (norm_add_le _ _).trans (add_le_add hhigh' ((norm_add_le _ _).trans
       (add_le_add hVd ?_)))
-    rw [norm_mul, h2π]
+    rw [norm_mul, norm_inv_two_pi_I]
     exact mul_le_mul_of_nonneg_left hWd (by positivity)
 
 end SepSing

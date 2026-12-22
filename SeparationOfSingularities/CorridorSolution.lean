@@ -22,6 +22,13 @@ reflected graph `ξ ↦ ξ - i g(ξ)`, `0 ≤ ξ ≤ b`, solves `∂̄u = f ∂�
 **It is bounded for `c = 1`.** The paper prints `c = μ`, for which it is in general not bounded, for
 example for `f = 1`, unless `μ = 1`.
 
+## Main results
+
+* `isWeakDbarSol_corridorSolution`: the function of Section 1.7 solves `∂̄u = f ∂̄χ`.
+* `exists_norm_corridorSolution_le`: with the coefficient `1 / 2πi` it is bounded.
+* `exists_linearMap_splitting`: the linear splitting operator.
+* `corridorSolution_printed_unbounded`: with the printed coefficient it is not bounded.
+
 The definitions are in `CorridorSolution.Defs`, the estimates in `CorridorSolution.Density`,
 `CorridorSolution.Slices` and `CorridorSolution.Estimates`.
 -/
@@ -94,7 +101,7 @@ private theorem differentiableAt_cutoff (hg : IsCorridorProfile g ε) {μ : ℝ}
       filter_upwards [corridorCutoff_eventuallyEq_linear hc h h'] with w hw
       rw [cplx_apply, cplx_apply, hw]
     · refine (differentiableAt_const (1 : ℂ)).congr_of_eventuallyEq ?_
-      filter_upwards [corridorCutoff_eventuallyEq_one hg hμ.le h'] with w hw
+      filter_upwards [corridorCutoff_eventuallyEq_one hμ.le hg.nonneg hc h'] with w hw
       rw [cplx_apply, hw, ofReal_one]
   rw [cplx_mul_eq]
   exact h0.mul (ofRealCLM.differentiableAt.comp z (hχ.differentiable one_ne_zero z))
@@ -109,17 +116,17 @@ private theorem dbar_cplx_const (a : ℝ) (z : ℂ) : dbar (cplx fun _ ↦ a) z 
   dbar_const (a : ℂ) z
 
 /-- The bound of `∂̄(χ₀χ₁)` in the part of the corridor beyond `b`. -/
-private theorem norm_dbar_cutoff_le_of_mem (hg : IsCorridorProfile g ε) {μ L m K C1 D B : ℝ}
+private theorem norm_dbar_cutoff_le_of_mem (hg : IsCorridorProfile g ε) {μ L m C1 D B : ℝ}
     (hμ : 0 < μ) {χ₁ : ℂ → ℝ} (hχ : ContDiff ℝ 1 χ₁) (hC1 : ∀ z, ‖χ₁ z‖ ≤ C1)
     (hD : ∀ z, ‖dbar (cplx χ₁) z‖ ≤ D) (hL : ∀ t ∈ Icc (-B) B, |deriv g t| ≤ L)
-    (hL0 : 0 ≤ L) (hK : K = (1 + (1 + μ) * L) / (2 * μ)) (hm0 : 0 < m) {z : ℂ}
+    (hL0 : 0 ≤ L) (hm0 : 0 < m) {z : ℂ}
     (hm : m ≤ g z.re) (h1 : g z.re < z.im) (h2 : z.im < (1 + μ) * g z.re) (hzB : ‖z‖ ≤ B) :
-    ‖dbar (cplx fun w ↦ corridorCutoff g μ w * χ₁ w) z‖ ≤ D + C1 * (K / m) := by
+    ‖dbar (cplx fun w ↦ corridorCutoff g μ w * χ₁ w) z‖ ≤
+      D + C1 * ((1 + (1 + μ) * L) / (2 * μ) / m) := by
   have hc := hg.contDiff.continuous
   have hg0 : 0 < g z.re := hm0.trans_le hm
-  have hK0 : 0 ≤ K := by
-    rw [hK]
-    positivity
+  set K := (1 + (1 + μ) * L) / (2 * μ)
+  have hK0 : 0 ≤ K := by positivity
   have hχ' : ContDiff ℝ 1 (cplx χ₁) := ofRealCLM.contDiff.comp hχ
   have h4 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z]
       fun w ↦ corridorLinear g μ w * χ₁ w := by
@@ -129,7 +136,6 @@ private theorem norm_dbar_cutoff_le_of_mem (hg : IsCorridorProfile g ε) {μ L m
   have hre0 : -B ≤ z.re := by linarith [neg_le_of_abs_le ((abs_re_le_norm z).trans hzB)]
   have hdbar : ‖dbarCorridor g μ z‖ ≤ K / m := by
     refine (norm_dbarCorridor_le hμ h1 h2 hg0 (hL _ ⟨hre0, hreB⟩)).trans ?_
-    rw [← hK]
     exact div_le_div_of_nonneg_left hK0 hm0 hm
   have hlin1 : ‖cplx (corridorLinear g μ) z‖ ≤ 1 := by
     have h5 : 0 ≤ corridorLinear g μ z :=
@@ -150,6 +156,85 @@ private theorem norm_dbar_cutoff_le_of_mem (hg : IsCorridorProfile g ε) {μ L m
   have hKm : 0 ≤ K / m := div_nonneg hK0 hm0.le
   exact add_le_add ((mul_le_mul hdbar hχ1 (norm_nonneg _) hKm).trans_eq (mul_comm _ _))
     ((mul_le_mul hlin1 (hD z) (norm_nonneg _) zero_le_one).trans_eq (one_mul D))
+
+/-- Outside the support of `χ₁` both `f ∂̄χ` and `ρ₀` vanish. -/
+private theorem indicator_density_sub_mainDensity_eq_zero
+    (h : CorridorData S₁ S₂ f g μ b χ₁) {z : ℂ} (hz : z ∉ tsupport χ₁) :
+    upperHalfPlaneSet.indicator (density f g μ χ₁) z - mainDensity f g μ b z = 0 := by
+  have h0 := notMem_tsupport_iff_eventuallyEq.1 hz
+  have h1 : density f g μ χ₁ z = 0 := by
+    have h2 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] fun _ ↦ 0 := by
+      filter_upwards [h0] with w hw
+      rw [hw, Pi.zero_apply, mul_zero]
+    rw [density, dbar_cplx_eq_of_eventuallyEq h2, dbar_cplx_const, mul_zero]
+  have h3 : z ∉ corridorSet g μ b := fun hzR ↦ by
+    have h4 : χ₁ z = 1 := h.eq_one z hzR.1 hzR.2.1 hzR.2.2
+    rw [h0.self_of_nhds] at h4
+    exact zero_ne_one h4
+  rw [mainDensity, indicator_of_notMem h3, sub_zero, indicator_apply_eq_zero.2 fun _ ↦ h1]
+
+/-- The pointwise bound of the error `f ∂̄χ - ρ₀` off the two graphs and the line `re z = b`. Here
+`m` is a lower bound of `g` on `[b, B]`, `L` a bound of `|g'|` on `[-B, B]`. -/
+private theorem norm_indicator_density_sub_mainDensity_le (hg : IsCorridorProfile g ε)
+    (h : CorridorData S₁ S₂ f g μ b χ₁) {M L m C1 D B : ℝ}
+    (hf : ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M) (hC1 : ∀ z, ‖χ₁ z‖ ≤ C1)
+    (hD : ∀ z, ‖dbar (cplx χ₁) z‖ ≤ D) (hL : ∀ t ∈ Icc (-B) B, |deriv g t| ≤ L) (hL0 : 0 ≤ L)
+    (hm0 : 0 < m) (hm : ∀ t ∈ Icc b B, m ≤ g t) {z : ℂ} (hzB : ‖z‖ ≤ B) (hz1 : z.im ≠ g z.re)
+    (hz2 : z.im ≠ (1 + μ) * g z.re) (hz3 : z.re ≠ b) :
+    ‖upperHalfPlaneSet.indicator (density f g μ χ₁) z - mainDensity f g μ b z‖ ≤
+      M * (D + C1 * ((1 + (1 + μ) * L) / (2 * μ) / m)) := by
+  have hμ := h.mu_pos
+  have hM0 := nonneg_of_norm_le hf
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0)
+  have hC10 : 0 ≤ C1 := (norm_nonneg _).trans (hC1 0)
+  have hMA : 0 ≤ M * (D + C1 * ((1 + (1 + μ) * L) / (2 * μ) / m)) := by positivity
+  have hc := hg.contDiff.continuous
+  have hR1 : ∀ z ∈ corridorSet g μ b, χ₁ =ᶠ[𝓝 z] fun _ ↦ 1 := fun z hz ↦ by
+    filter_upwards [(isOpen_corridorSet hc μ b).mem_nhds hz] with w hw
+    exact h.eq_one w hw.1 hw.2.1 hw.2.2
+  by_cases hzU : z ∈ upperHalfPlaneSet
+  swap
+  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ hzU (corridorSet_subset hg μ b hzR)
+    rw [indicator_of_notMem hzU, mainDensity, indicator_of_notMem h3, sub_zero, norm_zero]
+    exact hMA
+  rw [indicator_of_mem hzU]
+  have hfz := hf z hzU
+  rcases hz1.lt_or_gt with h1 | h1
+  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ h1.not_gt hzR.2.1
+    have h2 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] fun _ ↦ 0 := by
+      filter_upwards [corridorCutoff_eventuallyEq_zero hc μ h1] with w hw
+      rw [hw, zero_mul]
+    rw [density, dbar_cplx_eq_of_eventuallyEq h2, dbar_cplx_const, mul_zero, mainDensity,
+      indicator_of_notMem h3, sub_zero, norm_zero]
+    exact hMA
+  rcases hz2.lt_or_gt with h2 | h2
+  swap
+  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ h2.not_gt hzR.2.2
+    have h4 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] χ₁ := by
+      filter_upwards [corridorCutoff_eventuallyEq_one hμ.le hg.nonneg hc h2] with w hw
+      rw [hw, one_mul]
+    rw [density, dbar_cplx_eq_of_eventuallyEq h4, mainDensity, indicator_of_notMem h3, sub_zero,
+      norm_mul]
+    refine mul_le_mul hfz ((hD z).trans ?_) (norm_nonneg _) hM0
+    exact le_add_of_nonneg_right (by positivity)
+  have hg0 : 0 < g z.re := by nlinarith
+  have hre0 : 0 < z.re := by
+    by_contra hc'
+    rw [hg.eq_zero _ (not_lt.1 hc')] at hg0
+    exact hg0.false
+  rcases hz3.lt_or_gt with h3 | h3
+  · have hzR : z ∈ corridorSet g μ b := ⟨⟨hre0, h3⟩, h1, h2⟩
+    have h4 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] corridorLinear g μ := by
+      filter_upwards [corridorCutoff_eventuallyEq_linear hc h1 h2, hR1 z hzR] with w hw hw'
+      rw [hw, hw', mul_one]
+    rw [density, dbar_cplx_eq_of_eventuallyEq h4, dbar_cplx_corridorLinear hg hμ.ne' hg0.ne',
+      mainDensity, indicator_of_mem hzR, sub_self, norm_zero]
+    exact hMA
+  have hzR : z ∉ corridorSet g μ b := fun hzR ↦ h3.not_gt hzR.1.2
+  have hreB := (re_le_norm z).trans hzB
+  rw [density, mainDensity, indicator_of_notMem hzR, sub_zero, norm_mul]
+  exact mul_le_mul hfz (norm_dbar_cutoff_le_of_mem hg hμ h.contDiff hC1 hD hL hL0 hm0
+    (hm _ ⟨h3.le, hreB⟩) h1 h2 hzB) (norm_nonneg _) hM0
 
 /-- `ρ = ρ₀ + e`, where `e` is bounded and has bounded support. -/
 private theorem exists_error_bound (hg : IsCorridorProfile g ε) {μ b : ℝ} (hμ : 0 < μ)
@@ -175,83 +260,20 @@ private theorem exists_error_bound (hg : IsCorridorProfile g ε) {μ b : ℝ} (h
     hg.contDiff.continuous.continuousOn
   set m := g t₀
   have hm0 : 0 < m := hg.pos _ (hb.trans_le ht₀.1)
-  set K := (1 + (1 + μ) * L) / (2 * μ) with hK
-  set A := D + C1 * (K / m)
+  set A := D + C1 * ((1 + (1 + μ) * L) / (2 * μ) / m)
   have hA0 : 0 ≤ A := by positivity
   refine ⟨A, B, hA0, fun S₁ S₂ f M h hf ↦ ?_⟩
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
-  have hMA : 0 ≤ M * A := mul_nonneg hM0 hA0
-  have hc := hg.contDiff.continuous
-  have hR1 : ∀ z ∈ corridorSet g μ b, χ₁ =ᶠ[𝓝 z] fun _ ↦ 1 := fun z hz ↦ by
-    filter_upwards [(isOpen_corridorSet hc μ b).mem_nhds hz] with w hw
-    exact h.eq_one w hw.1 hw.2.1 hw.2.2
   have hfar : ∀ z : ℂ, B < ‖z‖ → upperHalfPlaneSet.indicator (density f g μ χ₁) z -
-      mainDensity f g μ b z = 0 := by
-    intro z hz
-    have hzs : z ∉ tsupport χ₁ := fun hc' ↦ by
-      have := mem_closedBall_zero_iff.1 (hR₀ hc')
-      exact (this.trans (le_max_right _ _)).not_gt hz
-    have h0 := notMem_tsupport_iff_eventuallyEq.1 hzs
-    have h1 : density f g μ χ₁ z = 0 := by
-      have h2 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] fun _ ↦ 0 := by
-        filter_upwards [h0] with w hw
-        rw [hw, Pi.zero_apply, mul_zero]
-      rw [density, dbar_cplx_eq_of_eventuallyEq h2, dbar_cplx_const, mul_zero]
-    have h3 : z ∉ corridorSet g μ b := fun hzR ↦ by
-      have h4 := (hR1 z hzR).self_of_nhds
-      rw [h0.self_of_nhds] at h4
-      exact zero_ne_one h4
-    rw [mainDensity, indicator_of_notMem h3, sub_zero, indicator_apply_eq_zero.2 fun _ ↦ h1]
+      mainDensity f g μ b z = 0 := fun z hz ↦
+    indicator_density_sub_mainDensity_eq_zero h fun hc ↦
+      ((mem_closedBall_zero_iff.1 (hR₀ hc)).trans (le_max_right _ _)).not_gt hz
   refine ⟨?_, hfar⟩
-  filter_upwards [ae_off_graphs hg μ b] with z hz
-  obtain ⟨hz1, hz2, hz3⟩ := hz
+  filter_upwards [ae_off_graphs hg μ b] with z ⟨hz1, hz2, hz3⟩
   rcases lt_or_ge B ‖z‖ with hzB | hzB
   · rw [hfar z hzB, norm_zero]
-    exact hMA
-  by_cases hzU : z ∈ upperHalfPlaneSet
-  swap
-  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ hzU (corridorSet_subset hg μ b hzR)
-    rw [indicator_of_notMem hzU, mainDensity, indicator_of_notMem h3, sub_zero, norm_zero]
-    exact hMA
-  rw [indicator_of_mem hzU]
-  have hfz := hf z hzU
-  rcases hz1.lt_or_gt with h1 | h1
-  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ h1.not_gt hzR.2.1
-    have h2 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] fun _ ↦ 0 := by
-      filter_upwards [corridorCutoff_eventuallyEq_zero hc μ h1] with w hw
-      rw [hw, zero_mul]
-    rw [density, dbar_cplx_eq_of_eventuallyEq h2, dbar_cplx_const, mul_zero, mainDensity,
-      indicator_of_notMem h3, sub_zero, norm_zero]
-    exact hMA
-  rcases hz2.lt_or_gt with h2 | h2
-  swap
-  · have h3 : z ∉ corridorSet g μ b := fun hzR ↦ h2.not_gt hzR.2.2
-    have h4 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] χ₁ := by
-      filter_upwards [corridorCutoff_eventuallyEq_one hg hμ.le h2] with w hw
-      rw [hw, one_mul]
-    rw [density, dbar_cplx_eq_of_eventuallyEq h4, mainDensity, indicator_of_notMem h3, sub_zero,
-      norm_mul]
-    refine mul_le_mul hfz ((hD z).trans ?_) (norm_nonneg _) hM0
-    exact le_add_of_nonneg_right (by positivity)
-  have hg0 : 0 < g z.re := by nlinarith
-  have hre0 : 0 < z.re := by
-    by_contra hc'
-    rw [hg.eq_zero _ (not_lt.1 hc')] at hg0
-    exact hg0.false
-  have hlin := corridorCutoff_eventuallyEq_linear hc h1 h2
-  rcases hz3.lt_or_gt with h3 | h3
-  · have hzR : z ∈ corridorSet g μ b := ⟨⟨hre0, h3⟩, h1, h2⟩
-    have h4 : (fun w ↦ corridorCutoff g μ w * χ₁ w) =ᶠ[𝓝 z] corridorLinear g μ := by
-      filter_upwards [hlin, hR1 z hzR] with w hw hw'
-      rw [hw, hw', mul_one]
-    rw [density, dbar_cplx_eq_of_eventuallyEq h4, dbar_cplx_corridorLinear hg hμ.ne' hg0.ne',
-      mainDensity, indicator_of_mem hzR, sub_self, norm_zero]
-    exact hMA
-  have hzR : z ∉ corridorSet g μ b := fun hzR ↦ h3.not_gt hzR.1.2
-  have hreB := (re_le_norm z).trans hzB
-  rw [density, mainDensity, indicator_of_notMem hzR, sub_zero, norm_mul]
-  exact mul_le_mul hfz (norm_dbar_cutoff_le_of_mem hg hμ hχ hC1 hD hL hL0 hK hm0
-    (hmin ⟨h3.le, hreB⟩) h1 h2 hzB) (norm_nonneg _) hM0
+    exact mul_nonneg (nonneg_of_norm_le hf) hA0
+  exact norm_indicator_density_sub_mainDensity_le hg h hf hC1 hD hL hL0 hm0
+    (fun t ht ↦ hmin ht) hzB hz1 hz2 hz3
 
 private theorem aestronglyMeasurable_indicator_density {f : ℂ → ℂ} {μ : ℝ} {χ₁ : ℂ → ℝ}
     (hf : AEStronglyMeasurable f (volume.restrict upperHalfPlaneSet)) :
@@ -271,7 +293,7 @@ private theorem integrable_density (hg : IsCorridorProfile g ε)
   have hμ := h.mu_pos
   have hb := h.b_pos
   obtain ⟨M, hM⟩ := h.exists_bound
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hM
   obtain ⟨L, hL0, hL, -⟩ := hg.exists_lipschitz b
   have hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L := fun t ht ↦ hL t ⟨by linarith [ht.1], ht.2⟩
   obtain ⟨A, R, hA0, hA⟩ := exists_error_bound hg hμ hb h.contDiff h.hasCompactSupport
@@ -311,7 +333,7 @@ private theorem differentiableOn_reflectedIntegral (hg : IsCorridorProfile g ε)
   refine DifferentiableAt.differentiableWithinAt ?_
   have hb := h.b_pos
   obtain ⟨M, hM⟩ := h.exists_bound
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hM
   obtain ⟨L, hL0, hL, -⟩ := hg.exists_lipschitz b
   set N : ℝ → ℂ := fun ξ ↦ f (graphPt g ξ) * (1 - ((deriv g ξ : ℝ) : ℂ) * I)
   set r := ζ₀.im / 2 with hr
@@ -401,7 +423,7 @@ theorem exists_norm_corridorSolution_le (hg : IsCorridorProfile g ε) (μ b : �
   set V := 2 * π + (volume (closedBall (0 : ℂ) R)).toReal with hV
   refine ⟨C + π⁻¹ * (A * V), fun S₁ S₂ f M h hf ↦ ?_⟩
   intro ρ ζ hζ
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   obtain ⟨L, hL0, hL, -⟩ := hg.exists_lipschitz b
   have hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L := fun t ht ↦ hL t ⟨by linarith [ht.1], ht.2⟩
   obtain ⟨hbd, hsupp⟩ := hA S₁ S₂ f M h hf
@@ -447,7 +469,7 @@ private theorem continuousOn_corridorSolution (hg : IsCorridorProfile g ε)
   have hμ := h.mu_pos
   have hb := h.b_pos
   obtain ⟨M, hM⟩ := h.exists_bound
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hM
   obtain ⟨L, hL0, hL, -⟩ := hg.exists_lipschitz b
   have hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L := fun t ht ↦ hL t ⟨by linarith [ht.1], ht.2⟩
   obtain ⟨A, R, hA0, hA⟩ := exists_error_bound hg hμ hb h.contDiff h.hasCompactSupport
@@ -556,7 +578,7 @@ private theorem differentiableOn_sub_corridorSolution (hg : IsCorridorProfile g 
     DifferentiableOn ℂ (fun z ↦ f z * (p + q * ((corridorCutoff g μ z * χ₁ z : ℝ) : ℂ)) -
       q * corridorSolution 1 f (density f g μ χ₁) g b z) O := by
   have hμ := h.mu_pos
-  have hU := isOpen_diff h
+  have hU := isOpen_upperHalfPlane_diff h.relClosed₁ h.relClosed₂
   set χ : ℂ → ℝ := fun z ↦ corridorCutoff g μ z * χ₁ z with hχ
   set F₁ : ℂ → ℂ := fun z ↦ f z * (p + q * (χ z : ℂ)) with hF₁
   have hF₁0 : ∀ z ∈ O, z ∉ upperHalfPlaneSet \ (S₁ ∪ S₂) → F₁ =ᶠ[𝓝 z] fun _ ↦ 0 := by
@@ -645,17 +667,9 @@ private theorem exists_cutoff_one (hg : IsCorridorProfile g ε) {μ : ℝ} (hμ 
       (∀ z, χ₁ z ∈ Icc (0 : ℝ) 1) ∧ (∀ z ∈ ball (0 : ℂ) R, χ₁ z = 1) ∧
       ∀ z ∈ S₁ ∪ S₂ ∪ corridorSet g μ 1, z ∈ ball (0 : ℂ) R := by
   obtain ⟨L, hL0, -, hL⟩ := hg.exists_lipschitz 1
-  have hcor : Bornology.IsBounded (corridorSet g μ 1) := by
-    refine (isBounded_closedBall (x := (0 : ℂ)) (r := 1 + (1 + μ) * L)).subset fun z hz ↦ ?_
-    rw [mem_closedBall_zero_iff]
-    refine (norm_le_abs_re_add_abs_im z).trans ?_
-    have h3 := hL z.re ⟨by linarith [hz.1.1], hz.1.2.le⟩ 0 ⟨by norm_num, zero_le_one⟩
-    rw [hg.eq_zero 0 le_rfl, sub_zero, sub_zero, abs_of_nonneg (hg.nonneg _),
-      abs_of_pos hz.1.1] at h3
-    have h4 : g z.re ≤ L := h3.trans (mul_le_of_le_one_right hL0 hz.1.2.le)
-    have h5 : z.im ≤ (1 + μ) * L := hz.2.2.le.trans (mul_le_mul_of_nonneg_left h4 (by linarith))
-    rw [abs_of_pos hz.1.1, abs_of_pos ((hg.nonneg _).trans_lt hz.2.1)]
-    exact add_le_add hz.1.2.le h5
+  have hcor : Bornology.IsBounded (corridorSet g μ 1) :=
+    isBounded_closedBall.subset fun z hz ↦
+      mem_closedBall_zero_iff.2 (norm_le_of_mem_corridorSet hg hμ.le hL0 hL hz)
   obtain ⟨R, hR⟩ := ((hb₁.union hb₂).union hcor).subset_closedBall (0 : ℂ)
   have hR1 : (0 : ℝ) < max R 0 + 1 := by positivity
   let β : ContDiffBump (0 : ℂ) := ⟨max R 0 + 1, max R 0 + 2, hR1, by linarith⟩
@@ -706,11 +720,8 @@ private theorem corridorData_indicator {μ : ℝ} (hμ : 0 < μ) {χ₁ : ℂ �
     (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) {f : ℂ → ℂ}
     (hf : IsHInf f (upperHalfPlaneSet \ (S₁ ∪ S₂))) :
     CorridorData S₁ S₂ ((upperHalfPlaneSet \ (S₁ ∪ S₂)).indicator f) g μ 1 χ₁ := by
-  set U := upperHalfPlaneSet \ (S₁ ∪ S₂) with hUdef
-  have hU : IsOpen U := by
-    rw [hUdef, ← sdiff_inter_sdiff]
-    exact (h₁.isOpen_diff isOpen_upperHalfPlaneSet).inter
-      (h₂.isOpen_diff isOpen_upperHalfPlaneSet)
+  have hU := isOpen_upperHalfPlane_diff h₁ h₂
+  set U := upperHalfPlaneSet \ (S₁ ∪ S₂)
   obtain ⟨C, hC⟩ := hf.exists_bound
   have hd : DifferentiableOn ℂ (U.indicator f) U := hf.differentiableOn.congr fun z hz ↦
     indicator_of_mem hz _
@@ -797,7 +808,7 @@ private theorem differentiableOn_splitting (hg : IsCorridorProfile g ε)
     have h3 : {w : ℂ | (1 + μ) * g w.re < w.im} ∈ 𝓝 z :=
       (isOpen_lt (by fun_prop) Complex.continuous_im).mem_nhds (h.above z hz2)
     filter_upwards [h3, hone z hz2] with w hw hw1
-    rw [(corridorCutoff_eventuallyEq_one hg hμ.le hw).self_of_nhds, hw1]
+    rw [corridorCutoff_eq_one hμ.le hg.nonneg hw, hw1]
     simp
   · refine (differentiableOn_sub_corridorSolution hg h hf0
       (h.relClosed₂.isOpen_diff isOpen_upperHalfPlaneSet) sdiff_subset 0 1
@@ -830,15 +841,11 @@ theorem exists_linearMap_splitting (hg : IsCorridorProfile g ε) (hμ : 0 < μ)
     have h3 := corridorCutoff_mem_Icc hμ hg.nonneg z
     exact ⟨mul_nonneg h3.1 (hχ₁01 z).1, (mul_le_of_le_one_left (hχ₁01 z).1 h3.2).trans (hχ₁01 z).2⟩
   -- the data for `f` extended by zero
-  set E : hInfSubmodule U → ℂ → ℂ := fun f ↦ U.indicator (f : ℂ → ℂ) with hE
+  set E : hInfSubmodule U → ℂ → ℂ := fun f ↦ U.indicator (f : ℂ → ℂ)
   have hEb : ∀ (f : hInfSubmodule U) (M : ℝ), 0 ≤ M → (∀ z ∈ U, ‖(f : ℂ → ℂ) z‖ ≤ M) →
-      ∀ z, ‖E f z‖ ≤ M := by
-    intro f M hM0 hM z
-    by_cases hz : z ∈ U
-    · simp only [hE, indicator_of_mem hz]
-      exact hM z hz
-    · simp only [hE, indicator_of_notMem hz, norm_zero]
-      exact hM0
+      ∀ z, ‖E f z‖ ≤ M := fun f M hM0 hM z ↦ by
+    rw [norm_indicator_eq_indicator_norm]
+    exact indicator_le' hM (fun _ _ ↦ hM0) z
   have hdata : ∀ f : hInfSubmodule U, CorridorData S₁ S₂ (E f) g μ 1 χ₁ := fun f ↦
     corridorData_indicator hμ hχd hχc (fun z hz ↦ hone z (hsmall z (Or.inr hz))) h₁ h₂ hS₁ hS₂
       f.property
@@ -895,6 +902,37 @@ theorem exists_linearMap_splitting (hg : IsCorridorProfile g ε) (hμ : 0 < μ)
   simp only [hv₁, hv₂, h3]
   ring
 
+/-- The contour integral for `f = 1`, by the primitive `-log (ζ - z̄)`. -/
+private theorem reflectedIntegral_one (hg : IsCorridorProfile g ε)
+    (h : CorridorData S₁ S₂ 1 g μ b χ₁) {ζ : ℂ} (hζ : 0 < ζ.im) :
+    reflectedIntegral 1 g b ζ = Complex.log ζ - Complex.log (ζ - conj (graphPt g b)) := by
+  have hslit : ∀ ξ, ζ - conj (graphPt g ξ) ∈ slitPlane := fun ξ ↦ by
+    refine mem_slitPlane_iff.2 (Or.inr (ne_of_gt ?_))
+    have h1 : (ζ - conj (graphPt g ξ)).im = ζ.im + g ξ := by simp [graphPt]
+    rw [h1]
+    exact add_pos_of_pos_of_nonneg hζ (hg.nonneg ξ)
+  have hd : ∀ ξ ∈ uIcc 0 b, HasDerivAt (fun ξ ↦ -Complex.log (ζ - conj (graphPt g ξ)))
+      ((1 : ℂ → ℂ) (graphPt g ξ) * (1 - ((deriv g ξ : ℝ) : ℂ) * I) /
+        (ζ - conj (graphPt g ξ))) ξ := by
+    intro ξ _
+    have h1 : HasDerivAt (fun ξ : ℝ ↦ ζ - conj (graphPt g ξ))
+        (-(1 - ((deriv g ξ : ℝ) : ℂ) * I)) ξ := by
+      have h2 : (fun ξ : ℝ ↦ ζ - conj (graphPt g ξ)) =
+          fun ξ : ℝ ↦ ζ - ((ξ : ℂ) - (g ξ : ℂ) * I) := by
+        funext t
+        simp [graphPt, ← sub_eq_add_neg]
+      rw [h2]
+      have h3 := (hasDerivAt_id ξ).ofReal_comp.sub ((hg.hasDerivAt ξ).ofReal_comp.mul_const I)
+      rw [ofReal_one] at h3
+      exact h3.const_sub ζ
+    have h4 := (h1.clog_real (hslit ξ)).neg
+    rwa [neg_div, neg_neg, ← one_mul (1 - ((deriv g ξ : ℝ) : ℂ) * I)] at h4
+  unfold reflectedIntegral
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (intervalIntegrable_reflected hg h hζ)]
+  have h0 : conj (graphPt g 0) = 0 := by simp [graphPt, hg.eq_zero 0 le_rfl]
+  rw [h0, sub_zero]
+  ring
+
 /-- **The formula printed in Section 1.7 is wrong unless `μ = 1`**: for `f = 1`, the function with
 the coefficient `μ / 2πi` is unbounded in `ℂ⁺`. -/
 theorem corridorSolution_printed_unbounded (hg : IsCorridorProfile g ε)
@@ -916,35 +954,7 @@ theorem corridorSolution_printed_unbounded (hg : IsCorridorProfile g ε)
   set ζ : ℂ := (y : ℂ) * I with hζ
   have hζim : ζ.im = y := by simp [hζ]
   have hζ0 : 0 < ζ.im := hζim ▸ hy0
-  have hW : reflectedIntegral 1 g b ζ =
-      Complex.log ζ - Complex.log (ζ - conj (graphPt g b)) := by
-    have hslit : ∀ ξ, ζ - conj (graphPt g ξ) ∈ slitPlane := fun ξ ↦ by
-      refine mem_slitPlane_iff.2 (Or.inr (ne_of_gt ?_))
-      have h1 : (ζ - conj (graphPt g ξ)).im = ζ.im + g ξ := by simp [graphPt]
-      rw [h1]
-      exact add_pos_of_pos_of_nonneg hζ0 (hg.nonneg ξ)
-    have hd : ∀ ξ ∈ uIcc 0 b, HasDerivAt (fun ξ ↦ -Complex.log (ζ - conj (graphPt g ξ)))
-        ((1 : ℂ → ℂ) (graphPt g ξ) * (1 - ((deriv g ξ : ℝ) : ℂ) * I) /
-          (ζ - conj (graphPt g ξ))) ξ := by
-      intro ξ _
-      have h1 : HasDerivAt (fun ξ : ℝ ↦ ζ - conj (graphPt g ξ))
-          (-(1 - ((deriv g ξ : ℝ) : ℂ) * I)) ξ := by
-        have h2 : (fun ξ : ℝ ↦ ζ - conj (graphPt g ξ)) =
-            fun ξ : ℝ ↦ ζ - ((ξ : ℂ) - (g ξ : ℂ) * I) := by
-          funext t
-          simp [graphPt, ← sub_eq_add_neg]
-        rw [h2]
-        have h3 := (hasDerivAt_id ξ).ofReal_comp.sub ((hg.hasDerivAt ξ).ofReal_comp.mul_const I)
-        rw [ofReal_one] at h3
-        exact h3.const_sub ζ
-      have h4 := (h1.clog_real (hslit ξ)).neg
-      rwa [neg_div, neg_neg, ← one_mul (1 - ((deriv g ξ : ℝ) : ℂ) * I)] at h4
-    unfold reflectedIntegral
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
-      (intervalIntegrable_reflected hg h hζ0)]
-    have h0 : conj (graphPt g 0) = 0 := by simp [graphPt, hg.eq_zero 0 le_rfl]
-    rw [h0, sub_zero]
-    ring
+  have hW := reflectedIntegral_one hg h hζ0
   have hW1 : N + 1 ≤ ‖reflectedIntegral 1 g b ζ‖ := by
     have h1 : b ≤ ‖ζ - conj (graphPt g b)‖ := by
       have h2 := abs_re_le_norm (ζ - conj (graphPt g b))

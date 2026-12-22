@@ -49,3 +49,8 @@ Small technical changes to the argument above:
 * **Splitting.** `T₁f = F + u` and `T₂f = F' − u` are treated by one lemma: `F = f̃(p + qχ)` is locally Lipschitz where
   `p + qχ` vanishes near the points of the singular set, and `F − qu` is a continuous weak solution of `∂̄ = 0`.
   It uses `corridorCutoff_mem_Icc` and `locallyLipschitzOn_corridorCutoff` (M05).
+* **Shared facts.** `IsCorridorProfile.nonneg`, `IsCorridorProfile.hasDerivAt` are in `Defs`; the bound `‖z‖ ≤ b + (1+μ)Lb` on the
+  corridor is `norm_le_of_mem_corridorSet` (`Density`), used in Case A and for the cutoff of the splitting.
+* **`exists_abs_deriv_le`** uses the private inequality `abs_deriv_mul_le_two_mul`: `|g'(t)| s ≤ 2 g(t)` if `g ≥ 0` and `g'`
+  moves by at most `|g'(t)|/2` within `s` of `t`.
+

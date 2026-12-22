@@ -204,11 +204,10 @@ private theorem graphPt_mem_diff (hg : IsCorridorProfile g ε) (h : CorridorData
     rw [liftPt_re, liftPt_im] at this
     exact this.not_ge (mul_le_mul_of_nonneg_right ht.2 h0.le)
 
-private theorem isOpen_diff (h : CorridorData S₁ S₂ f g μ b χ₁) :
-    IsOpen (upperHalfPlaneSet \ (S₁ ∪ S₂)) := by
+private theorem isOpen_upperHalfPlane_diff (h₁ : IsRelClosed S₁ upperHalfPlaneSet)
+    (h₂ : IsRelClosed S₂ upperHalfPlaneSet) : IsOpen (upperHalfPlaneSet \ (S₁ ∪ S₂)) := by
   rw [← sdiff_inter_sdiff]
-  exact (h.relClosed₁.isOpen_diff isOpen_upperHalfPlaneSet).inter
-    (h.relClosed₂.isOpen_diff isOpen_upperHalfPlaneSet)
+  exact (h₁.isOpen_diff isOpen_upperHalfPlaneSet).inter (h₂.isOpen_diff isOpen_upperHalfPlaneSet)
 
 private theorem continuous_liftPt (hg : IsCorridorProfile g ε) :
     Continuous fun p : ℝ × ℝ ↦ liftPt g p.1 p.2 := by
@@ -371,7 +370,7 @@ private theorem cauchyTransform_mainDensity_eq (hg : IsCorridorProfile g ε)
   have hμ := h.mu_pos
   have hb := h.b_pos
   obtain ⟨M, hM⟩ := h.exists_bound
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hM
   obtain ⟨L, hL0, hL, -⟩ := hg.exists_lipschitz b
   have hLb : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L := fun t ht ↦ hL t ⟨by linarith [ht.1], ht.2⟩
   have hprod := integrable_slice_prod hg h hd hdist
@@ -441,6 +440,46 @@ private theorem norm_and_intervalIntegrable_slice (hg : IsCorridorProfile g ε)
   exact IntegrableOn.of_bound measure_Ioc_lt_top (hcont.aestronglyMeasurable measurableSet_Ioc)
     _ ((ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ hbound))
 
+/-- The common value of `∂_t (G(Z_t) Z_t')` and `∂_ξ (G(Z_t) i g)`. -/
+private def sliceDeriv (G : ℂ → ℂ) (g : ℝ → ℝ) (s ξ : ℝ) : ℂ :=
+  deriv G (liftPt g s ξ) * ((g ξ : ℝ) * I) * (1 + I * s * (deriv g ξ : ℝ)) +
+    G (liftPt g s ξ) * (I * (deriv g ξ : ℝ))
+
+private theorem hasDerivAt_slice_param {G : ℂ → ℂ} {s ξ : ℝ}
+    (hG : DifferentiableAt ℂ G (liftPt g s ξ)) :
+    HasDerivAt (fun s : ℝ ↦ G (liftPt g s ξ) * (1 + I * s * (deriv g ξ : ℝ)))
+      (sliceDeriv G g s ξ) s := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ liftPt g s ξ) ((g ξ : ℝ) * I) s := by
+    have := (((hasDerivAt_id s).mul_const (g ξ)).ofReal_comp.mul_const I).const_add (ξ : ℂ)
+    rw [one_mul] at this
+    exact this
+  have h2 : HasDerivAt (fun s : ℝ ↦ 1 + I * s * (deriv g ξ : ℝ)) (I * (deriv g ξ : ℝ)) s := by
+    have := (((hasDerivAt_id s).ofReal_comp.const_mul I).mul_const
+      ((deriv g ξ : ℝ) : ℂ)).const_add 1
+    rw [ofReal_one, mul_one] at this
+    exact this
+  exact (hG.hasDerivAt.comp s h1).mul h2
+
+private theorem hasDerivAt_slice_point (hg : IsCorridorProfile g ε) {G : ℂ → ℂ} {s ξ : ℝ}
+    (hG : DifferentiableAt ℂ G (liftPt g s ξ)) :
+    HasDerivAt (fun ξ : ℝ ↦ G (liftPt g s ξ) * (I * (g ξ : ℝ))) (sliceDeriv G g s ξ) ξ := by
+  have h0 : HasDerivAt (fun ξ : ℝ ↦ ((g ξ : ℝ) : ℂ)) ((deriv g ξ : ℝ) : ℂ) ξ :=
+    (hg.hasDerivAt ξ).ofReal_comp
+  have h1 : HasDerivAt (fun ξ : ℝ ↦ liftPt g s ξ) (1 + I * s * (deriv g ξ : ℝ)) ξ := by
+    have := (hasDerivAt_id ξ).ofReal_comp.add
+      (((hg.hasDerivAt ξ).const_mul s).ofReal_comp.mul_const I)
+    have he : ((1 : ℝ) : ℂ) + ((s * deriv g ξ : ℝ) : ℂ) * I =
+        1 + I * s * (deriv g ξ : ℝ) := by push_cast; ring
+    rw [he] at this
+    exact this
+  have h2 := (hG.hasDerivAt.comp ξ h1).mul (h0.const_mul I)
+  have he : sliceDeriv G g s ξ = deriv G (liftPt g s ξ) * (1 + I * s * (deriv g ξ : ℝ)) *
+      (I * (g ξ : ℝ)) + G (liftPt g s ξ) * (I * (deriv g ξ : ℝ)) := by
+    simp only [sliceDeriv]
+    ring
+  rw [he]
+  exact h2
+
 /-- **Cauchy's theorem** between the slices `1` and `t`, over `[δ, b]`. -/
 private theorem integral_slice_sub_slice (hg : IsCorridorProfile g ε) {μ b δ t : ℝ} {G : ℂ → ℂ}
     {U : Set ℂ} (hU : IsOpen U) (hG : DifferentiableOn ℂ G U) (hδ : δ ∈ Ioc 0 b)
@@ -459,46 +498,11 @@ private theorem integral_slice_sub_slice (hg : IsCorridorProfile g ε) {μ b δ 
     rw [uIcc_of_le hδ.2]
     exact fun ξ hξ ↦ ⟨hδ.1.trans_le hξ.1, hξ.2⟩
   have hG'c : ContinuousOn (deriv G) U := (hG.deriv hU).continuousOn
-  set D : ℝ → ℝ → ℂ := fun s ξ ↦
-    deriv G (liftPt g s ξ) * ((g ξ : ℝ) * I) * (1 + I * s * (deriv g ξ : ℝ)) +
-      G (liftPt g s ξ) * (I * (deriv g ξ : ℝ)) with hD
-  have hGat : ∀ s ∈ Icc 1 (1 + μ), ∀ ξ ∈ Ioc 0 b,
-      HasDerivAt G (deriv G (liftPt g s ξ)) (liftPt g s ξ) := fun s hs ξ hξ ↦
-    ((hG _ (hmem s hs ξ hξ)).differentiableAt (hU.mem_nhds (hmem s hs ξ hξ))).hasDerivAt
-  have hds : ∀ s ∈ Icc 1 (1 + μ), ∀ ξ ∈ Ioc 0 b,
-      HasDerivAt (fun s : ℝ ↦ G (liftPt g s ξ) * (1 + I * s * (deriv g ξ : ℝ))) (D s ξ) s := by
-    intro s hs ξ hξ
-    have h1 : HasDerivAt (fun s : ℝ ↦ liftPt g s ξ) ((g ξ : ℝ) * I) s := by
-      have := (((hasDerivAt_id s).mul_const (g ξ)).ofReal_comp.mul_const I).const_add (ξ : ℂ)
-      rw [one_mul] at this
-      exact this
-    have h2 : HasDerivAt (fun s : ℝ ↦ 1 + I * s * (deriv g ξ : ℝ))
-        (I * (deriv g ξ : ℝ)) s := by
-      have := (((hasDerivAt_id s).ofReal_comp.const_mul I).mul_const
-        ((deriv g ξ : ℝ) : ℂ)).const_add 1
-      rw [ofReal_one, mul_one] at this
-      exact this
-    exact ((hGat s hs ξ hξ).comp s h1).mul h2
-  have hdξ : ∀ s ∈ Icc 1 (1 + μ), ∀ ξ ∈ Ioc 0 b,
-      HasDerivAt (fun ξ : ℝ ↦ G (liftPt g s ξ) * (I * (g ξ : ℝ))) (D s ξ) ξ := by
-    intro s hs ξ hξ
-    have h0 : HasDerivAt (fun ξ : ℝ ↦ ((g ξ : ℝ) : ℂ)) ((deriv g ξ : ℝ) : ℂ) ξ :=
-      (hg.hasDerivAt ξ).ofReal_comp
-    have h1 : HasDerivAt (fun ξ : ℝ ↦ liftPt g s ξ) (1 + I * s * (deriv g ξ : ℝ)) ξ := by
-      have := (hasDerivAt_id ξ).ofReal_comp.add
-        (((hg.hasDerivAt ξ).const_mul s).ofReal_comp.mul_const I)
-      have he : ((1 : ℝ) : ℂ) + ((s * deriv g ξ : ℝ) : ℂ) * I =
-          1 + I * s * (deriv g ξ : ℝ) := by push_cast; ring
-      rw [he] at this
-      exact this
-    have h2 := ((hGat s hs ξ hξ).comp ξ h1).mul (h0.const_mul I)
-    have he : D s ξ = deriv G (liftPt g s ξ) * (1 + I * s * (deriv g ξ : ℝ)) *
-        (I * (g ξ : ℝ)) + G (liftPt g s ξ) * (I * (deriv g ξ : ℝ)) := by
-      simp only [hD]
-      ring
-    rw [he]
-    exact h2
+  set D : ℝ → ℝ → ℂ := sliceDeriv G g with hD
+  have hGat : ∀ s ∈ Icc 1 (1 + μ), ∀ ξ ∈ Ioc 0 b, DifferentiableAt ℂ G (liftPt g s ξ) :=
+    fun s hs ξ hξ ↦ (hG _ (hmem s hs ξ hξ)).differentiableAt (hU.mem_nhds (hmem s hs ξ hξ))
   have hDc : ContinuousOn (fun p : ℝ × ℝ ↦ D p.1 p.2) (Icc 1 (1 + μ) ×ˢ Ioc 0 b) := by
+    simp only [hD, sliceDeriv]
     have hZ := continuous_liftPt hg
     have hm : MapsTo (fun p : ℝ × ℝ ↦ liftPt g p.1 p.2) (Icc 1 (1 + μ) ×ˢ Ioc 0 b) U :=
       fun p hp ↦ hmem p.1 hp.1 p.2 hp.2
@@ -516,7 +520,8 @@ private theorem integral_slice_sub_slice (hg : IsCorridorProfile g ε) {μ b δ 
     refine intervalIntegral.integral_congr fun ξ hξ ↦ ?_
     refine (intervalIntegral.integral_eq_sub_of_hasDerivAt
       (f := fun s : ℝ ↦ G (liftPt g s ξ) * (1 + I * s * (deriv g ξ : ℝ)))
-      (fun s hs ↦ hds s (hIcc hs) ξ (hsub hξ)) (ContinuousOn.intervalIntegrable ?_)).symm
+      (fun s hs ↦ hasDerivAt_slice_param (hGat s (hIcc hs) ξ (hsub hξ)))
+      (ContinuousOn.intervalIntegrable ?_)).symm
     exact hDc.comp (f := fun s : ℝ ↦ (s, ξ)) (by fun_prop) fun s hs ↦ ⟨hIcc hs, hsub hξ⟩
   have h2 : ∫ ξ in δ..b, ∫ s in (1 : ℝ)..t, D s ξ = ∫ s in (1 : ℝ)..t, ∫ ξ in δ..b, D s ξ := by
     simp_rw [intervalIntegral.integral_of_le ht.1]
@@ -528,7 +533,8 @@ private theorem integral_slice_sub_slice (hg : IsCorridorProfile g ε) {μ b δ 
   rw [h1, h2]
   refine intervalIntegral.integral_congr fun s hs ↦ ?_
   refine intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun ξ hξ ↦ hdξ s (hIcc hs) ξ (hsub hξ)) (ContinuousOn.intervalIntegrable ?_)
+    (fun ξ hξ ↦ hasDerivAt_slice_point hg (hGat s (hIcc hs) ξ (hsub hξ)))
+    (ContinuousOn.intervalIntegrable ?_)
   exact hDc.comp (f := fun ξ : ℝ ↦ (s, ξ)) (by fun_prop) fun ξ hξ ↦ ⟨hIcc hs, hsub hξ⟩
 
 /-- A bound of `∫_δ^b`, continuous in `δ`, is a bound of `∫_0^b` for a bounded function. -/
@@ -573,11 +579,12 @@ private theorem norm_slice_sub_slice_le (hg : IsCorridorProfile g ε)
         ∫ ξ in (0 : ℝ)..b, sliceIntegrand f g ζ 1 ξ‖ ≤ μ * (M * g b * c * (4 / b)) := by
   have hμ := h.mu_pos
   have hb := h.b_pos
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
+  have hM0 : 0 ≤ M := nonneg_of_norm_le hf
   have h1mem : (1 : ℝ) ∈ Icc 1 (1 + μ) := ⟨le_rfl, by linarith⟩
   -- the holomorphic function `G = f / (ζ - ·)`
   set U : Set ℂ := (upperHalfPlaneSet \ (S₁ ∪ S₂)) ∩ {ζ}ᶜ
-  have hUo : IsOpen U := (isOpen_diff h).inter isOpen_compl_singleton
+  have hUo : IsOpen U := (isOpen_upperHalfPlane_diff h.relClosed₁ h.relClosed₂).inter
+    isOpen_compl_singleton
   set G : ℂ → ℂ := fun z ↦ f z / (ζ - z) with hG
   have hGd : DifferentiableOn ℂ G U :=
     (h.differentiableOn.mono inter_subset_left).div

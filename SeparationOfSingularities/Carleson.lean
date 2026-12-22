@@ -13,6 +13,12 @@ import AnalysisToolkit.Sequences.CarlesonLine
 
 Elementary properties of `SepSing.IsCarlesonHalfPlane`, and the Poisson type bound
 `∫_{0 < Im w ≤ Im z} Im z / |w - z̄|² dν(w) ≤ K`, which is what the formula of Jones uses.
+
+## Main results
+
+* `IsCarlesonHalfPlane.mono`, `.add`, `.smul`, `isCarlesonHalfPlane_withDensity_of_le`.
+* `IsCarlesonHalfPlane.measure_inter_ball_lt_top`
+* `IsCarlesonHalfPlane.exists_lintegral_le`: the Poisson type bound.
 -/
 
 public section

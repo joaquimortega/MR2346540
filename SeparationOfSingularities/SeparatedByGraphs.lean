@@ -16,6 +16,12 @@ import SeparationOfSingularities.Jones
 
 Theorem 4 is proved for relatively closed subsets of an open set `O ⊆ ℂ⁺`; in the paper they are
 relatively closed in `ℂ⁺`.
+
+## Main results
+
+* `theorem3`: a pair separated by a suitable cutoff function is a bs-pair.
+* `theorem4`: a pair separated by the corridor of a Lipschitz function is a bs-pair.
+* `isBSPair_of_graphs`, `example1`, `example2`, `example3`.
 -/
 
 public section
@@ -205,62 +211,39 @@ theorem theorem3 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     simpa using h3
   simp [norm_eq_zero.1 h1]
 
-/-- **Theorem 4.** Let `S₁`, `S₂` be bounded relatively closed subsets of the open set `O ⊆ ℂ⁺`, `g`
-a non-negative Lipschitz function on the line and `μ > 0`. If `S₁` lies in `{η < g(ξ)}` and `S₂` in
-`{η > (1 + μ) g(ξ)}`, then `(S₁, S₂)` is a bs-pair in `O`. -/
-theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelClosed S₁ O)
-    (h₂ : IsRelClosed S₂ O) (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂)
-    {g : ℝ → ℝ} {L : ℝ≥0} (hg : ∀ t, 0 ≤ g t) (hL : LipschitzWith L g) {μ : ℝ} (hμ : 0 < μ)
-    (hS₁ : ∀ z ∈ S₁, z.im < g z.re) (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) :
-    IsBSPair O S₁ S₂ := by
+/-- For a `C¹` cutoff `β` with compact support and values in `[0, 1]`, the product `χ₀ β` satisfies
+the conditions (a) and (b) of Theorem 3. -/
+private theorem isCarlesonHalfPlane_and_bound_corridorCutoff_mul {g : ℝ → ℝ} {L : ℝ≥0}
+    (hg : ∀ t, 0 ≤ g t) (hL : LipschitzWith L g) {μ : ℝ} (hμ : 0 < μ) {β : ℂ → ℝ}
+    (hβ : ContDiff ℝ 1 β) (hβc : HasCompactSupport β) (h01 : ∀ z, β z ∈ Icc (0 : ℝ) 1) :
+    IsCarlesonHalfPlane ((volume.restrict upperHalfPlaneSet).withDensity
+        fun z ↦ ‖fderiv ℝ (fun w ↦ corridorCutoff g μ w * β w) z‖ₑ) ∧
+      ∃ C : ℝ, ∀ᵐ z ∂volume.restrict upperHalfPlaneSet,
+        ‖fderiv ℝ (fun w ↦ corridorCutoff g μ w * β w) z‖ ≤ C / z.im := by
   have hH : IsOpen upperHalfPlaneSet := isOpen_upperHalfPlaneSet
-  obtain ⟨R, hR0, hR⟩ := (hb₁.union hb₂).subset_ball_lt 0 0
-  let β : ContDiffBump (0 : ℂ) := ⟨R, R + 1, hR0, lt_add_one R⟩
-  have hβ : ContDiff ℝ 1 β := β.contDiff
-  obtain ⟨M, hM⟩ := (β.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
-    (hβ.continuous_fderiv one_ne_zero)
+  obtain ⟨M, hM⟩ := (hβc.fderiv ℝ).exists_bound_of_continuous (hβ.continuous_fderiv one_ne_zero)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have hβ0 : ∀ z : ℂ, R + 1 < ‖z‖ → fderiv ℝ β z = 0 := fun z hz ↦ by
-    refine fderiv_of_notMem_tsupport ℝ fun h ↦ ?_
-    rw [β.tsupport_eq, mem_closedBall_zero_iff] at h
-    exact hz.not_ge h
-  have hχ₀ := locallyLipschitzOn_corridorCutoff hμ hg hL
+  obtain ⟨R, hR0, hR⟩ := (hβc.fderiv ℝ).isCompact.isBounded.subset_closedBall_lt 0 (0 : ℂ)
+  have hβ0 : ∀ z : ℂ, R < ‖z‖ → fderiv ℝ β z = 0 := fun z hz ↦
+    image_eq_zero_of_notMem_tsupport fun h ↦ hz.not_ge (mem_closedBall_zero_iff.1 (hR h))
   set χ₀ := corridorCutoff g μ with hχ₀def
-  have hgc : Continuous fun w : ℂ ↦ g w.re := hL.continuous.comp Complex.continuous_re
-  have hχ : LocallyLipschitzOn upperHalfPlaneSet fun z ↦ χ₀ z * β z :=
-    locallyLipschitzOn_mul_real hχ₀ hβ.locallyLipschitz.locallyLipschitzOn
   have hgrad : ∀ᵐ z ∂volume.restrict upperHalfPlaneSet,
-      ‖fderiv ℝ (fun z ↦ χ₀ z * β z) z‖ ≤ ‖fderiv ℝ χ₀ z‖ + ‖fderiv ℝ β z‖ := by
+      ‖fderiv ℝ (fun w ↦ χ₀ w * β w) z‖ ≤ ‖fderiv ℝ χ₀ z‖ + ‖fderiv ℝ β z‖ := by
     refine (ae_restrict_iff' hH.measurableSet).2 ?_
-    filter_upwards [hχ₀.ae_differentiableAt_of_mem hH] with z hz hzH
-    have h01 := corridorCutoff_mem_Icc hμ hg z
-    rw [← hχ₀def] at h01
+    filter_upwards [(locallyLipschitzOn_corridorCutoff hμ hg hL).ae_differentiableAt_of_mem hH]
+      with z hz hzH
+    have hχ01 := corridorCutoff_mem_Icc hμ hg z
+    rw [← hχ₀def] at hχ01 hz
     rw [fderiv_fun_mul (hz hzH) (hβ.differentiable one_ne_zero z), add_comm ‖fderiv ℝ χ₀ z‖]
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-    · rw [norm_smul, Real.norm_of_nonneg h01.1]
-      exact mul_le_of_le_one_left (norm_nonneg _) h01.2
-    · rw [norm_smul, Real.norm_of_nonneg β.nonneg]
-      exact mul_le_of_le_one_left (norm_nonneg _) β.le_one
-  refine theorem3 hO hOC h₁ h₂ (U₁ := {z | z.im < g z.re})
-    (U₂ := {z | (1 + μ) * g z.re < z.im} ∩ ball 0 R) hχ
-    (isOpen_lt Complex.continuous_im hgc)
-    ((isOpen_lt (continuous_const.mul hgc) Complex.continuous_im).inter isOpen_ball)
-    hS₁ (fun z hz ↦ ⟨hS₂ z hz, hR (Or.inr hz)⟩) (fun z hz ↦ ?_) (fun z hz ↦ ?_)
-    (R := R + 1) (fun z _ hz ↦ ?_) ?_ ?_
-  · have : χ₀ z = 0 := ite_eq_left hz.2
-    simp [this]
-  · obtain ⟨-, h, hball⟩ := hz
-    have h' : (1 + μ) * g z.re < z.im := h
-    have h1 : χ₀ z = 1 := by
-      have h2 : ¬z.im < g z.re := by nlinarith [hg z.re]
-      rw [hχ₀def, corridorCutoff, ite_eq_right h2, ite_eq_right (not_le.2 h')]
-    have h3 : β z = 1 := β.one_of_mem_closedBall (ball_subset_closedBall hball)
-    simp [h1, h3]
-  · have : β z = 0 := β.zero_of_le_dist (by rw [dist_zero_right]; exact hz.le)
-    simp [this]
-  · set w : ℂ → ℝ≥0∞ := (closedBall (0 : ℂ) (R + 1)).indicator fun _ ↦ ENNReal.ofReal M
+    · rw [norm_smul, Real.norm_of_nonneg hχ01.1]
+      exact mul_le_of_le_one_left (norm_nonneg _) hχ01.2
+    · rw [norm_smul, Real.norm_of_nonneg (h01 z).1]
+      exact mul_le_of_le_one_left (norm_nonneg _) (h01 z).2
+  constructor
+  · set w : ℂ → ℝ≥0∞ := (closedBall (0 : ℂ) R).indicator fun _ ↦ ENNReal.ofReal M
     have hw : IsCarlesonHalfPlane ((volume.restrict upperHalfPlaneSet).withDensity w) := by
-      refine isCarlesonHalfPlane_withDensity_of_le (M := M) (R := R + 1)
+      refine isCarlesonHalfPlane_withDensity_of_le (M := M) (R := R)
         (ae_of_all _ fun z ↦ indicator_le_self' (fun _ _ ↦ zero_le) z)
         (ae_of_all _ fun z hz ↦ indicator_of_notMem (fun h ↦ ?_) _)
       rw [mem_closedBall_zero_iff] at h
@@ -269,7 +252,7 @@ theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     rw [← withDensity_add_left (measurable_fderiv ℝ _).eNorm]
     refine withDensity_mono (hgrad.mono fun z hz ↦ ?_)
     have h1 : ‖fderiv ℝ β z‖ₑ ≤ w z := by
-      by_cases h : z ∈ closedBall (0 : ℂ) (R + 1)
+      by_cases h : z ∈ closedBall (0 : ℂ) R
       · simp only [w, indicator_of_mem h, ← ofReal_norm]
         exact ENNReal.ofReal_le_ofReal (hM z)
       · rw [mem_closedBall_zero_iff, not_le] at h
@@ -281,10 +264,10 @@ theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
       ← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _)]
     exact ENNReal.ofReal_le_ofReal hz
   · obtain ⟨C, hC⟩ := exists_norm_fderiv_corridorCutoff_mul_im_le hμ hg hL
-    refine ⟨C + M * (R + 1), ?_⟩
+    refine ⟨C + M * R, ?_⟩
     filter_upwards [hgrad, ae_restrict_mem hH.measurableSet] with z hz (hzH : 0 < z.im)
-    have h1 : ‖fderiv ℝ β z‖ * z.im ≤ M * (R + 1) := by
-      rcases le_or_gt ‖z‖ (R + 1) with h | h
+    have h1 : ‖fderiv ℝ β z‖ * z.im ≤ M * R := by
+      rcases le_or_gt ‖z‖ R with h | h
       · exact mul_le_mul (hM z) (((le_abs_self _).trans (abs_im_le_norm z)).trans h) hzH.le hM0
       · rw [hβ0 z h, norm_zero, zero_mul]
         positivity
@@ -292,6 +275,35 @@ theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelCl
     refine (mul_le_mul_of_nonneg_right hz hzH.le).trans ?_
     rw [add_mul, hχ₀def]
     exact add_le_add (hC z hzH) h1
+
+/-- **Theorem 4.** Let `S₁`, `S₂` be bounded relatively closed subsets of the open set `O ⊆ ℂ⁺`, `g`
+a non-negative Lipschitz function on the line and `μ > 0`. If `S₁` lies in `{η < g(ξ)}` and `S₂` in
+`{η > (1 + μ) g(ξ)}`, then `(S₁, S₂)` is a bs-pair in `O`. -/
+theorem theorem4 (hO : IsOpen O) (hOC : O ⊆ upperHalfPlaneSet) (h₁ : IsRelClosed S₁ O)
+    (h₂ : IsRelClosed S₂ O) (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂)
+    {g : ℝ → ℝ} {L : ℝ≥0} (hg : ∀ t, 0 ≤ g t) (hL : LipschitzWith L g) {μ : ℝ} (hμ : 0 < μ)
+    (hS₁ : ∀ z ∈ S₁, z.im < g z.re) (hS₂ : ∀ z ∈ S₂, (1 + μ) * g z.re < z.im) :
+    IsBSPair O S₁ S₂ := by
+  obtain ⟨R, hR0, hR⟩ := (hb₁.union hb₂).subset_ball_lt 0 0
+  let β : ContDiffBump (0 : ℂ) := ⟨R, R + 1, hR0, lt_add_one R⟩
+  have hβ : ContDiff ℝ 1 β := β.contDiff
+  have hgc : Continuous fun w : ℂ ↦ g w.re := hL.continuous.comp Complex.continuous_re
+  obtain ⟨ha, hb⟩ := isCarlesonHalfPlane_and_bound_corridorCutoff_mul hg hL hμ hβ
+    β.hasCompactSupport fun _ ↦ ⟨β.nonneg, β.le_one⟩
+  refine theorem3 hO hOC h₁ h₂ (χ := fun z ↦ corridorCutoff g μ z * β z)
+    (locallyLipschitzOn_mul_real (locallyLipschitzOn_corridorCutoff hμ hg hL)
+      hβ.locallyLipschitz.locallyLipschitzOn)
+    (U₁ := {z | z.im < g z.re}) (U₂ := {z | (1 + μ) * g z.re < z.im} ∩ ball 0 R)
+    (isOpen_lt Complex.continuous_im hgc)
+    ((isOpen_lt (continuous_const.mul hgc) Complex.continuous_im).inter isOpen_ball)
+    hS₁ (fun z hz ↦ ⟨hS₂ z hz, hR (Or.inr hz)⟩) (fun z hz ↦ ?_) (fun z hz ↦ ?_)
+    (R := R + 1) (fun z _ hz ↦ ?_) ha hb
+  · rw [corridorCutoff_eq_zero hz.2, zero_mul]
+  · obtain ⟨-, h, hball⟩ := hz
+    have h3 : β z = 1 := β.one_of_mem_closedBall (ball_subset_closedBall hball)
+    rw [corridorCutoff_eq_one hμ.le hg h, h3, one_mul]
+  · have : β z = 0 := β.zero_of_le_dist (by rw [dist_zero_right]; exact hz.le)
+    rw [this, mul_zero]
 
 /-- **Sets separated by two graphs.** Let `φ₁, φ₂` be Lipschitz on `[0, b]`, `φ_j(0) = 0`, `φ₁ > 0`
 and `φ₂ - φ₁ ≥ l φ₁` on `(0, b]`, `l > 0`. If `S₁` is below the graph of `φ₁` and `S₂` above the
@@ -386,8 +398,8 @@ theorem example2 (h₁ : IsRelClosed S₁ upperHalfPlaneSet) (h₂ : IsRelClosed
     (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂) {G : Set ℝ} {μ : ℝ} (hμ : 0 < μ)
     (hS₁ : ∀ z ∈ S₁, z.im < infDist z.re Gᶜ)
     (hS₂ : ∀ z ∈ S₂, (1 + μ) * infDist z.re Gᶜ < z.im) :
-    IsBSPair upperHalfPlaneSet S₁ S₂ := by
-  exact theorem4 isOpen_upperHalfPlaneSet Subset.rfl h₁ h₂ hb₁ hb₂ (fun _ ↦ infDist_nonneg)
+    IsBSPair upperHalfPlaneSet S₁ S₂ :=
+  theorem4 isOpen_upperHalfPlaneSet Subset.rfl h₁ h₂ hb₁ hb₂ (fun _ ↦ infDist_nonneg)
     (lipschitz_infDist_pt Gᶜ) hμ hS₁ hS₂
 
 /-- **Example 3**: sets separated by a function `g ≥ 0` of class `C¹`. If `g(0) = g'(0) = 0`, the

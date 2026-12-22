@@ -28,14 +28,8 @@ variable {S₁ S₂ : Set ℂ} {f : ℂ → ℂ} {μ b : ℝ} {χ₁ : ℂ → �
 
 /-! ### The density on the corridor -/
 
-private theorem IsCorridorProfile.nonneg (hg : IsCorridorProfile g ε) (t : ℝ) : 0 ≤ g t := by
-  rcases le_or_gt t 0 with ht | ht
-  · exact (hg.eq_zero t ht).ge
-  · exact (hg.pos t ht).le
-
-private theorem IsCorridorProfile.hasDerivAt (hg : IsCorridorProfile g ε) (t : ℝ) :
-    HasDerivAt g (deriv g t) t :=
-  ((hg.contDiff.differentiable one_ne_zero) t).hasDerivAt
+private theorem nonneg_of_norm_le {M : ℝ} (hf : ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M) : 0 ≤ M :=
+  (norm_nonneg _).trans (hf I (by simp [upperHalfPlaneSet]))
 
 private theorem IsCorridorProfile.continuous_deriv (hg : IsCorridorProfile g ε) :
     Continuous (deriv g) :=
@@ -73,6 +67,20 @@ private theorem isOpen_corridorSet (hg : Continuous g) (μ b : ℝ) : IsOpen (co
 private theorem corridorSet_subset (hg : IsCorridorProfile g ε) (μ b : ℝ) :
     corridorSet g μ b ⊆ upperHalfPlaneSet := fun z hz ↦
   (hg.nonneg z.re).trans_lt hz.2.1
+
+/-- The corridor over `(0, b)` lies in a disc about the origin. -/
+private theorem norm_le_of_mem_corridorSet (hg : IsCorridorProfile g ε) {μ b L : ℝ} (hμ : 0 ≤ μ)
+    (hL0 : 0 ≤ L) (hlip : ∀ s ∈ Icc (-b) b, ∀ t ∈ Icc (-b) b, |g s - g t| ≤ L * |s - t|) {z : ℂ}
+    (hz : z ∈ corridorSet g μ b) : ‖z‖ ≤ b + (1 + μ) * (L * b) := by
+  obtain ⟨hre, h1, h2⟩ := hz
+  have hb : 0 < b := hre.1.trans hre.2
+  refine (norm_le_abs_re_add_abs_im z).trans ?_
+  have h3 := hlip z.re ⟨by linarith [hre.1], hre.2.le⟩ 0 ⟨by linarith, hb.le⟩
+  rw [hg.eq_zero 0 le_rfl, sub_zero, sub_zero, abs_of_nonneg (hg.nonneg _),
+    abs_of_pos hre.1] at h3
+  have h4 : g z.re ≤ L * b := h3.trans (mul_le_mul_of_nonneg_left hre.2.le hL0)
+  rw [abs_of_pos hre.1, abs_of_pos ((hg.nonneg _).trans_lt h1)]
+  exact add_le_add hre.2.le (h2.le.trans (mul_le_mul_of_nonneg_left h4 (by linarith)))
 
 private theorem norm_dbarCorridor_le {μ L : ℝ} (hμ : 0 < μ) {z : ℂ} (h1 : g z.re < z.im)
     (h2 : z.im < (1 + μ) * g z.re) (h0 : 0 < g z.re) (hL : |deriv g z.re| ≤ L) :
@@ -119,12 +127,6 @@ private theorem aestronglyMeasurable_mainDensity (hg : IsCorridorProfile g ε) (
   exact (measurable_const.div (measurable_const.mul h3)).mul
     (measurable_const.add ((measurable_const.mul h5).mul h4))
 
-private theorem lintegral_complex_eq (F : ℂ → ℝ≥0∞) (hF : Measurable F) :
-    ∫⁻ z, F z = ∫⁻ ξ : ℝ, ∫⁻ η : ℝ, F ⟨ξ, η⟩ := by
-  rw [← Complex.volume_preserving_equiv_real_prod.symm.lintegral_comp hF]
-  exact lintegral_prod _ (hF.comp
-    Complex.measurableEquivRealProd.symm.measurable).aemeasurable
-
 /-- Integrals against `|ρ₀|` of functions of `ξ` only reduce to integrals over `(0, b)`. -/
 private theorem lintegral_mul_mainDensity_le (hg : IsCorridorProfile g ε) {μ b L M : ℝ}
     (hμ : 0 < μ) (hL : ∀ t ∈ Icc 0 b, |deriv g t| ≤ L) {f : ℂ → ℂ}
@@ -149,8 +151,8 @@ private theorem lintegral_mul_mainDensity_le (hg : IsCorridorProfile g ε) {μ b
       hg.contDiff.continuous.measurable.comp measurable_re
     exact (measurable_const.div h1).ennreal_ofReal
   refine (lintegral_mono hle).trans ?_
-  rw [lintegral_complex_eq F hFm, ← lintegral_const_mul _ hh, ← lintegral_indicator
-    measurableSet_Ioo]
+  rw [lintegral_complex_eq_lintegral_lintegral hFm, ← lintegral_const_mul _ hh,
+    ← lintegral_indicator measurableSet_Ioo]
   refine lintegral_mono fun ξ ↦ ?_
   by_cases hξ : ξ ∈ Ioo 0 b
   swap
@@ -314,21 +316,6 @@ private theorem integrable_sub_inv_mul_mainDensity (hg : IsCorridorProfile g ε)
 
 /-! ### The cutoff function -/
 
-private theorem corridorCutoff_eventuallyEq_zero (hg : Continuous g) (μ : ℝ) {z : ℂ}
-    (h : z.im < g z.re) : corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ 0 := by
-  filter_upwards [(isOpen_lt Complex.continuous_im (hg.comp Complex.continuous_re)).mem_nhds h]
-    with w (hw : w.im < g w.re)
-  rw [corridorCutoff, ite_eq_left hw]
-
-private theorem corridorCutoff_eventuallyEq_one (hg : IsCorridorProfile g ε) {μ : ℝ} (hμ : 0 ≤ μ)
-    {z : ℂ} (h : (1 + μ) * g z.re < z.im) : corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ 1 := by
-  have hc := hg.contDiff.continuous
-  have ho : IsOpen {w : ℂ | (1 + μ) * g w.re < w.im} :=
-    isOpen_lt (continuous_const.mul (hc.comp Complex.continuous_re)) Complex.continuous_im
-  filter_upwards [ho.mem_nhds h] with w (hw : (1 + μ) * g w.re < w.im)
-  have h1 : g w.re ≤ (1 + μ) * g w.re := le_mul_of_one_le_left (hg.nonneg _) (by linarith)
-  rw [corridorCutoff, ite_eq_right (by linarith), ite_eq_right (not_le.2 hw)]
-
 /-- The affine function of `η` that is equal to `χ₀` in the corridor. -/
 private def corridorLinear (g : ℝ → ℝ) (μ : ℝ) (z : ℂ) : ℝ := (z.im - g z.re) / (μ * g z.re)
 
@@ -379,5 +366,9 @@ private theorem dbar_cplx_corridorLinear (hg : IsCorridorProfile g ε) {μ : ℝ
   ring_nf
   rw [I_sq]
   ring
+
+private theorem norm_inv_two_pi_I : ‖(2 * π * I : ℂ)⁻¹‖ = (2 * π)⁻¹ := by
+  rw [norm_inv, norm_mul, norm_mul, norm_I, mul_one, norm_real,
+    Real.norm_of_nonneg Real.pi_pos.le, RCLike.norm_ofNat]
 
 end SepSing

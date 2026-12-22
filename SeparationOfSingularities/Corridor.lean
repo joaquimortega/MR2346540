@@ -14,6 +14,12 @@ For a non-negative Lipschitz function `g` on the line and `μ > 0`, the corridor
 `{ξ + iη : g(ξ) ≤ η ≤ (1 + μ) g(ξ)}`. The function `corridorCutoff g μ` is `0` below the corridor,
 `1` above it, and linear in `η` across it. It is locally Lipschitz in the upper half-plane,
 `|∇χ₀| ≤ C / η`, and `|∇χ₀| dA` is a Carleson measure.
+
+## Main results
+
+* `locallyLipschitzOn_corridorCutoff`
+* `exists_norm_fderiv_corridorCutoff_mul_im_le`: condition (b) of Theorem 3.
+* `isCarlesonHalfPlane_corridorCutoff`: condition (a) of Theorem 3.
 -/
 
 @[expose] public noncomputable section
@@ -31,10 +37,28 @@ def corridorCutoff (g : ℝ → ℝ) (μ : ℝ) (z : ℂ) : ℝ :=
 
 variable {g : ℝ → ℝ} {μ : ℝ} {L : ℝ≥0}
 
-private theorem corridorCutoff_eq_one (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t) {w : ℂ}
+/-- `χ₀ = 0` below the corridor. -/
+theorem corridorCutoff_eq_zero {w : ℂ} (h : w.im < g w.re) : corridorCutoff g μ w = 0 :=
+  ite_eq_left h
+
+/-- `χ₀ = 1` above the corridor. -/
+theorem corridorCutoff_eq_one (hμ : 0 ≤ μ) (hg : ∀ t, 0 ≤ g t) {w : ℂ}
     (h : (1 + μ) * g w.re < w.im) : corridorCutoff g μ w = 1 := by
   have h' : ¬w.im < g w.re := by nlinarith [hg w.re]
   rw [corridorCutoff, ite_eq_right h', ite_eq_right (not_le.2 h)]
+
+/-- `χ₀ = 0` near the points below the corridor. -/
+theorem corridorCutoff_eventuallyEq_zero (hg : Continuous g) (μ : ℝ) {z : ℂ} (h : z.im < g z.re) :
+    corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ 0 := by
+  filter_upwards [(isOpen_lt Complex.continuous_im (hg.comp Complex.continuous_re)).mem_nhds h]
+    with w hw using corridorCutoff_eq_zero hw
+
+/-- `χ₀ = 1` near the points above the corridor. -/
+theorem corridorCutoff_eventuallyEq_one (hμ : 0 ≤ μ) (hg : ∀ t, 0 ≤ g t) (hgc : Continuous g)
+    {z : ℂ} (h : (1 + μ) * g z.re < z.im) : corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ 1 := by
+  have ho : IsOpen {w : ℂ | (1 + μ) * g w.re < w.im} :=
+    isOpen_lt (continuous_const.mul (hgc.comp Complex.continuous_re)) Complex.continuous_im
+  filter_upwards [ho.mem_nhds h] with w hw using corridorCutoff_eq_one hμ hg hw
 
 private theorem corridorCutoff_eq_clamp (hμ : 0 < μ) {w : ℂ} (h : 0 < g w.re) :
     corridorCutoff g μ w = max 0 (min 1 ((w.im - g w.re) / (μ * g w.re))) := by
@@ -104,19 +128,23 @@ private theorem exists_lipschitzOnWith_corridorCutoff (hμ : 0 < μ) (hL : Lipsc
         exacts [hlow v hv, hlow v hv, hlow w hw]
     _ = (2 / a + 4 * B * L / a ^ 2) * dist v w := by field_simp; ring
 
+/-- The integral over `ℂ` is the iterated integral over the real and the imaginary part. -/
+theorem lintegral_complex_eq_lintegral_lintegral {F : ℂ → ℝ≥0∞} (hF : Measurable F) :
+    ∫⁻ z, F z = ∫⁻ x : ℝ, ∫⁻ y : ℝ, F ⟨x, y⟩ := by
+  rw [← volume_preserving_equiv_real_prod.symm.lintegral_comp hF]
+  exact lintegral_prod _ (hF.comp measurableEquivRealProd.symm.measurable).aemeasurable
+
 /-- `∫⁻` over a vertical strip, bounded by a bound of the integrals over the vertical lines. -/
-private theorem setLIntegral_re_le {F : ℂ → ℝ≥0∞} (hF : Measurable F) {s : Set ℝ} {M : ℝ≥0∞}
-    (h : ∀ x, ∫⁻ y, F (measurableEquivRealProd.symm (x, y)) ≤ M) :
+private theorem setLIntegral_re_le {F : ℂ → ℝ≥0∞} (hF : Measurable F) {s : Set ℝ}
+    (hs : MeasurableSet s) {M : ℝ≥0∞} (h : ∀ x : ℝ, ∫⁻ y : ℝ, F ⟨x, y⟩ ≤ M) :
     ∫⁻ z in Complex.re ⁻¹' s, F z ≤ M * volume s := by
-  have he := volume_preserving_equiv_real_prod.symm measurableEquivRealProd
-  have h1 : ∫⁻ z in Complex.re ⁻¹' s, F z =
-      ∫⁻ p in s ×ˢ univ, F (measurableEquivRealProd.symm p) := by
-    rw [← he.setLIntegral_comp_preimage_emb measurableEquivRealProd.symm.measurableEmbedding]
-    congr 2
-    ext p; simp [measurableEquivRealProd]
-  rw [h1, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ,
-    lintegral_prod _ (by fun_prop), ← setLIntegral_const]
-  exact lintegral_mono h
+  rw [← lintegral_indicator (measurable_re hs),
+    lintegral_complex_eq_lintegral_lintegral (hF.indicator (measurable_re hs)),
+    ← lintegral_indicator_const hs]
+  refine lintegral_mono fun x ↦ ?_
+  by_cases hx : x ∈ s
+  · simpa [indicator_apply, hx] using h x
+  · simp [hx]
 
 /-- The integral of `C / y` across the corridor. -/
 private theorem setLIntegral_const_div_le (hμ : 0 < μ) {c C : ℝ} (hc : 0 ≤ c) (hC : 0 ≤ C) :
@@ -174,7 +202,7 @@ theorem locallyLipschitzOn_corridorCutoff (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t)
       (isOpen_lt (continuous_const.mul hgc) Complex.continuous_im).mem_nhds
         (show (1 + μ) * g z₀.re < z₀.im by rw [← h0, mul_zero]; exact hz₀)
     refine ⟨0, _, mem_nhdsWithin_of_mem_nhds h1, LipschitzOnWith.of_dist_le_mul fun v hv w hw ↦ ?_⟩
-    rw [corridorCutoff_eq_one hμ hg hv, corridorCutoff_eq_one hμ hg hw]
+    rw [corridorCutoff_eq_one hμ.le hg hv, corridorCutoff_eq_one hμ.le hg hw]
     simp
   · obtain ⟨t, ht, hlip⟩ := exists_lipschitzOnWith_corridorCutoff hμ hL h0
       (r := g z₀.re / (2 * (L + 1))) le_rfl (div_pos h0 (by positivity))
@@ -184,17 +212,9 @@ theorem locallyLipschitzOn_corridorCutoff (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t)
 theorem fderiv_corridorCutoff_eq_zero (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t) (hgc : Continuous g) {z : ℂ}
     (h : z.im < g z.re ∨ (1 + μ) * g z.re < z.im) :
     fderiv ℝ (corridorCutoff g μ) z = 0 := by
-  have h1 : Continuous fun w : ℂ ↦ g w.re := hgc.comp Complex.continuous_re
   rcases h with h | h
-  · have : corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ (0 : ℝ) := by
-      filter_upwards [(isOpen_lt Complex.continuous_im h1).mem_nhds h] with w hw
-      exact ite_eq_left hw
-    rw [this.fderiv_eq]; simp
-  · have : corridorCutoff g μ =ᶠ[𝓝 z] fun _ ↦ (1 : ℝ) := by
-      filter_upwards [(isOpen_lt (continuous_const.mul h1) Complex.continuous_im).mem_nhds h]
-        with w hw
-      exact corridorCutoff_eq_one hμ hg hw
-    rw [this.fderiv_eq]; simp
+  · rw [(corridorCutoff_eventuallyEq_zero hgc μ h).fderiv_eq]; simp
+  · rw [(corridorCutoff_eventuallyEq_one hμ.le hg hgc h).fderiv_eq]; simp
 
 /-- `|∇χ₀(ξ + iη)| ≤ K / g(ξ)` where `g(ξ) > 0`, with a constant `K` that does not depend on the
 point. -/
@@ -280,8 +300,8 @@ theorem isCarlesonHalfPlane_corridorCutoff (hμ : 0 < μ) (hg : ∀ t, 0 ≤ g t
             ENNReal.ofReal_zero]
           exact zero_le
     _ ≤ ENNReal.ofReal (C' * Real.log (1 + μ)) * volume (Ioo a b) :=
-        setLIntegral_re_le hFm fun x ↦ by
-          have hsec : ∀ y : ℝ, F (measurableEquivRealProd.symm (x, y)) =
+        setLIntegral_re_le hFm measurableSet_Ioo fun x ↦ by
+          have hsec : ∀ y : ℝ, F ⟨x, y⟩ =
               (Icc (g x) ((1 + μ) * g x)).indicator (fun y ↦ ENNReal.ofReal (C' / y)) y :=
             fun y ↦ rfl
           simp_rw [hsec]

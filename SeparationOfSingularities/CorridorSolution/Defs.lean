@@ -49,14 +49,47 @@ structure IsCorridorProfile (g : ℝ → ℝ) (ε : ℝ) : Prop where
 
 variable {g : ℝ → ℝ} {ε : ℝ}
 
+/-- A corridor profile is non-negative. -/
+theorem IsCorridorProfile.nonneg (hg : IsCorridorProfile g ε) (t : ℝ) : 0 ≤ g t := by
+  rcases le_or_gt t 0 with ht | ht
+  · exact (hg.eq_zero t ht).ge
+  · exact (hg.pos t ht).le
+
+/-- A corridor profile has the derivative `deriv g`. -/
+theorem IsCorridorProfile.hasDerivAt (hg : IsCorridorProfile g ε) (t : ℝ) :
+    HasDerivAt g (deriv g t) t :=
+  ((hg.contDiff.differentiable one_ne_zero) t).hasDerivAt
+
+/-- If `g ≥ 0` and `g'` stays within `|g'(t)| / 2` of `g'(t)` at distance `≤ s` of `t`, then
+`|g'(t)| s ≤ 2 g(t)`: move from `t` the distance `s` in the direction where `g` decreases. -/
+private theorem abs_deriv_mul_le_two_mul (hd : ∀ u, HasDerivAt g (deriv g u) u)
+    (h0 : ∀ u, 0 ≤ g u) {t s : ℝ} (hs : 0 ≤ s)
+    (h : ∀ c, |c - t| ≤ s → |deriv g c - deriv g t| ≤ |deriv g t| / 2) :
+    |deriv g t| * s ≤ 2 * g t := by
+  obtain ⟨σ, hσ, hσd⟩ : ∃ σ : ℝ, |σ| = 1 ∧ σ * deriv g t = -|deriv g t| := by
+    rcases le_total 0 (deriv g t) with h | h
+    · exact ⟨-1, by simp, by rw [abs_of_nonneg h]; ring⟩
+    · exact ⟨1, by simp, by rw [abs_of_nonpos h]; ring⟩
+  set u := t + σ * s with hu
+  have hut : |u - t| = s := by
+    rw [hu, add_sub_cancel_left, abs_mul, hσ, one_mul, abs_of_nonneg hs]
+  have key := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (𝕜 := ℝ)
+    (f := fun x ↦ g x - deriv g t * x) (f' := fun x ↦ deriv g x - deriv g t)
+    (s := closedBall t s) (x := t) (y := u) (C := |deriv g t| / 2)
+    (fun x _ ↦ ((hd x).sub
+      (by simpa using (hasDerivAt_id x).const_mul (deriv g t))).hasDerivWithinAt)
+    (fun x hx ↦ h x (by rwa [mem_closedBall, Real.dist_eq] at hx)) (convex_closedBall t s)
+    (mem_closedBall_self hs) (by rw [mem_closedBall, Real.dist_eq, hut])
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, hut] at key
+  have he : g u - deriv g t * u - (g t - deriv g t * t) = g u - g t + |deriv g t| * s := by
+    rw [hu]; linear_combination (-s) * hσd
+  rw [he] at key
+  linarith [le_abs_self (g u - g t + |deriv g t| * s), h0 u]
+
 /-- `|g'| ≤ C g^{ε/(1+ε)}` on `(-∞, B]` for a non-negative function of class `C^{1+ε}`. -/
 theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) (B : ℝ) :
     ∃ C : ℝ, ∀ t ≤ B, |deriv g t| ≤ C * g t ^ (ε / (1 + ε)) := by
   have hε := hg.eps_pos
-  have hnn : ∀ t, 0 ≤ g t := fun t ↦ by
-    rcases le_or_gt t 0 with ht | ht
-    · exact (hg.eq_zero t ht).ge
-    · exact (hg.pos t ht).le
   set R : ℝ := max B 0 + 2
   obtain ⟨H, hH⟩ := hg.holder R
   obtain ⟨S, hS⟩ := (isCompact_Icc (a := -R) (b := R)).exists_bound_of_continuousOn
@@ -68,10 +101,10 @@ theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) (B :
   have hα0 : 0 < α := by positivity
   refine ⟨(2 * (2 * H') ^ (1 / ε)) ^ α, fun t htB ↦ ?_⟩
   have hC : 0 ≤ (2 * (2 * H') ^ (1 / ε)) ^ α * g t ^ α :=
-    mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.rpow_nonneg (hnn t) _)
+    mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.rpow_nonneg (hg.nonneg t) _)
   rcases le_or_gt t 0 with ht | ht
   · have hmin : IsLocalMin g t :=
-      Eventually.of_forall fun u ↦ (hg.eq_zero t ht).le.trans (hnn u)
+      Eventually.of_forall fun u ↦ (hg.eq_zero t ht).le.trans (hg.nonneg u)
     rw [hmin.deriv_eq_zero, abs_zero]
     exact hC
   set p : ℝ := |deriv g t| with hp
@@ -95,48 +128,17 @@ theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) (B :
       Real.rpow_one]
     field_simp
     exact hp.symm
-  obtain ⟨σ, hσ, hσd⟩ : ∃ σ : ℝ, |σ| = 1 ∧ σ * deriv g t = -p := by
-    rcases le_total 0 (deriv g t) with h | h
-    · exact ⟨-1, by simp, by rw [hp, abs_of_nonneg h]; ring⟩
-    · exact ⟨1, by simp, by rw [hp, abs_of_nonpos h]; ring⟩
-  set u := t + σ * s with hu
-  have hut : |u - t| = s := by
-    rw [hu, add_sub_cancel_left, abs_mul, hσ, one_mul, abs_of_pos hs0]
-  have huR : u ∈ Icc (-R) R := by
-    have h1 := abs_le.1 (hut.le.trans hs1)
-    have := le_max_left B 0
-    have := le_max_right B 0
-    constructor <;> linarith [h1.1, h1.2]
-  obtain ⟨c, hc, hcd⟩ : ∃ c ∈ uIcc t u, g u - g t = deriv g c * (u - t) := by
-    have hd : ∀ x, HasDerivAt g (deriv g x) x := fun x ↦
-      ((hg.contDiff.differentiable one_ne_zero) x).hasDerivAt
-    have hne : u ≠ t := fun h ↦ by rw [h, sub_self, abs_zero] at hut; exact hs0.ne hut
-    rcases hne.lt_or_gt with h | h
-    · obtain ⟨c, hc, he⟩ := exists_hasDerivAt_eq_slope g (deriv g) h
-        hg.contDiff.continuous.continuousOn fun x _ ↦ hd x
-      refine ⟨c, Icc_subset_uIcc' (Ioo_subset_Icc_self hc), ?_⟩
-      rw [he, div_mul_eq_mul_div, eq_div_iff (sub_ne_zero.2 h.ne')]
-      ring
-    · obtain ⟨c, hc, he⟩ := exists_hasDerivAt_eq_slope g (deriv g) h
-        hg.contDiff.continuous.continuousOn fun x _ ↦ hd x
-      refine ⟨c, Icc_subset_uIcc (Ioo_subset_Icc_self hc), ?_⟩
-      rw [he, div_mul_cancel₀ _ (sub_ne_zero.2 h.ne')]
-  have hcR : c ∈ Icc (-R) R := (convex_Icc (-R) R).ordConnected.uIcc_subset htR huR hc
-  have hct : |c - t| ≤ s := (abs_sub_left_of_mem_uIcc hc).trans hut.le
-  have hdc : |deriv g c - deriv g t| ≤ p / 2 := by
+  have h3 : p * s ≤ 2 * g t := by
+    refine abs_deriv_mul_le_two_mul hg.hasDerivAt hg.nonneg hs0.le fun c hct ↦ ?_
+    have hcR : c ∈ Icc (-R) R := by
+      have h1 := abs_le.1 (hct.trans hs1)
+      have := le_max_left B 0
+      have := le_max_right B 0
+      constructor <;> linarith [h1.1, h1.2]
     refine (hH c hcR t htR).trans ?_
-    rw [← hsε]
+    rw [← hp, ← hsε]
     exact mul_le_mul ((le_max_left _ _).trans (le_max_left _ _))
       (Real.rpow_le_rpow (abs_nonneg _) hct hε.le) (Real.rpow_nonneg (abs_nonneg _) _) hH'0.le
-  have h1 : deriv g c * σ ≤ -p / 2 := by
-    have h2 : (deriv g c - deriv g t) * σ ≤ p / 2 := by
-      refine (le_abs_self _).trans ?_
-      rwa [abs_mul, hσ, mul_one]
-    nlinarith
-  have h3 : p * s ≤ 2 * g t := by
-    have h4 : g u - g t = deriv g c * σ * s := by rw [hcd, hu]; ring
-    have h5 := mul_le_mul_of_nonneg_right h1 hs0.le
-    nlinarith only [hnn u, h4, h5]
   have h6 : p ^ (1 + 1 / ε) ≤ 2 * (2 * H') ^ (1 / ε) * g t := by
     have h7 : s = p ^ (1 / ε) / (2 * H') ^ (1 / ε) := by
       rw [hs, Real.div_rpow h0.le (by positivity)]
@@ -148,7 +150,7 @@ theorem IsCorridorProfile.exists_abs_deriv_le (hg : IsCorridorProfile g ε) (B :
   have h10 : (1 + 1 / ε) * α = 1 := by
     rw [hα]; field_simp; ring
   rwa [← Real.rpow_mul h0.le, h10, Real.rpow_one,
-    Real.mul_rpow (by positivity) (hnn t)] at h9
+    Real.mul_rpow (by positivity) (hg.nonneg t)] at h9
 
 /-- The hypotheses of Section 1.7 on the cutoff function `χ = χ₀ χ₁`, the sets and `f`: `χ₁` is of
 class `C¹` with compact support and is `1` on the corridor over `(0, b)`, the sets are separated by
@@ -178,7 +180,5 @@ structure CorridorData (S₁ S₂ : Set ℂ) (f : ℂ → ℂ) (g : ℝ → ℝ)
   exists_bound : ∃ M : ℝ, ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M
   /-- `f` is analytic off `S₁ ∪ S₂`. -/
   differentiableOn : DifferentiableOn ℂ f (upperHalfPlaneSet \ (S₁ ∪ S₂))
-
-variable {S₁ S₂ : Set ℂ} {f : ℂ → ℂ} {μ b : ℝ} {χ₁ : ℂ → ℝ}
 
 end SepSing
