@@ -11,6 +11,7 @@ import SeparationOfSingularities.SeparatedByGraphs
 import SeparationOfSingularities.TangentGraphs
 import SeparationOfSingularities.Localization
 import TauCeti.Topology.JordanCurve.Basic
+import TauCeti.Topology.Order.ProjIcc
 
 /-!
 # Functions analytic in the intersection of Jordan domains (Section 3.2)
@@ -43,18 +44,12 @@ variable {G₁ G₂ : Set ℂ}
 
 /-! ### Jordan domains between two graphs -/
 
-/-- A function continuous on `[0, 1]` agrees there with a continuous function on the line. -/
-private theorem exists_continuous_eqOn {α : ℝ → ℝ} (hα : ContinuousOn α (Icc 0 1)) :
-    ∃ α' : ℝ → ℝ, Continuous α' ∧ EqOn α' α (Icc 0 1) :=
-  ⟨IccExtend zero_le_one ((Icc 0 1).domRestrict α), hα.domRestrict.Icc_extend',
-    fun _ hx ↦ IccExtend_of_mem _ _ hx⟩
-
 /-- The domain between two graphs is open. -/
 private theorem isOpen_between {α β : ℝ → ℝ} (hα : ContinuousOn α (Icc 0 1))
     (hβ : ContinuousOn β (Icc 0 1)) :
     IsOpen {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} := by
-  obtain ⟨α', hα', eα⟩ := exists_continuous_eqOn hα
-  obtain ⟨β', hβ', eβ⟩ := exists_continuous_eqOn hβ
+  obtain ⟨α', hα', eα⟩ := hα.exists_continuous_eqOn_Icc
+  obtain ⟨β', hβ', eβ⟩ := hβ.exists_continuous_eqOn_Icc
   have : {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} =
       {z : ℂ | z.re ∈ Ioo 0 1 ∧ α' z.re < z.im ∧ z.im < β' z.re} := by
     ext z
@@ -274,8 +269,8 @@ private theorem isJordanDomain_between_aux {α β : ℝ → ℝ} (hα : Continuo
 theorem isJordanDomain_between {α β : ℝ → ℝ} (hα : ContinuousOn α (Icc 0 1))
     (hβ : ContinuousOn β (Icc 0 1)) (h0 : α 0 ≤ β 0) (h : ∀ x ∈ Ioc (0 : ℝ) 1, α x < β x) :
     IsJordanDomain {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} := by
-  obtain ⟨α', hα', eα⟩ := exists_continuous_eqOn hα
-  obtain ⟨β', hβ', eβ⟩ := exists_continuous_eqOn hβ
+  obtain ⟨α', hα', eα⟩ := hα.exists_continuous_eqOn_Icc
+  obtain ⟨β', hβ', eβ⟩ := hβ.exists_continuous_eqOn_Icc
   have hset : {z : ℂ | z.re ∈ Ioo 0 1 ∧ α z.re < z.im ∧ z.im < β z.re} =
       {z : ℂ | z.re ∈ Ioo 0 1 ∧ α' z.re < z.im ∧ z.im < β' z.re} := by
     ext z
