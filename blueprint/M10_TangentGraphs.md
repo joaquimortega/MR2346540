@@ -10,3 +10,11 @@
 **theorem6** (2.6). `ψ_j`, `b'` as before, and `b'` so small that `|φ_j'| ≤ 1/2` and `φ₁(t) ≤ min(t,k t)/4`. `Δ = φ₂−φ₁`. By `hlim`, for each `n` there are arbitrarily small `x` with `Δ(x)/φ₁(x) < 1/n` (`Filter.frequently_lt_of_liminf_lt`). For such `x`: `X = x + φ₁(x)/2`, `ε(x) = Δ(x)/φ₁(x) + sup_{[0,X]}|Δ'|`, `h = 2φ₁(x)ε(x) > 0`,
 `h/(X−x) = 4ε(x)` (the paper prints `ε(x)`). On `[x,X]`: `Δ(t) ≤ Δ(x) + ε(x)(t−x) ≤ 2ε(x)φ₁(x) = h`: (30). Cell: the square with centre `A = x + iφ₁(x)` and `r = φ₁(x)`: `(x−φ₁(x), x+φ₁(x)) × (0, 2φ₁(x))`; contained in `A_k⁺ ∩ ball 0 R`, since `2φ₁(x) < k(x−φ₁(x))`; `K₁ ⊆ g` as `|φ₁(t)−φ₁(x)| ≤ (t−x)/2 < φ₁(x)`.
 The index set `E` is the set of the small `x` with `ε(x) < 1/8`; `ε` has infimum `0` on it. `scheme_2_3_2`.
+
+## Implementation notes
+* Instead of the supremum `ε(x)`, the index set consists of all the data `(x, X, h, g)` of admissible quintuples (`ArcCell`); `ε`
+  appears only as a number that can be taken arbitrarily small. The two theorems share the end of the proof
+  (`not_isBSPair_of_arcs`): it is enough that `h / (X − x)` can be made arbitrarily small.
+* Theorem 5: `|φ_j(t)| ≤ e t` for each `j` separately, `h = 4xe`, `e ≤ min (η/4) (1/16)`.
+* Theorem 6: `|φ_j'| ≤ e/4` on `[x, X]` and `Δ(x)/φ₁(x) < e/2`, `h = 2 φ₁(x) e`, so `h/(X−x) = 4e`.
+* NOTEBOOK: in 2.6 the paper prints `h/(X−x) = ε(x)`; it is `4ε(x)`.

@@ -15,3 +15,13 @@ For `δ`: `γ([t₀,1])` is compact and does not contain `0` (injectivity), let 
  graph is in `{η < g}` (`m < g`), the upper one in `{η > (1+μ)g}`. `theorem4` for `S_j ∩ v`, then localization. (The printed proof says that `μ` depends on `lim sup Δ/φ₁`; it is `lim inf`.)
  The description of `S_j ∩ v` as graph over `(0,b₂]`: from the hypothesis in `ball 0 δ`.
 `s = ±1` because `|unitTangent| = 1`. Restrictions to smaller intervals: `IsHolderFlatAtZero.mono`.
+
+## Implementation notes
+* `exists_graph`: `g(s) = β'(proj_{[0,t₀]} s)` is extended to the line and `u = Re ∫₀ g`, an increasing bijection of the line
+  (`exists_graph_primitive`); then `φ = v ∘ u⁻¹` is defined everywhere and no one-sided inverse function theorem is needed.
+* Germs: with `T_j ⊆ S_j` compact together with `0` and containing `S_j ∩ closedBall 0 r`, `(S₁, S₂)` is a bs-pair iff `(T₁, T₂)`
+  is (`isBSPair_germ_iff`): `IsBSPair.inter` with `v = (T₁ ∪ {0}) ∪ (T₂ ∪ {0})` in one direction, the localization theorem with a
+  closed disc in the other. No half-plane `Re(z/τ) ≤ b'` is needed.
+* Part I: the unit tangents are ordered by their real parts, and `g(ξ) = c max(±ξ, 0)`; no arguments of complex numbers.
+* Part II(b), `λ > 0`: `isBSPair_of_graphs` is applied to the lower and the upper function (they do not cross), not to `min`, `max`.
+* NOTEBOOK: the printed proof of II(b) says that `μ` depends on `lim sup Δ/φ₁`; it is `lim inf`.
