@@ -21,6 +21,14 @@ cones instead of tangents of arcs: the points of `S₁` and `S₂` near `p` are 
 and `O` has an exterior cone at `p`. Arcs of class `C¹` that meet at positive angles satisfy this.
 The proof is the one of Section 1.6, with the reflected point `|z| e`, where `e` is the axis of the
 exterior cone.
+
+## Main results
+
+* `isBSPair_of_isTransversalAt`: sets that are transversal at the common points of their closures
+  form a bs-pair.
+* `splitsBoundedly_of_isTransversalAt`: the same for two open sets (Figure 6).
+* `polyakov_splitsBoundedly`: Polyakov's splitting for two half-discs.
+* `splitsBoundedly_discs`: an example with two discs.
 -/
 
 @[expose] public section
@@ -246,20 +254,9 @@ private lemma exists_bounded_solution_of_cutoff {S : Set ℂ} (hO : IsOpen O) (h
   have hρm : AEStronglyMeasurable ρ volume := by
     refine (aestronglyMeasurable_indicator_iff hOS.measurableSet).2
       ((hf.differentiableOn.continuousOn.aestronglyMeasurable hOS.measurableSet).mul ?_)
-    refine Measurable.aestronglyMeasurable ?_
-    unfold dbar
-    exact measurable_const.mul ((measurable_fderiv_apply_const ℝ _ _).add
-      (measurable_const.mul (measurable_fderiv_apply_const ℝ _ _)))
-  have hρi : Integrable ρ := by
-    have hk : IntegrableOn (fun z : ℂ ↦ ‖(0 - z)⁻¹‖) (closedBall 0 (δ / 2)) :=
-      ((locallyIntegrable_sub_inv 0).integrableOn_isCompact
-        (isCompact_closedBall 0 (δ / 2))).norm
-    have hk' : IntegrableOn ρ (closedBall 0 (δ / 2)) := by
-      refine Integrable.mono' (hk.const_mul (|B| * M)) hρm.restrict (.of_forall fun z ↦ ?_)
-      rw [zero_sub, inv_neg, norm_neg, norm_inv, ← div_eq_mul_inv]
-      exact hρb z
-    exact hk'.integrable_of_forall_notMem_eq_zero fun z hz ↦ by_contra fun h ↦
-      hz (mem_closedBall_zero_iff.2 (hρ0 z h).2)
+    exact (measurable_dbar _).aestronglyMeasurable
+  have hρi : Integrable ρ := integrable_of_norm_le_div_norm hρm hρb (R := δ / 2)
+    fun z hz ↦ mem_closedBall_zero_iff.2 (hρ0 z hz).2
   -- the explicit solution of Section 1.6 with the reflected point `|z| e`
   set s : ℂ → ℂ := fun z ↦ ‖z‖ * e with hs_def
   have hs : Measurable s := (by fun_prop : Continuous s).measurable
@@ -276,31 +273,32 @@ private lemma exists_bounded_solution_of_cutoff {S : Set ℂ} (hO : IsOpen O) (h
   exact ⟨sectorSolution s ρ, hweak.congr hO.measurableSet (eqOn_refl _ _) hρO, N,
     (ae_restrict_iff' hO.measurableSet).2 (.of_forall hN)⟩
 
-/-- The situation at one transversal point, placed at `0`. -/
-private lemma isBSPair_of_transversal_zero (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
-    (h₂ : IsRelClosed S₂ O) {c δ : ℝ} {e : ℂ} (hc : 0 < c) (hδ : 0 < δ) (he : ‖e‖ = 1)
-    (hS₁ : S₁ ⊆ closedBall 0 (δ / 8)) (hS₂ : S₂ ⊆ closedBall 0 (δ / 8))
+/-- The vertex of an exterior cone is not in the open set. -/
+private lemma zero_notMem_of_cone (hO : IsOpen O) {c δ : ℝ} {e : ℂ} (hc : 0 < c) (hδ : 0 < δ)
+    (he : ‖e‖ = 1) (hcone : ∀ ζ ∈ O ∩ ball (0 : ℂ) δ, ∀ t : ℝ, 0 ≤ t → c * t ≤ ‖ζ - t * e‖) :
+    (0 : ℂ) ∉ O := by
+  intro h
+  obtain ⟨r, hr, hrO⟩ := Metric.isOpen_iff.1 (hO.inter isOpen_ball) 0 ⟨h, mem_ball_self hδ⟩
+  have hn : ‖((r / 2 : ℝ) : ℂ) * e‖ = r / 2 := by
+    rw [norm_mul, he, mul_one, norm_real, Real.norm_of_nonneg (by positivity)]
+  have hmem := hrO (show ((r / 2 : ℝ) : ℂ) * e ∈ ball 0 r by
+    rw [mem_ball_zero_iff, hn]; exact half_lt_self hr)
+  have := hcone _ hmem (r / 2) (by positivity)
+  rw [sub_self, norm_zero] at this
+  nlinarith
+
+/-- The cutoff `χ = χ₀ χ₁` of the sector is `0` in a neighbourhood of `S₁` and `1` in a
+neighbourhood of `S₂`, if the two sets are separated by an angle at `0`. -/
+private lemma exists_nhds_angleCutoff {c δ : ℝ} (hc : 0 < c) (h0S₁ : (0 : ℂ) ∉ S₁)
+    (h0S₂ : (0 : ℂ) ∉ S₂) (hS₁ : S₁ ⊆ closedBall 0 (δ / 8)) (hS₂ : S₂ ⊆ closedBall 0 (δ / 8))
     (h0 : (0 : ℂ) ∈ closure S₁)
     (hang : ∀ z ∈ S₁ ∩ ball 0 δ, ∀ w ∈ S₂ ∩ ball 0 δ, c * ‖z‖ ≤ ‖z - w‖)
-    (hcone : ∀ ζ ∈ O ∩ ball (0 : ℂ) δ, ∀ t : ℝ, 0 ≤ t → c * t ≤ ‖ζ - t * e‖) :
-    IsBSPair O S₁ S₂ := by
-  have h0O : (0 : ℂ) ∉ O := by
-    intro h
-    obtain ⟨r, hr, hrO⟩ := Metric.isOpen_iff.1 (hO.inter isOpen_ball) 0 ⟨h, mem_ball_self hδ⟩
-    have hn : ‖((r / 2 : ℝ) : ℂ) * e‖ = r / 2 := by
-      rw [norm_mul, he, mul_one, norm_real, Real.norm_of_nonneg (by positivity)]
-    have hmem := hrO (show ((r / 2 : ℝ) : ℂ) * e ∈ ball 0 r by
-      rw [mem_ball_zero_iff, hn]; exact half_lt_self hr)
-    have := hcone _ hmem (r / 2) (by positivity)
-    rw [sub_self, norm_zero] at this
-    nlinarith
-  have hne : ∀ z ∈ O, z ≠ 0 := fun z hz h ↦ h0O (h ▸ hz)
+    (χ₁ : ContDiffBump (0 : ℂ)) (hin : χ₁.rIn = δ / 4) :
+    ∃ U₁ U₂ : Set ℂ, IsOpen U₁ ∧ IsOpen U₂ ∧ S₁ ⊆ U₁ ∧ S₂ ⊆ U₂ ∧
+      (∀ z ∈ U₁, angleCutoff S₁ (c / (1 + c)) z * χ₁ z = 0) ∧
+      ∀ z ∈ U₂, angleCutoff S₁ (c / (1 + c)) z * χ₁ z = 1 := by
   set d := c / (1 + c) with hd_def
   have hd : 0 < d := by positivity
-  set χ₁ : ContDiffBump (0 : ℂ) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
-  obtain ⟨hlip, M, hM0, hM, hMz⟩ :=
-    exists_fderiv_angleCutoff_mul_le (S := S₁) hd hδ h0 χ₁ rfl
-  set χ : ℂ → ℝ := fun w ↦ angleCutoff S₁ d w * χ₁ w with hχ
   set q : ℂ → ℝ := fun z ↦ infDist z S₁ / ‖z‖ with hq
   have hqc : ContinuousOn q {0}ᶜ :=
     (continuous_infDist_pt S₁).continuousOn.div continuous_norm.continuousOn
@@ -311,12 +309,12 @@ private lemma isBSPair_of_transversal_zero (hO : IsOpen O) (h₁ : IsRelClosed S
   have hU₂o : IsOpen U₂ :=
     (hqc.isOpen_inter_preimage isOpen_compl_singleton isOpen_Ioi).inter isOpen_ball
   have hSU₁ : S₁ ⊆ U₁ := fun z hz ↦ by
-    refine ⟨hne z (h₁.subset hz), ?_⟩
+    refine ⟨fun h ↦ h0S₁ (h ▸ hz), ?_⟩
     simp only [mem_preimage, mem_Iio, hq, infDist_zero_of_mem hz, zero_div]
     positivity
   have hSU₂ : S₂ ⊆ U₂ := by
     intro w hw
-    have hw0 := hne w (h₂.subset hw)
+    have hw0 : w ≠ 0 := fun h ↦ h0S₂ (h ▸ hw)
     have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw0
     have hwδ : ‖w‖ ≤ δ / 8 := mem_closedBall_zero_iff.1 (hS₂ hw)
     have hdist : d * ‖w‖ ≤ infDist w S₁ := by
@@ -332,35 +330,47 @@ private lemma isBSPair_of_transversal_zero (hO : IsOpen O) (h₁ : IsRelClosed S
     refine ⟨⟨hw0, ?_⟩, mem_ball_zero_iff.2 (by linarith)⟩
     have : d ≤ q w := (le_div_iff₀ hwn).2 hdist
     exact lt_of_lt_of_le (by linarith) this
-  have hχ₁' : ∀ z ∈ U₁, χ z = 0 := by
-    intro z hz
-    have hz' : q z < d / 3 := hz.2
+  refine ⟨U₁, U₂, hU₁o, hU₂o, hSU₁, hSU₂, fun z hz ↦ ?_, fun z hz ↦ ?_⟩
+  · have hz' : q z < d / 3 := hz.2
     have : 3 * q z / d - 1 ≤ 0 := by
       rw [sub_nonpos, div_le_one hd]; linarith
     have : angleCutoff S₁ d z = 0 := max_eq_left ((min_le_right _ _).trans this)
-    simp only [hχ, this, zero_mul]
-  have hχ₂' : ∀ z ∈ U₂, χ z = 1 := by
-    intro z hz
-    have hz' : 2 * d / 3 < q z := hz.1.2
+    rw [this, zero_mul]
+  · have hz' : 2 * d / 3 < q z := hz.1.2
     have : 1 ≤ 3 * q z / d - 1 := by
       rw [le_sub_iff_add_le, le_div_iff₀ hd]; linarith
     have h1 : angleCutoff S₁ d z = 1 := by
       change max 0 (min 1 (3 * q z / d - 1)) = 1
       rw [min_eq_left this, max_eq_right zero_le_one]
-    have h2 : χ₁ z = 1 := χ₁.one_of_mem_closedBall (ball_subset_closedBall hz.2)
-    simp only [hχ, h1, h2, mul_one]
+    have h2 : χ₁ z = 1 := χ₁.one_of_mem_closedBall (hin.symm ▸ ball_subset_closedBall hz.2)
+    rw [h1, h2, mul_one]
+
+/-- The situation at one transversal point, placed at `0`. -/
+private lemma isBSPair_of_transversal_zero (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
+    (h₂ : IsRelClosed S₂ O) {c δ : ℝ} {e : ℂ} (hc : 0 < c) (hδ : 0 < δ) (he : ‖e‖ = 1)
+    (hS₁ : S₁ ⊆ closedBall 0 (δ / 8)) (hS₂ : S₂ ⊆ closedBall 0 (δ / 8))
+    (h0 : (0 : ℂ) ∈ closure S₁)
+    (hang : ∀ z ∈ S₁ ∩ ball 0 δ, ∀ w ∈ S₂ ∩ ball 0 δ, c * ‖z‖ ≤ ‖z - w‖)
+    (hcone : ∀ ζ ∈ O ∩ ball (0 : ℂ) δ, ∀ t : ℝ, 0 ≤ t → c * t ≤ ‖ζ - t * e‖) :
+    IsBSPair O S₁ S₂ := by
+  have h0O := zero_notMem_of_cone hO hc hδ he hcone
+  have hne : ∀ z ∈ O, z ≠ 0 := fun z hz h ↦ h0O (h ▸ hz)
+  have hd : 0 < c / (1 + c) := by positivity
+  set χ₁ : ContDiffBump (0 : ℂ) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
+  obtain ⟨hlip, M, hM0, hM, hMz⟩ :=
+    exists_fderiv_angleCutoff_mul_le (S := S₁) hd hδ h0 χ₁ rfl
+  obtain ⟨U₁, U₂, hU₁o, hU₂o, hSU₁, hSU₂, hχ₁', hχ₂'⟩ :=
+    exists_nhds_angleCutoff hc (fun h ↦ h0O (h₁.subset h)) (fun h ↦ h0O (h₂.subset h))
+      hS₁ hS₂ h0 hang χ₁ rfl
+  set χ : ℂ → ℝ := fun w ↦ angleCutoff S₁ (c / (1 + c)) w * χ₁ w
   have hχlip : LocallyLipschitzOn O χ := hlip.mono fun z hz ↦ hne z hz
   have hχb : ∃ C : ℝ, ∀ z ∈ O, |χ z| ≤ C := by
     refine ⟨1, fun z _ ↦ ?_⟩
-    have h01 := angleCutoff_mem_Icc S₁ d z
+    have h01 := angleCutoff_mem_Icc S₁ (c / (1 + c)) z
     rw [abs_of_nonneg (mul_nonneg h01.1 χ₁.nonneg)]
     exact (mul_le_mul h01.2 χ₁.le_one χ₁.nonneg zero_le_one).trans_eq (one_mul _)
   refine isBSPair_of_exists_bounded_solution hO h₁ h₂ hχlip hχb hU₁o hU₂o hSU₁ hSU₂
     (fun z hz ↦ hχ₁' z hz.2) (fun z hz ↦ hχ₂' z hz.2) fun f hf ↦ ?_
-  have hS : IsRelClosed (S₁ ∪ S₂) O := by
-    obtain ⟨F₁, hF₁, e₁⟩ := h₁
-    obtain ⟨F₂, hF₂, e₂⟩ := h₂
-    exact ⟨F₁ ∪ F₂, hF₁.union hF₂, by rw [e₁, e₂, inter_union_distrib_left]⟩
   -- `∂̄χ = 0` on `S₁ ∪ S₂`
   have hdS : ∀ z ∈ S₁ ∪ S₂, dbar (cplx χ) z = 0 := by
     intro z hz
@@ -374,7 +384,7 @@ private lemma isBSPair_of_transversal_zero (hO : IsOpen O) (h₁ : IsRelClosed S
     rcases hz with hz | hz
     · exact key U₁ 0 hU₁o (hSU₁ hz) hχ₁'
     · exact key U₂ 1 hU₂o (hSU₂ hz) hχ₂'
-  exact exists_bounded_solution_of_cutoff hO h0O hS hc he hM0
+  exact exists_bounded_solution_of_cutoff hO h0O (h₁.union h₂) hc he hM0
     (fun z hz ↦ hM z (hne z hz)) hMz hdS hcone hf
 
 /-- The situation at one transversal point `p`: the sets are near `p` and `p ∈ Clos S₁`. -/
@@ -426,13 +436,9 @@ private lemma isBSPair_inter_union (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
     (hbD : IsBSPair O (S₁ ∩ D) (S₂ ∩ D)) (hbE : IsBSPair O (S₁ ∩ E) (S₂ ∩ E)) :
     IsBSPair O (S₁ ∩ (D ∪ E)) (S₂ ∩ (D ∪ E)) := by
   intro f hf
-  have hrel : IsRelClosed ((S₁ ∪ S₂) ∩ (D ∪ E)) O := by
-    obtain ⟨F₁, hF₁, e₁⟩ := h₁
-    obtain ⟨F₂, hF₂, e₂⟩ := h₂
-    exact ⟨(F₁ ∪ F₂) ∩ (D ∪ E), (hF₁.union hF₂).inter (hD.union hE),
-      by rw [e₁, e₂, ← inter_union_distrib_left, inter_assoc]⟩
   rw [← union_inter_distrib_right] at hf
-  obtain ⟨T, r, hT, hr, hfTr⟩ := exists_preseparation hO hrel hf hκ hc
+  obtain ⟨T, r, hT, hr, hfTr⟩ := exists_preseparation hO ((h₁.union h₂).inter (hD.union hE)) hf
+    hκ hc
   have hTD : IsHInf T (O \ (S₁ ∩ D ∪ S₂ ∩ D)) := by
     refine hT.mono fun z ⟨hzO, hz⟩ ↦ ?_
     by_cases h : z ∈ tsupport κ
@@ -524,10 +530,7 @@ theorem isBSPair_of_isTransversalAt (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
       κ.hasCompactSupport hκD (κ.tsupport_eq ▸ hdisj _ le_rfl) ?_ (ih hFk)
     have hr8 := hrδ p hpk
     have hD : IsClosed (closedBall p r) := isClosed_closedBall
-    have hrel : ∀ S, IsRelClosed S O → IsRelClosed (S ∩ closedBall p r) O := by
-      rintro S ⟨G, hG, rfl⟩
-      exact ⟨G ∩ closedBall p r, hG.inter hD, inter_assoc _ _ _⟩
-    refine isBSPair_of_transversal_point hO (hrel _ h₁) (hrel _ h₂) (hc p hpk) (hδ p hpk)
+    refine isBSPair_of_transversal_point hO (h₁.inter hD) (h₂.inter hD) (hc p hpk) (hδ p hpk)
       (he p hpk) (inter_subset_right.trans (closedBall_subset_closedBall hr8))
       (inter_subset_right.trans (closedBall_subset_closedBall hr8)) ?_
       (fun z hz w hw ↦ hang p hpk z ⟨hz.1.1, hz.2⟩ w ⟨hw.1.1, hw.2⟩) (hcone p hpk)

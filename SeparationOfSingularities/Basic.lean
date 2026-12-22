@@ -13,6 +13,15 @@ public import SeparationOfSingularities.Defs
 The remarks of the introduction of the paper: the class `H^∞(U)`, symmetry of the notion of
 bs-pair, removal of the intersection `S₁ ∩ S₂`, invariance under conformal maps and under the
 reflection `z ↦ -z̄`.
+
+## Main results
+
+* `isHInf_of_ae_bound`: a holomorphic function on an open set that is bounded a.e. is in `H^∞`.
+* `isRelClosed_iff`, `IsRelClosed.union`, `IsRelClosed.inter`, `IsRelClosed.diff`: relatively
+  closed sets.
+* `isBSPair_iff_splitsBoundedly`, `IsBSPair.symm`: first properties of bs-pairs.
+* `isBSPair_diff_inter_iff`: the common part of `S₁` and `S₂` may be removed.
+* `isBSPair_image_iff`, `isBSPair_neg_conj_image_iff`: conformal and reflection invariance.
 -/
 
 public section
@@ -155,6 +164,24 @@ theorem isRelClosed_iff (hO : IsOpen O) : IsRelClosed S O ↔ S ⊆ O ∧ IsOpen
   refine ⟨fun h ↦ ⟨h.subset, h.isOpen_diff hO⟩, fun ⟨hS, hd⟩ ↦
     ⟨(O \ S)ᶜ, hd.isClosed_compl, ?_⟩⟩
   rw [← sdiff_eq, sdiff_sdiff_cancel_left hS]
+
+/-- The union of two relatively closed sets is relatively closed. -/
+theorem IsRelClosed.union (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S₂ O) :
+    IsRelClosed (S₁ ∪ S₂) O := by
+  obtain ⟨F₁, hF₁, rfl⟩ := h₁
+  obtain ⟨F₂, hF₂, rfl⟩ := h₂
+  exact ⟨F₁ ∪ F₂, hF₁.union hF₂, (inter_union_distrib_left _ _ _).symm⟩
+
+/-- The intersection of a relatively closed set with a closed set is relatively closed. -/
+theorem IsRelClosed.inter (h : IsRelClosed S O) {v : Set ℂ} (hv : IsClosed v) :
+    IsRelClosed (S ∩ v) O := by
+  obtain ⟨F, hF, rfl⟩ := h
+  exact ⟨F ∩ v, hF.inter hv, inter_assoc _ _ _⟩
+
+/-- A relatively closed set minus an open set is relatively closed. -/
+theorem IsRelClosed.diff (h : IsRelClosed S O) {v : Set ℂ} (hv : IsOpen v) :
+    IsRelClosed (S \ v) O :=
+  sdiff_eq S v ▸ h.inter hv.isClosed_compl
 
 /-! ### Restriction of flat functions -/
 

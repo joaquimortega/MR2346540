@@ -29,6 +29,9 @@ Let `χ₁` be smooth with support in `ball 0 (δ/2)`, `χ₁ = 1` on `ball 0 (�
 `|a| < t/10`, contradiction. Angle: `z = i+(a,b) ∈ D_+ \ D_-`: `a²+b²+2b < 2a` and `a²+b²+2b ≥ −2a`, so `a > 0` and `|b| ≤ 2a` near `i`; for `w ∈ D_- \ D_+` the first coordinate is `< 0`; so `|z−w| ≥ a ≥ |z−i|/3` for `δ` small.
 
 ## Implementation notes
+* `integrable_of_norm_le_div_norm` (`|ρ| ≤ A/|z|` with bounded support is integrable) is used for `ρ₁` and in the transversal case.
+* Parts I and III of the kernel estimate are one private lemma, `setLIntegral_le_of_le_div_norm_sub`; `isWeakDbarSol_sectorSolution_of_differentiableOn` gives the equation once the correction is holomorphic.
+* One transversal point: `zero_notMem_of_cone` (`0 ∉ O`) and `exists_nhds_angleCutoff` (the neighbourhoods of `S₁`, `S₂` where `χ` is `0`, `1`).
 * `sectorSolution_spec`: the constant of the sector is `κ = k/(1+k)` (from `|z| ≤ ξ + η`) instead of `k/√(1+k²)`. The correction of `ρ₂` is bounded with `‖ζ − z̄‖ = ‖z − ζ̄‖` and `TauCeti.setLIntegral_enorm_sub_inv_le`.
 * `exists_norm_sectorSolution_le`: `u(0) = 0` holds for every `ρ`, so no case `0 ∈ O` is needed.
 * One transversal point: `|∇χ| ≤ M/|z|` follows from a Lipschitz constant of `χ₀χ₁` on `ball z (|z|/2)`, so the product lemma of `Reduction` is not used.

@@ -12,8 +12,8 @@ import TauCeti.Analysis.Complex.Cousin
 /-!
 # The Poincaré–Aronszajn theorem
 
-Theorem 1 of the paper, without boundedness. It is the additive Cousin problem for the cover of
-`(O \ S₁) ∪ (O \ S₂)` by the two sets, which is a theorem of Tau Ceti.
+Theorem 1 of the paper, without boundedness (`theorem1`). It is the additive Cousin problem for
+the cover of `(O \ S₁) ∪ (O \ S₂)` by the two sets, which is a theorem of Tau Ceti.
 -/
 
 public section

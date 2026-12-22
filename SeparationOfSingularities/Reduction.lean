@@ -37,6 +37,11 @@ theorem locallyLipschitzOn_mul_real {S : Set ℂ} {u v : ℂ → ℝ} (hu : Loca
   rw [locallyLipschitzOn_iff_restrict] at hu hv ⊢
   exact hm.comp (hu.prodMk hv)
 
+/-- The pointwise `∂̄` of any function is measurable. -/
+theorem measurable_dbar (u : ℂ → ℂ) : Measurable (dbar u) :=
+  measurable_const.mul ((measurable_fderiv_apply_const ℝ u 1).add
+    (measurable_const.mul (measurable_fderiv_apply_const ℝ u I)))
+
 /-- The directional derivatives of a locally Lipschitz function are locally integrable. -/
 private theorem locallyIntegrableOn_fderiv_apply {u : ℂ → ℂ} (hO : IsOpen O)
     (hu : LocallyLipschitzOn O u) (e : ℂ) :

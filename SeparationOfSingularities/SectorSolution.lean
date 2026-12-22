@@ -24,6 +24,13 @@ function `u = C^ρ - a` is a bounded solution of `∂̄u = ρ` in `ℂ⁺`, wher
 The estimates (10)–(13) are written for a general "reflected point" `s(z)` in place of `z̄`, with
 `|s(z)| = |z|` and `|ζ - s(z)| ≥ c (|ζ| + |z|)`. The general form gives the transversal pairs of
 [HN01] in `SeparationOfSingularities.Transversal`.
+
+## Main results
+
+* `exists_lintegral_sector_kernel_le`: the estimates (10)–(13).
+* `isWeakDbarSol_sectorSolution`, `exists_norm_sectorSolution_le`: `C^ρ - a` is a bounded solution,
+  for a general reflected point.
+* `sectorSolution_spec`: the bounded solution of Section 1.6.
 -/
 
 @[expose] public noncomputable section
@@ -42,6 +49,17 @@ def sectorSolution (s ρ : ℂ → ℂ) (ζ : ℂ) : ℂ :=
   TauCeti.cauchyTransform ρ ζ - sectorCorrection s ρ ζ
 
 variable {s ρ : ℂ → ℂ} {O : Set ℂ} {C R c : ℝ}
+
+/-- A measurable function with `|ρ(z)| ≤ A / |z|` and bounded support is integrable. -/
+theorem integrable_of_norm_le_div_norm {A : ℝ} (hρ : AEStronglyMeasurable ρ volume)
+    (h : ∀ z, ‖ρ z‖ ≤ A / ‖z‖) (hs : Function.support ρ ⊆ closedBall 0 R) : Integrable ρ := by
+  have hk : IntegrableOn (fun z : ℂ ↦ ‖(0 - z)⁻¹‖) (closedBall 0 R) :=
+    ((locallyIntegrable_sub_inv 0).integrableOn_isCompact (isCompact_closedBall 0 R)).norm
+  have hk' : IntegrableOn ρ (closedBall 0 R) := by
+    refine Integrable.mono' (hk.const_mul A) hρ.restrict (.of_forall fun z ↦ ?_)
+    rw [zero_sub, inv_neg, norm_neg, norm_inv, ← div_eq_mul_inv]
+    exact h z
+  exact hk'.integrable_of_forall_notMem_eq_zero fun z hz ↦ by_contra fun h ↦ hz (hs h)
 
 /-- `∫ dA(z) / |z - a|` over the disc of radius `r` centred at `a` is `2πr`. -/
 private lemma setLIntegral_ball_one_div_norm_sub (a : ℂ) (r : ℝ) :
@@ -114,6 +132,15 @@ private lemma setLIntegral_sector_kernel_II (ζ : ℂ) {r : ℝ} (hr : 0 < r) :
       rw [← ENNReal.rpow_add_of_nonneg _ _ (by norm_num) (by norm_num)]
       norm_num
 
+/-- The integrals I and III of the paper: `F ≤ A / |z - p|` on a part of a disc centred at `p`. -/
+private lemma setLIntegral_le_of_le_div_norm_sub {F : ℂ → ℝ≥0∞} {s : Set ℂ} {p : ℂ} {A r : ℝ}
+    (hA : 0 ≤ A) (hs : MeasurableSet s) (hsub : s ⊆ ball p r)
+    (h : ∀ z ∈ s, F z ≤ ENNReal.ofReal A * ENNReal.ofReal (1 / ‖z - p‖)) :
+    ∫⁻ z in s, F z ≤ ENNReal.ofReal (A * (2 * π * r)) := by
+  refine (setLIntegral_mono' hs h).trans ((lintegral_mono_set hsub).trans_eq ?_)
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_ball_one_div_norm_sub,
+    ← ENNReal.ofReal_mul hA]
+
 /-- **The estimates (10)–(13).** `∫ dA(z) / (|z| |ζ - z| (|ζ| + |z|)) ≤ K / |ζ|`. The
 proof splits the plane in the sets I, II, III of the paper and uses Hölder's inequality in II. -/
 theorem exists_lintegral_sector_kernel_le :
@@ -143,10 +170,8 @@ theorem exists_lintegral_sector_kernel_le :
         rw [ha, hr_def]; field_simp]
       gcongr
       exact le_add_of_nonneg_right (norm_nonneg z)
-    refine (setLIntegral_mono' measurableSet_ball h).trans_eq ?_
-    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_ball_one_div_norm_sub,
-      ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
+    refine (setLIntegral_le_of_le_div_norm_sub (by positivity) measurableSet_ball
+      Subset.rfl h).trans_eq (congrArg _ ?_)
     rw [ha, hr_def]; field_simp
   have hIII : ∫⁻ z in (ball ζ r)ᶜ ∩ ball 0 r, F z ≤ ENNReal.ofReal (2 * π / ‖ζ‖) := by
     have h : ∀ z ∈ (ball ζ r)ᶜ ∩ ball 0 r, F z ≤
@@ -162,11 +187,9 @@ theorem exists_lintegral_sector_kernel_le :
       rw [show a * (1 / ‖z‖) = 1 / (‖z‖ * r * ‖ζ‖) by rw [ha, hr_def]; field_simp]
       gcongr
       exact le_add_of_nonneg_right (norm_nonneg z)
-    refine (setLIntegral_mono' (measurableSet_ball.compl.inter measurableSet_ball) h).trans ?_
-    refine (lintegral_mono_set inter_subset_right).trans_eq ?_
-    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, setLIntegral_ball_one_div_norm_sub,
-      ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
+    refine (setLIntegral_le_of_le_div_norm_sub (by positivity)
+      (measurableSet_ball.compl.inter measurableSet_ball) inter_subset_right h).trans_eq
+      (congrArg _ ?_)
     rw [ha, hr_def]; field_simp
   have hII : ∫⁻ z in (ball ζ r)ᶜ ∩ (ball 0 r)ᶜ, F z ≤ ENNReal.ofReal (4 * π / ‖ζ‖) := by
     have h : ∀ z ∈ (ball ζ r)ᶜ ∩ (ball 0 r)ᶜ, F z ≤
@@ -189,7 +212,7 @@ theorem exists_lintegral_sector_kernel_le :
   have hsplit : ∫⁻ z, F z = (∫⁻ z in ball ζ r, F z) +
       ((∫⁻ z in (ball ζ r)ᶜ ∩ ball 0 r, F z) + ∫⁻ z in (ball ζ r)ᶜ ∩ (ball 0 r)ᶜ, F z) := by
     rw [← lintegral_add_compl F (measurableSet_ball (x := ζ) (ε := r)),
-      ← lintegral_inter_add_sdiff (μ := volume) F (ball ζ r)ᶜ 
+      ← lintegral_inter_add_sdiff (μ := volume) F (ball ζ r)ᶜ
         (measurableSet_ball (x := 0) (ε := r))]
     rfl
   rw [hsplit]
@@ -287,6 +310,13 @@ private lemma differentiableAt_sectorCorrection (hs : Measurable s) (hsn : ∀ z
       (s z / z)
     simpa using this
 
+/-- `u = C^ρ - a` solves `∂̄u = ρ` in an open set where the correction `a` is holomorphic. -/
+private lemma isWeakDbarSol_sectorSolution_of_differentiableOn (hO : IsOpen O) (hρ : Integrable ρ)
+    (h : DifferentiableOn ℂ (sectorCorrection s ρ) O) :
+    IsWeakDbarSol O (sectorSolution s ρ) ρ := by
+  have := (isWeakDbarSol_cauchyTransform hρ O).sub (h.isWeakDbarSol_zero hO)
+  rwa [sub_zero] at this
+
 /-- The function `u = C^ρ - a` solves `∂̄u = ρ` in the open set `O`, if `ρ` is integrable and the
 reflected points stay away from `O`. -/
 theorem isWeakDbarSol_sectorSolution (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hs : Measurable s)
@@ -302,23 +332,19 @@ theorem isWeakDbarSol_sectorSolution (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hs 
     have hcl : IsClosed {w : O | c * ‖(w : ℂ)‖ ≤ ‖(w : ℂ) - s z‖} :=
       isClosed_le (by fun_prop) (by fun_prop)
     exact hcl.closure_subset_iff.2 (fun w hw ↦ hz w hw h0') (hDd ⟨ζ, hζ⟩)
-  have hdiff : DifferentiableOn ℂ (sectorCorrection s ρ) O := by
-    intro ζ₀ hζ₀
-    refine DifferentiableAt.differentiableWithinAt ?_
-    have hn : 0 < ‖ζ₀‖ := norm_pos_iff.2 fun h ↦ h0 (h ▸ hζ₀)
-    refine differentiableAt_sectorCorrection hs hsn hρ (U := O ∩ ball ζ₀ (‖ζ₀‖ / 2))
-      (inter_mem (hO.mem_nhds hζ₀) (ball_mem_nhds _ (by positivity)))
-      (d := c * (‖ζ₀‖ / 2)) (by positivity) ?_
-    filter_upwards [hall] with z hz ζ hζ h0'
-    refine le_trans ?_ (hz ζ hζ.1 h0')
-    have h1 := hζ.2
-    rw [mem_ball_iff_norm] at h1
-    have h2 := norm_sub_norm_le ζ₀ ζ
-    rw [norm_sub_rev] at h2
-    exact mul_le_mul_of_nonneg_left (by linarith) hc.le
-  have := (isWeakDbarSol_cauchyTransform hρ O).sub (hdiff.isWeakDbarSol_zero hO)
-  rw [sub_zero] at this
-  exact this
+  refine isWeakDbarSol_sectorSolution_of_differentiableOn hO hρ fun ζ₀ hζ₀ ↦ ?_
+  refine DifferentiableAt.differentiableWithinAt ?_
+  have hn : 0 < ‖ζ₀‖ := norm_pos_iff.2 fun h ↦ h0 (h ▸ hζ₀)
+  refine differentiableAt_sectorCorrection hs hsn hρ (U := O ∩ ball ζ₀ (‖ζ₀‖ / 2))
+    (inter_mem (hO.mem_nhds hζ₀) (ball_mem_nhds _ (by positivity)))
+    (d := c * (‖ζ₀‖ / 2)) (by positivity) ?_
+  filter_upwards [hall] with z hz ζ hζ h0'
+  refine le_trans ?_ (hz ζ hζ.1 h0')
+  have h1 := hζ.2
+  rw [mem_ball_iff_norm] at h1
+  have h2 := norm_sub_norm_le ζ₀ ζ
+  rw [norm_sub_rev] at h2
+  exact mul_le_mul_of_nonneg_left (by linarith) hc.le
 
 /-- **The bound of Section 1.6**, for a general reflected point: if `|ρ(z)| ≤ C / |z|` and
 `|ζ - s(z)| ≥ c (|ζ| + |z|)` where `ρ(z) ≠ 0`, for `ζ ∈ O`, then `C^ρ - a` is bounded in `O`. -/
@@ -483,11 +509,7 @@ private lemma sectorSolution_conj_bounded_data {ρ : ℂ → ℂ} {M R : ℝ} (h
       ((isOpen_lt continuous_const Complex.continuous_im).mem_nhds (half_lt_self hζ₀))
       (half_pos hζ₀) (.of_forall fun z ζ hζ h0 ↦ ?_)).differentiableWithinAt
     exact le_trans (le_of_lt hζ) (hfar ζ z h0)
-  refine ⟨?_, ?_⟩
-  · have := (isWeakDbarSol_cauchyTransform hρ upperHalfPlaneSet).sub
-      (hdiff.isWeakDbarSol_zero hopen)
-    rw [sub_zero] at this
-    exact this
+  refine ⟨isWeakDbarSol_sectorSolution_of_differentiableOn hopen hρ hdiff, ?_⟩
   obtain ⟨C₁, hC₁⟩ := exists_norm_cauchyTransform_le (.of_forall hM) hR
   set V : ℝ≥0∞ := ENNReal.ofReal (2 * π) + volume (closedBall (0 : ℂ) R)
   have hVtop : V ≠ ∞ :=
@@ -574,12 +596,6 @@ private lemma indicator_mul_dbar_ae_eq {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) 
     ring
   · simp only [indicator_of_notMem hzH, add_zero]
 
-/-- `∂̄` of a real function is measurable. -/
-private lemma measurable_dbar_cplx (φ : ℂ → ℝ) : Measurable (dbar (cplx φ)) := by
-  unfold dbar
-  exact measurable_const.mul ((measurable_fderiv_apply_const ℝ _ _).add
-    (measurable_const.mul (measurable_fderiv_apply_const ℝ _ _)))
-
 /-- The part `ρ₁ = f χ₁ ∂̄χ₀`: it is integrable, `O(1/|z|)`, and it lives in a sector. -/
 private lemma integrable_sector_part {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) {χ₁ : ℂ → ℝ}
     (hχ₁ : ContDiff ℝ 1 χ₁) (hc : HasCompactSupport χ₁) {f : ℂ → ℂ}
@@ -601,7 +617,7 @@ private lemma integrable_sector_part {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) {�
       by_cases hz : z ∈ upperHalfPlaneSet <;> simp [ρ₁, hz]
     rw [this]
     exact hfm.mul (((continuous_ofReal.comp hχ₁.continuous).measurable.mul
-      (measurable_dbar_cplx χ₀)).aestronglyMeasurable)
+      (measurable_dbar (cplx χ₀))).aestronglyMeasurable)
   have hsupp₁ : Function.support ρ₁ ⊆ closedBall 0 R := by
     intro z hz
     refine hR (subset_tsupport _ fun h ↦ hz ?_)
@@ -622,14 +638,7 @@ private lemma integrable_sector_part {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) {�
     rw [norm_mul, norm_mul, norm_real, mul_div_assoc, mul_div_assoc]
     gcongr
     exacts [hfb z hz, hB₁ z, (hA z hzim hd).1]
-  have hint₁ : Integrable ρ₁ := by
-    have hk₀ : IntegrableOn (fun z : ℂ ↦ ‖(0 - z)⁻¹‖) (closedBall 0 R) :=
-      ((locallyIntegrable_sub_inv 0).integrableOn_isCompact (isCompact_closedBall 0 R)).norm
-    have hk' : IntegrableOn ρ₁ (closedBall 0 R) := by
-      refine Integrable.mono' (hk₀.const_mul (M₀ * (B₁ * A))) hm₁.restrict (.of_forall fun z ↦ ?_)
-      rw [zero_sub, inv_neg, norm_neg, norm_inv, ← div_eq_mul_inv]
-      exact h₁b z
-    exact hk'.integrable_of_forall_notMem_eq_zero fun z hz ↦ by_contra fun h ↦ hz (hsupp₁ h)
+  have hint₁ := integrable_of_norm_le_div_norm hm₁ h₁b hsupp₁
   exact ⟨hint₁, ⟨_, h₁b⟩, fun z h ↦ ⟨(h₁ne z h).1, (hA z (h₁ne z h).1 (h₁ne z h).2).2⟩⟩
 
 /-- The part `ρ₂ = f χ₀ ∂̄χ₁`: it is integrable, bounded, with bounded support in `ℂ⁺`. -/
@@ -659,7 +668,7 @@ private lemma integrable_bounded_part {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) {
       ext z
       by_cases hz : z ∈ upperHalfPlaneSet <;> simp [ρ₂, hz]
     rw [this]
-    exact hfm.mul (hχ₀m.mul (measurable_dbar_cplx χ₁).aestronglyMeasurable)
+    exact hfm.mul (hχ₀m.mul (measurable_dbar (cplx χ₁)).aestronglyMeasurable)
   have hsupp₂ : Function.support ρ₂ ⊆ closedBall 0 R := by
     intro z hz
     refine hR (by_contra fun h ↦ hz ?_)

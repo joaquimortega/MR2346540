@@ -36,19 +36,6 @@ variable {O S S₁ S₂ v : Set ℂ}
 
 /-! ### Auxiliary facts -/
 
-/-- The union of two relatively closed sets is relatively closed. -/
-private theorem IsRelClosed.union (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S₂ O) :
-    IsRelClosed (S₁ ∪ S₂) O := by
-  obtain ⟨F₁, hF₁, rfl⟩ := h₁
-  obtain ⟨F₂, hF₂, rfl⟩ := h₂
-  exact ⟨F₁ ∪ F₂, hF₁.union hF₂, (inter_union_distrib_left _ _ _).symm⟩
-
-/-- A relatively closed set minus an open set is relatively closed. -/
-private theorem IsRelClosed.diff (h : IsRelClosed S O) (hv : IsOpen v) :
-    IsRelClosed (S \ v) O := by
-  obtain ⟨F, hF, rfl⟩ := h
-  exact ⟨F ∩ vᶜ, hF.inter hv.isClosed_compl, by rw [sdiff_eq, inter_assoc]⟩
-
 /-- A function of class `H^∞` on two open sets is of class `H^∞` on their union. -/
 private theorem isHInf_union {f : ℂ → ℂ} {A B : Set ℂ} (hA : IsOpen A) (hB : IsOpen B)
     (h₁ : IsHInf f A) (h₂ : IsHInf f B) : IsHInf f (A ∪ B) := by
@@ -100,6 +87,24 @@ theorem exists_norm_cauchyTransform_le {ρ : ℂ → ℂ} {M R : ℝ} (hM : ∀�
     _ = M * R' := by field_simp
     _ ≤ 2 * M * (R' + 2 * R') := by nlinarith [mul_nonneg hM0 hR'0.le]
 
+/-- The properties of the Cauchy transform of a bounded `ρ` with compact support that the
+preseparation uses. -/
+private theorem cauchyTransform_data {ρ : ℂ → ℂ} {M : ℝ} (hρm : AEStronglyMeasurable ρ volume)
+    (hρM : ∀ z, ‖ρ z‖ ≤ M) (hρc : HasCompactSupport ρ) :
+    Continuous (TauCeti.cauchyTransform ρ) ∧ (∃ B, ∀ z, ‖TauCeti.cauchyTransform ρ z‖ ≤ B) ∧
+      (∀ W, IsWeakDbarSol W (TauCeti.cauchyTransform ρ) ρ) ∧
+      ∀ W, IsOpen W → (∀ z ∈ W, ρ z = 0) → DifferentiableOn ℂ (TauCeti.cauchyTransform ρ) W := by
+  obtain ⟨R, hR⟩ := hρc.isCompact.isBounded.subset_closedBall 0
+  have hsupp : Function.support ρ ⊆ closedBall 0 R := (subset_tsupport ρ).trans hR
+  have hρi : Integrable ρ := (integrableOn_iff_integrable_of_support_subset hsupp).1
+    (IntegrableOn.of_bound measure_closedBall_lt_top hρm.restrict _ (ae_of_all _ hρM))
+  have hcont := TauCeti.continuous_cauchyTransform_of_norm_le hρm hsupp (ae_of_all _ hρM)
+  have hweak : ∀ W : Set ℂ, IsWeakDbarSol W (TauCeti.cauchyTransform ρ) ρ :=
+    isWeakDbarSol_cauchyTransform hρi
+  refine ⟨hcont, exists_norm_cauchyTransform_le (ae_of_all _ hρM) hsupp, hweak, fun W hW h0 ↦ ?_⟩
+  exact ((hweak W).congr (g' := 0) hW.measurableSet (fun _ _ ↦ rfl) h0).differentiableOn hW
+    hcont.continuousOn
+
 /-- **Preseparation** (the Vitushkin operator; Corollary 3.3 of [HN01]). Let `f ∈ H^∞(O \ S)` and
 let `κ` be a function of class `C¹` with compact support. Then `f = T + r` in `O \ S`, where `T` is
 bounded and analytic in `O \ S` and off the support of `κ`, and `r` is bounded and analytic in `O \
@@ -128,20 +133,11 @@ theorem exists_preseparation (hO : IsOpen O) (hS : IsRelClosed S O) {f : ℂ →
   have hρc : HasCompactSupport ρ := (hasCompactSupport_dbar hcc).mul_left
   have hρm : AEStronglyMeasurable ρ volume :=
     hgm.mul (continuous_dbar hκc).aestronglyMeasurable
-  obtain ⟨R, hR⟩ := hρc.isCompact.isBounded.subset_closedBall 0
-  have hsupp : Function.support ρ ⊆ closedBall 0 R := (subset_tsupport ρ).trans hR
-  have hρi : Integrable ρ := (integrableOn_iff_integrable_of_support_subset hsupp).1
-    (IntegrableOn.of_bound measure_closedBall_lt_top hρm.restrict _ (ae_of_all _ hρM))
+  obtain ⟨hcont, ⟨B, hB⟩, hweak, hzero'⟩ := cauchyTransform_data hρm hρM hρc
   set Cρ := TauCeti.cauchyTransform ρ
-  have hcont : Continuous Cρ :=
-    TauCeti.continuous_cauchyTransform_of_norm_le hρm hsupp (ae_of_all _ hρM)
-  obtain ⟨B, hB⟩ := exists_norm_cauchyTransform_le (ae_of_all _ hρM) hsupp
   obtain ⟨K, hK⟩ := hc.exists_bound_of_continuous hκ.continuous
-  have hweak : ∀ W : Set ℂ, IsWeakDbarSol W Cρ ρ := isWeakDbarSol_cauchyTransform hρi
   have hzero : ∀ W : Set ℂ, IsOpen W → (∀ z ∈ W, dbar (cplx κ) z = 0) →
-      DifferentiableOn ℂ Cρ W := fun W hW h0 ↦
-    ((hweak W).congr (g' := 0) hW.measurableSet (fun _ _ ↦ rfl) fun z hz ↦ by
-      simp [hρ, h0 z hz]).differentiableOn hW hcont.continuousOn
+      DifferentiableOn ℂ Cρ W := fun W hW h0 ↦ hzero' W hW fun z hz ↦ by simp [hρ, h0 z hz]
   set T : ℂ → ℂ := fun z ↦ cplx κ z * g z - Cρ z with hT
   have hTU : DifferentiableOn ℂ T (O \ S) := by
     have hfc : ContDiffOn ℝ 1 f (O \ S) :=
@@ -241,9 +237,7 @@ private theorem isHInf_piecewise (hO : IsOpen O) (h₁ : IsRelClosed S₁ O) (h�
     (hf₂ : IsHInf f₂ (O \ S₂)) (hsum : ∀ z ∈ O \ (S₁ ∪ S₂), f z = f₁ z + f₂ z) :
     IsHInf (S₁.piecewise (fun z ↦ f z - f₂ z) f₁) (O \ (S₁ ∩ v)) := by
   set W := O \ ((S₁ ∪ S₂) ∩ v ∪ S₂) with hW
-  have hrel : IsRelClosed ((S₁ ∪ S₂) ∩ v) O := by
-    obtain ⟨F, hF, hFS⟩ := h₁.union h₂
-    exact ⟨F ∩ v, hF.inter hv, by rw [hFS, inter_assoc]⟩
+  have hrel : IsRelClosed ((S₁ ∪ S₂) ∩ v) O := (h₁.union h₂).inter hv
   have hsets : O \ (S₁ ∩ v) = (O \ S₁) ∪ W := by
     ext z
     have := fun h : z ∈ S₁ ↦ disjoint_left.1 hd h

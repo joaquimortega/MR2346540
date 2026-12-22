@@ -32,4 +32,4 @@ Useful private form: *if `κ` is smooth with compact support, `S₁ ⊆ interior
 ## Implementation notes
 * `exists_norm_cauchyTransform_le`: `R` is replaced by `max R 1`, so the case `R ≤ 0` needs no separate argument.
 * `exists_preseparation`: on `O \ S` only `T` is treated by the weak equation; `r = f - T` there is then holomorphic.
-* Private helpers in `Localization.lean`: `isBSPair_of_cutoff` (the private form above), `isHInf_piecewise` (one summand of `IsBSPair.inter`), `exists_pos_forall_le_dist` (positive distance).
+* Private helpers in `Localization.lean`: `cauchyTransform_data` (continuity, bound, weak equation and holomorphy of `C[ρ]` where `ρ = 0`), `isBSPair_of_cutoff` (the private form above), `isHInf_piecewise` (one summand of `IsBSPair.inter`), `exists_pos_forall_le_dist` (positive distance).

@@ -14,3 +14,4 @@ the analogous lemma of Mathlib composed with `z ↦ -z`). No openness is needed:
 
 ## Implementation notes
 `Aronszajn.lean` imports `Basic.lean` (non-public) for `IsRelClosed.isOpen_diff`. The reflection lemma is the private `differentiableOn_reflect`.
+`Basic.lean` also has the closure properties of relatively closed sets used in M02 and M07: `IsRelClosed.union`, `IsRelClosed.inter` (with a closed set), `IsRelClosed.diff` (of an open set).
