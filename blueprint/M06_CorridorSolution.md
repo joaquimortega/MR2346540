@@ -36,3 +36,16 @@ Let `M = 4(1+μ)(1+L)`, `L` a Lipschitz constant of `g` on the relevant interval
 `T₁f = 1_{ℂ⁺}(f̃(1−χ) + u)`, `T₂f = 1_{ℂ⁺}(f̃χ − u)`. Linear: for `ζ ∈ ℂ⁺` both integrands are integrable (`ρ` is bounded near `ζ` and integrable; the path lies in `Im ≤ 0`). Bounds: the uniform theorem, `K+1`.
 `u` is continuous in `ℂ⁺`: near `ζ₀` split `ρ = ρ1_{ball ζ₀ r} + rest`; the first has compact support and is bounded (`|∂̄χ₀| ≤ C/η`): `continuous_cauchyTransform_of_norm_le`; the second is holomorphic in the ball. So `T₁f`, `T₂f` are continuous weak solutions of `∂̄ = 0` in `ℂ⁺\S₁`, `ℂ⁺\S₂` (as in M03: `χ = 0` near `S₁`,
 `χ = 1` near `S₂`; there is a set `U₁`, `U₂` as in `theorem4`), hence holomorphic (toolkit `IsWeakDbarSol.differentiableOn`).
+
+## Implementation notes
+Files: `CorridorSolution.lean` (public theorems, splitting) and `CorridorSolution/{Defs,Density,Slices,Estimates}.lean`.
+Small technical changes to the argument above:
+* **Reductions.** `ρ₀` is written with the explicit formula of `∂̄χ₀`; its bound `K/g` is read off this formula, so no lemma of
+  `Corridor` and no clamping of `g` is needed for the estimates. The error `1_{ℂ⁺}ρ − ρ₀` is bounded a.e. (off the two graphs and
+  the line `re z = b`). The clamped profile is only used for the local Lipschitz property of `χ₀` in the splitting.
+* **Cases.** Case A is used for all `x ∉ (−b/4, 3b/4)`, which includes the points far from `[0, b]`; Cases B and C are needed
+  only for `x ∈ [−b/4, 3b/4]`.
+* **B1.** `∫_δ^b (H_t − H_1) = ∫_1^t (K_s(b) − K_s(δ)) ds` by the fundamental theorem of calculus and Fubini, then `δ → 0`.
+* **Splitting.** `T₁f = F + u` and `T₂f = F' − u` are treated by one lemma: `F = f̃(p + qχ)` is locally Lipschitz where
+  `p + qχ` vanishes near the points of the singular set, and `F − qu` is a continuous weak solution of `∂̄ = 0`.
+  It uses `corridorCutoff_mem_Icc` and `locallyLipschitzOn_corridorCutoff` (M05).
