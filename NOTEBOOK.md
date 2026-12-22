@@ -16,7 +16,7 @@ Mistakes, clarifications and simplifications found while formalizing the paper. 
 8. **Section 3.2 (p. 89), Figure 8.** `φ_j ∈ C¹([0,b])` is assumed, but Theorem 7 is used, which needs `C^{1+ε}` (see also simplification 1).
 
 ## 2. Clarifications and misprints
-1. Introduction (p. 68): "`χ ≡ 1` near `S₁` and `≡ 0` near `S₂`" is the opposite of (3). The rays "`η = kζ`, `η = k₁ζ`, `0 < arg k < arg k₁ < π`" should be `{kt : t > 0}`, `{k₁t : t > 0}`.
+1. Introduction: "`χ ≡ 1` near `S₁` and `≡ 0` near `S₂`" (p. 68) is the opposite of (3). The rays (p. 67) "`η = kζ`, `η = k₁ζ`, `0 < arg k < arg k₁ < π`" should be `{kt : t > 0}`, `{k₁t : t > 0}`.
 2. Introduction (p. 68): "the splittings of 1.5, 1.7 are linear in `f`". The one of 1.5 is not, because of `|ρ|` in the exponent; those of 1.6 and 1.7 are. If `|ρ|` in the exponent is replaced by a fixed majorant `σ ≥ |ρ|`, for example `σ = |∂̄χ|` for `|f| ≤ 1`, the formula of 1.5 is linear too. This is the form that we formalize.
 3. Introduction (p. 66): "there is no linear operator `f → (f₁, f₂)`" means no continuous linear operator.
 4. Theorem 3: `χ` is not assumed to be bounded, but Section 1.1 needs it. Replace `χ` by `max(0, min(1, χ))`.

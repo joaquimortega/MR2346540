@@ -1,6 +1,6 @@
 # Guide for implementers
 Replace the `sorry`s of your file by proofs, following `blueprint/Mxx_*.md`. Statements are frozen at tag `scaffold-reviewed`
-(`python3 scripts/check_statements.py scaffold-reviewed .` must report no change). You may add helper lemmas (private, or with a docstring) and
+(`python3 scripts/check_statements.py scaffold-reviewed .` must report no change). You may add non-public imports, and helper lemmas (private, or with a docstring) and
 split files. If a frozen statement is false, unprovable or has an unused hypothesis, stop on it and report precisely; never weaken it.
 **Follow the argument written in the module document: it is the argument of the paper** (instruction of the owner). Small technical changes are fine; a different proof is not, unless the written one fails.
 No sorry left in what you report as done, no axiom, admit, native_decide, `maxHeartbeats` above 800000, no linter suppression

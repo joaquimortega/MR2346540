@@ -8,6 +8,7 @@ module
 
 public import AnalysisToolkit.Complex.CauchyTransform
 public import SeparationOfSingularities.Corridor
+import AnalysisToolkit.Complex.Polar
 import SeparationOfSingularities.Localization
 
 /-!
@@ -40,7 +41,7 @@ def sectorSolution (s ρ : ℂ → ℂ) (ζ : ℂ) : ℂ :=
 
 variable {s ρ : ℂ → ℂ} {O : Set ℂ} {C R c : ℝ}
 
-/-- **The estimates (10)–(13).** `∫_{|z| < R} dA(z) / (|z| |ζ - z| (|ζ| + |z|)) ≤ K / |ζ|`. The
+/-- **The estimates (10)–(13).** `∫ dA(z) / (|z| |ζ - z| (|ζ| + |z|)) ≤ K / |ζ|`. The
 proof splits the plane in the sets I, II, III of the paper and uses Hölder's inequality in II. -/
 theorem exists_lintegral_sector_kernel_le :
     ∃ K : ℝ, ∀ ζ : ℂ, ζ ≠ 0 →
@@ -57,16 +58,17 @@ theorem isWeakDbarSol_sectorSolution (hO : IsOpen O) (h0 : (0 : ℂ) ∉ O) (hs 
 /-- **The bound of Section 1.6**, for a general reflected point: if `|ρ(z)| ≤ C / |z|` and
 `|ζ - s(z)| ≥ c (|ζ| + |z|)` where `ρ(z) ≠ 0`, for `ζ ∈ O`, then `C^ρ - a` is bounded in `O`. -/
 theorem exists_norm_sectorSolution_le (hs : Measurable s) (hsn : ∀ z, ‖s z‖ = ‖z‖)
-    (hρ : Integrable ρ) (hC : ∀ᵐ z, ‖ρ z‖ ≤ C / ‖z‖) (hc : 0 < c) (h0 : (0 : ℂ) ∉ O)
+    (hρ : Integrable ρ) (hC : ∀ᵐ z, ‖ρ z‖ ≤ C / ‖z‖) (hc : 0 < c)
     (h : ∀ ζ ∈ O, ∀ᵐ z, ρ z ≠ 0 → c * (‖ζ‖ + ‖z‖) ≤ ‖ζ - s z‖) :
     ∃ M : ℝ, ∀ ζ ∈ O, ‖sectorSolution s ρ ζ‖ ≤ M := sorry
 
 /-- **Section 1.6.** Let `χ = χ₀ χ₁`, where `χ₀` is the cutoff function of the corridor given by
-`g(ξ) = k max(ξ, 0)` and `χ₁` is of class `C¹` with compact support and `χ₁ = 1` near `0`. For `f`
-bounded in `ℂ⁺`, the explicit function `C^ρ - a`, `ρ = f ∂̄χ` in `ℂ⁺`, is a bounded solution of
-`∂̄u = f ∂̄χ` in `ℂ⁺`. -/
+`g(ξ) = k max(ξ, 0)` and `χ₁` is of class `C¹` with compact support. For `f` bounded in `ℂ⁺`, the
+explicit function `C^ρ - a`, `ρ = f ∂̄χ` in `ℂ⁺`, is a bounded solution of `∂̄u = f ∂̄χ` in `ℂ⁺`.
+(In the paper also `χ₁ = 1` near `S₁ ∪ S₂`, which is only needed for the reduction of Section 1.1.)
+-/
 theorem sectorSolution_spec {k μ : ℝ} (hk : 0 < k) (hμ : 0 < μ) {χ₁ : ℂ → ℝ}
-    (hχ₁ : ContDiff ℝ 1 χ₁) (hc : HasCompactSupport χ₁) (h₁ : ∀ᶠ z in 𝓝 (0 : ℂ), χ₁ z = 1)
+    (hχ₁ : ContDiff ℝ 1 χ₁) (hc : HasCompactSupport χ₁)
     {f : ℂ → ℂ} (hf : AEStronglyMeasurable f (volume.restrict upperHalfPlaneSet)) {M₀ : ℝ}
     (hfb : ∀ z ∈ upperHalfPlaneSet, ‖f z‖ ≤ M₀) :
     let χ : ℂ → ℝ := fun z ↦ corridorCutoff (fun t ↦ k * max t 0) μ z * χ₁ z

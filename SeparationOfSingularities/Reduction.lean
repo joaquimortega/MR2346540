@@ -7,6 +7,7 @@ module
 
 public import AnalysisToolkit.Complex.WeakDbar
 public import SeparationOfSingularities.Basic
+import TauCeti.Analysis.Calculus.Rademacher
 
 /-!
 # Reduction to a `∂̄`-problem (Section 1.1)
@@ -27,10 +28,10 @@ namespace SepSing
 
 variable {O S₁ S₂ U₁ U₂ : Set ℂ}
 
-/-- A function that is locally Lipschitz on an open set is differentiable at almost every point. -/
-theorem ae_differentiableAt_of_locallyLipschitzOn {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {u : ℂ → E} (hO : IsOpen O)
-    (hu : LocallyLipschitzOn O u) : ∀ᵐ z ∂volume.restrict O, DifferentiableAt ℝ u z := sorry
+/-- The product of two real functions that are locally Lipschitz on `S` is locally Lipschitz on `S`.
+-/
+theorem locallyLipschitzOn_mul_real {S : Set ℂ} {u v : ℂ → ℝ} (hu : LocallyLipschitzOn S u)
+    (hv : LocallyLipschitzOn S v) : LocallyLipschitzOn S fun z ↦ u z * v z := sorry
 
 /-- A locally Lipschitz function on an open set is a weak solution of `∂̄u = dbar u`. -/
 theorem isWeakDbarSol_dbar_of_locallyLipschitzOn {u : ℂ → ℂ} (hO : IsOpen O)

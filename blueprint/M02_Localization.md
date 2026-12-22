@@ -14,17 +14,17 @@ Write `C[ρ] = TauCeti.cauchyTransform ρ`. It solves `∂̄ C[ρ] = ρ` weakly 
 * On `O ∩ interior {κ = 1}`: `r = C[ρ]`, `ρ = 0` there (`κ` is locally constant, `dbar_const`/`dbar_congr`): holomorphic.
   Finally `O \ (S \ interior {κ=1}) = (O \ S) ∪ (O ∩ interior {κ = 1})`; `O \ S` is open by `IsRelClosed.isOpen_diff`.
 
-**isBSPair_of_dist_pos.** Mollify or use Mathlib's smooth Urysohn: `S₁` bounded, so `Clos S₁` is compact and disjoint from the closed set `{z : infDist z S₁ ≥ d/2}`; `exists_contMDiff_...` /
-`exists_contDiff_tsupport_subset`: there is a smooth `κ` with compact support, `κ = 1` near `Clos S₁` and `tsupport κ ⊆ {infDist · S₁ < d/2}`, which does not meet `S₂`. (`S₁ = ∅`: `f = 0 + f`.) Preseparation for `S = S₁ ∪ S₂`:
+**isBSPair_of_dist_pos.** `S₁` bounded, so `Clos S₁` is compact and disjoint from the closed set `{z : infDist z S₁ ≥ d/2}`; `IsCompact.exists_contDiff_cutoff`
+(`TauCeti.Analysis.Calculus.BumpFunction.Cutoff`): there is a smooth `κ` with compact support, `κ = 1` near `Clos S₁` and `tsupport κ ⊆ {infDist · S₁ < d/2}`, which does not meet `S₂`. (`S₁ = ∅`: `f = 0 + f`.) Preseparation for `S = S₁ ∪ S₂`:
 `T ∈ H^∞(O \ (S ∩ tsupport κ))`, and `S ∩ tsupport κ ⊆ S₁`, so `T ∈ H^∞(O \ S₁)`; `S \ interior{κ=1} ⊆ S₂`, so `r ∈ H^∞(O \ S₂)`. The union of two relatively closed sets is relatively closed.
 Useful private form: *if `κ` is smooth with compact support, `S₁ ⊆ interior {κ = 1}`, `tsupport κ ∩ S₂ = ∅`, then bs-pair*.
 
-**isBSPair_of_isCompact**: disjoint compact sets are at a positive distance (`IsCompact.exists_infDist..`/`Disjoint.exists_thickenings`); `O = univ`.
+**isBSPair_of_isCompact**: disjoint compact sets are at a positive distance (`Disjoint.exists_thickenings`); `O = univ`.
 
 **IsBSPair.inter.** Let `f ∈ H^∞(O \ ((S₁ ∪ S₂) ∩ v))`. Restrict to `O \ (S₁ ∪ S₂)` and split: `f = f₁ + f₂`, `f_j ∈ H^∞(O \ S_j)`. Define `F₁ = f₁` on `O \ S₁` and `F₁ = f - f₂` on `S₁ \ v`. On the open set
-`W₁ = (O \ (S₁ ∪ S₂) ∩ v) \ S₂ ⊇ S₁ \ v` (as `S₁ ∩ S₂ = ∅`) the function `f - f₂` is holomorphic and bounded, and it agrees with `f₁` on `W₁ \ S₁ = O \ (S₁ ∪ S₂)`. So `F₁ ∈ H^∞(O \ (S₁ ∩ v))`. In the same way
+`W₁ = (O \ ((S₁ ∪ S₂) ∩ v)) \ S₂ ⊇ S₁ \ v` (as `S₁ ∩ S₂ = ∅`) the function `f - f₂` is holomorphic and bounded, and it agrees with `f₁` on `W₁ \ S₁ = O \ (S₁ ∪ S₂)`. So `F₁ ∈ H^∞(O \ (S₁ ∩ v))`. In the same way
 `F₂ = f₂` on `O \ S₂`, `f - f₁` on `S₂ \ v`. The sum is `f` on `O \ ((S₁∪S₂)∩v)`: check on `O \ S`, on `S₁ \ v` (`F₂ = f₂` there) and on `S₂ \ v`.
 
-**isBSPair_inter_iff.** ⇐ is `inter`. ⇒: `k = Clos S₁ ∩ Clos S₂` is compact (bounded). Take `κ` smooth with compact support, `κ = 1` near `k`, `tsupport κ ⊆ interior v`. Preseparation: `f = T + r`.
+**isBSPair_inter_iff.** ⇐ is `inter`. ⇒: `k = Clos S₁ ∩ Clos S₂` is compact (`Clos S₁` is). Take `κ` (`IsCompact.exists_contDiff_cutoff`) smooth with compact support, `κ = 1` near `k`, `tsupport κ ⊆ interior v`. Preseparation: `f = T + r`.
 `T ∈ H^∞(O \ (S ∩ tsupport κ)) ⊆ H^∞(O \ ((S₁ ∩ v) ∪ (S₂ ∩ v)))`: split by hypothesis, the parts are in `H^∞(O \ (S_j ∩ v)) ⊆ H^∞(O \ S_j)`.
-`r ∈ H^∞(O \ (S₁' ∪ S₂'))`, `S_j' = S_j \ interior{κ = 1}`: relatively closed, bounded, `Clos S₁' ∩ Clos S₂' ⊆ k \ interior{κ=1} = ∅`, both closures are compact, so the distance is positive: `isBSPair_of_dist_pos`. Add the splittings.
+`r ∈ H^∞(O \ (S₁' ∪ S₂'))`, `S_j' = S_j \ interior{κ = 1}`: relatively closed, `Clos S₁' ∩ Clos S₂' ⊆ k \ interior{κ=1} = ∅`, `Clos S₁'` is compact and `Clos S₂'` closed, so the distance is positive: `isBSPair_of_dist_pos`. Add the splittings.

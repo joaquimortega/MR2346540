@@ -14,6 +14,7 @@ The formalized proofs are the ones of the paper. Changes, with their reasons:
 * Lemma 1: the paper uses angular boundary values of `h ∈ H^∞(g)` on `∂g`; we integrate over the images `Φ(|z| = r)` of circles under the Riemann map (Carathéodory's theorem from Tau Ceti) and let `r → 1`.
 * Theorem 8: the paper integrates boundary values over `iR` and `∂B_n`; we integrate over lines `Re z = e_n` that pass between the discs, `e_n → 0`. The estimates (a), (42), Phragmén–Lindelöf and (b) are those of the paper.
 * Section 1.5: the exponent has a majorant `σ ≥ |ρ|`, so the formula is linear in `ρ` for a fixed `σ`; `σ = |ρ|` is the paper.
+* Section 1.6: `z̄` is replaced by a general reflected point `s(z)` and `1/|ζ − z̄|` by its bound `1/(c(|ζ|+|z|))`, so that the same estimates (10)–(13) give the transversal pairs of [HN01].
 * Corrections of mistakes: see `NOTEBOOK.md` and the modules M06, M14.
 Shorter proofs that we found are only described in `NOTEBOOK.md`.
 

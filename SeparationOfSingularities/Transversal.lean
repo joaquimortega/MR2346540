@@ -7,8 +7,10 @@ module
 
 
 public import SeparationOfSingularities.Defs
+import SeparationOfSingularities.Localization
 import SeparationOfSingularities.Reduction
 import SeparationOfSingularities.SectorSolution
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 /-!
 # Transversal pairs
@@ -40,22 +42,20 @@ def IsTransversalAt (O S₁ S₂ : Set ℂ) (p : ℂ) : Prop :=
 
 variable {O S₁ S₂ G₁ G₂ : Set ℂ}
 
-/-- **Transversal pairs ([HN01]).** Let `S₁`, `S₂` be bounded, disjoint and relatively closed in the
-open set `O`. If their closures have finitely many common points and `S₁`, `S₂` are transversal at
-each of them, then `(S₁, S₂)` is a bs-pair in `O`. -/
+/-- **Transversal pairs ([HN01]).** Let `S₁`, `S₂` be disjoint and relatively closed in the open set
+`O`, `S₁` bounded. If `S₁`, `S₂` are transversal at all the common points of their closures (there
+are finitely many such points), then `(S₁, S₂)` is a bs-pair in `O`. -/
 theorem isBSPair_of_isTransversalAt (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
-    (h₂ : IsRelClosed S₂ O) (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂)
-    (hd : Disjoint S₁ S₂) (hfin : (closure S₁ ∩ closure S₂).Finite)
+    (h₂ : IsRelClosed S₂ O) (hb : Bornology.IsBounded S₁) (hd : Disjoint S₁ S₂)
     (ht : ∀ p ∈ closure S₁ ∩ closure S₂, IsTransversalAt O S₁ S₂ p) :
     IsBSPair O S₁ S₂ := sorry
 
-/-- **The situation of Figure 6 ([HN01], Example 4.1 and Section 4.6).** Let `G₁`, `G₂` be bounded
-open sets whose boundaries cross transversally at finitely many points, in the sense that `G₂ \ G₁`
-and `G₁ \ G₂` are transversal in `G₁ ∪ G₂` at the common points of their closures. Then every
-function of `H^∞(G₁ ∩ G₂)` splits. -/
+/-- **The situation of Figure 6 ([HN01], Example 4.1 and Section 4.6).** Let `G₁`, `G₂` be open
+sets, `G₂` bounded, whose boundaries cross transversally, in the sense that `G₂ \ G₁` and `G₁ \ G₂`
+are transversal in `G₁ ∪ G₂` at the common points of their closures. Then every function of `H^∞(G₁
+∩ G₂)` splits. -/
 theorem splitsBoundedly_of_isTransversalAt (hG₁ : IsOpen G₁) (hG₂ : IsOpen G₂)
-    (hb₁ : Bornology.IsBounded G₁) (hb₂ : Bornology.IsBounded G₂)
-    (hfin : (closure (G₂ \ G₁) ∩ closure (G₁ \ G₂)).Finite)
+    (hb : Bornology.IsBounded G₂)
     (ht : ∀ p ∈ closure (G₂ \ G₁) ∩ closure (G₁ \ G₂),
       IsTransversalAt (G₁ ∪ G₂) (G₂ \ G₁) (G₁ \ G₂) p) :
     SplitsBoundedly G₁ G₂ := sorry

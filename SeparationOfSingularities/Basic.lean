@@ -79,8 +79,7 @@ theorem isBSPair_image_iff {φ ψ : ℂ → ℂ} (hφ : DifferentiableOn ℂ φ 
     IsBSPair O' (φ '' S₁) (φ '' S₂) ↔ IsBSPair O S₁ S₂ := sorry
 
 /-- Invariance under the reflection `z ↦ -z̄` in the imaginary axis. -/
-theorem isBSPair_neg_conj_image_iff (hO : IsOpen O) (h₁ : IsRelClosed S₁ O)
-    (h₂ : IsRelClosed S₂ O) :
+theorem isBSPair_neg_conj_image_iff :
     IsBSPair ((fun z ↦ -conj z) '' O) ((fun z ↦ -conj z) '' S₁) ((fun z ↦ -conj z) '' S₂) ↔
       IsBSPair O S₁ S₂ := sorry
 

@@ -9,6 +9,8 @@ module
 public import SeparationOfSingularities.Basic
 public import TauCeti.Analysis.Complex.Pompeiu.Basic
 import AnalysisToolkit.Complex.CauchyTransform
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
+import TauCeti.Analysis.Complex.Pompeiu.Pointwise
 
 /-!
 # Localization of singularities
@@ -26,7 +28,7 @@ support:
 @[expose] public noncomputable section
 
 open Complex Set MeasureTheory Metric Filter Topology
-open scoped ContDiff ENNReal Real
+open scoped ENNReal Real
 
 namespace SepSing
 
@@ -38,11 +40,11 @@ theorem exists_norm_cauchyTransform_le {ρ : ℂ → ℂ} {M R : ℝ} (hM : ∀�
     ∃ C : ℝ, ∀ w, ‖TauCeti.cauchyTransform ρ w‖ ≤ C := sorry
 
 /-- **Preseparation** (the Vitushkin operator; Corollary 3.3 of [HN01]). Let `f ∈ H^∞(O \ S)` and
-let `κ` be a smooth function with compact support. Then `f = T + r` in `O \ S`, where `T` is bounded
-and analytic in `O \ S` and off the support of `κ`, and `r` is bounded and analytic in `O \ S` and
-near the points of `O` in the interior of `{κ = 1}`. -/
+let `κ` be a function of class `C¹` with compact support. Then `f = T + r` in `O \ S`, where `T` is
+bounded and analytic in `O \ S` and off the support of `κ`, and `r` is bounded and analytic in `O \
+S` and near the points of `O` in the interior of `{κ = 1}`. -/
 theorem exists_preseparation (hO : IsOpen O) (hS : IsRelClosed S O) {f : ℂ → ℂ}
-    (hf : IsHInf f (O \ S)) {κ : ℂ → ℝ} (hκ : ContDiff ℝ ∞ κ) (hc : HasCompactSupport κ) :
+    (hf : IsHInf f (O \ S)) {κ : ℂ → ℝ} (hκ : ContDiff ℝ 1 κ) (hc : HasCompactSupport κ) :
     ∃ T r : ℂ → ℂ, IsHInf T ((tsupport κ)ᶜ ∪ (O \ S)) ∧
       IsHInf r (O \ (S \ interior {z | κ z = 1})) ∧ ∀ z ∈ O \ S, f z = T z + r z := sorry
 
@@ -61,11 +63,11 @@ theorem IsBSPair.inter (hO : IsOpen O) (h₁ : IsRelClosed S₁ O) (h₂ : IsRel
     (hd : Disjoint S₁ S₂) (hv : IsClosed v) (h : IsBSPair O S₁ S₂) :
     IsBSPair O (S₁ ∩ v) (S₂ ∩ v) := sorry
 
-/-- **The localization theorem of [HN01].** Let `S₁`, `S₂` be bounded, disjoint and relatively
-closed in the open set `O`, and let `v` be a closed neighbourhood of `k = Clos S₁ ∩ Clos S₂`. Then
+/-- **The localization theorem of [HN01].** Let `S₁`, `S₂` be disjoint and relatively closed in the
+open set `O`, `S₁` bounded, and let `v` be a closed neighbourhood of `k = Clos S₁ ∩ Clos S₂`. Then
 `(S₁, S₂)` is a bs-pair in `O` if and only if `(S₁ ∩ v, S₂ ∩ v)` is a bs-pair in `O`. -/
 theorem isBSPair_inter_iff (hO : IsOpen O) (h₁ : IsRelClosed S₁ O) (h₂ : IsRelClosed S₂ O)
-    (hb₁ : Bornology.IsBounded S₁) (hb₂ : Bornology.IsBounded S₂) (hd : Disjoint S₁ S₂)
+    (hb : Bornology.IsBounded S₁) (hd : Disjoint S₁ S₂)
     (hv : IsClosed v) (hk : closure S₁ ∩ closure S₂ ⊆ interior v) :
     IsBSPair O (S₁ ∩ v) (S₂ ∩ v) ↔ IsBSPair O S₁ S₂ := sorry
 
