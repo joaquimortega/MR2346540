@@ -1,7 +1,7 @@
 # Blueprint: Uniform estimates in the Poincaré–Aronszajn theorem (MR2346540)
 
 Paper: V. P. Havin, A. H. Nersessian, J. Ortega-Cerdà, J. Anal. Math. 101 (2007), 65–93. `literature/2007JAnalyse.pdf` is authoritative, `literature/bounded4.tex` is the version before copy-editing.
-Lean `v4.37.0-rc2`, Mathlib `a7bad5ae`, Tau Ceti `b1f62893`, AnalysisToolkit `v0.2.0` (index: `/data/lean/papers-lean/toolkit-releases/v0.2.0/INDEX.md`). Namespace `SepSing`.
+Lean `v4.37.0-rc2`, Mathlib `a7bad5ae`, Tau Ceti `b1f62893`, AnalysisToolkit `v0.2.0`. Namespace `SepSing`.
 
 ## 1. Scope
 All the numbered results (Theorems 1–8, Lemmas 1–2, Examples 1–3), Sections 1.1, 1.5, 1.6, 1.7, 2.1–2.6, 3.1–3.3, and the results that the paper quotes and uses or states precisely: Theorem 1 (Aronszajn),
@@ -27,14 +27,14 @@ Shorter proofs that we found are only described in `NOTEBOOK.md`.
 | M03 | Reduction | Section 1.1 | M01 |
 | M04 | Carleson, Jones | Theorem 2, Section 1.5 | – |
 | M05 | Corridor, SeparatedByGraphs | Sections 1.3, 1.4, Theorems 3, 4 | M03, M04 |
-| M06 | CorridorSolution | Section 1.7, with the linear splitting operator | M02, M03, M05 |
+| M06 | CorridorSolution, CorridorSolution/{Defs, Density, Slices, Estimates} | Section 1.7, with the linear splitting operator | M02, M03, M05 |
 | M07 | SectorSolution, Transversal | Section 1.6; transversal pairs of [HN01] | M02, M03, M05 |
 | M08 | Cells, NoSplitting | Sections 2.1–2.3, Lemmas 1, 2 | M01 |
-| M09 | GraphFunctions | Sections 2.4, 2.5 | – |
+| M09 | GraphFunctions, GraphFunctions/{Basic, Kernels} | Sections 2.4, 2.5 | – |
 | M10 | TangentGraphs | Theorems 5, 6 | M08, M09 |
 | M11 | Arcs | Theorem 7 | M02, M05, M10 |
 | M12 | JordanDomains | Section 3.2 | M02, M05, M10, M11 |
-| M13 | Discs | Section 3.3, Theorem 8 | M01 |
+| M13 | Discs, Discs/{Basic, Cauchy} | Section 3.3, Theorem 8 | M01 |
 | M14 | Poincare, Errata | the Poincaré pair; statements false as printed | M01, M02, M10 |
 
 The statement in the Lean file is the binding one; the proofs are in `Mxx_*.md`.
