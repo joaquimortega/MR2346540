@@ -26,3 +26,9 @@ For `α < 0`: `Re(αE) ≤ |α|∫(Im z+Im w)/|z−w̄|² σ ≤ |α|‖σ‖₁
 * `I₂`: `Im z/2 ≤ Im ζ ≤ (3/2) Im z`, `|z−ζ̄| ≥ Im z`, `σ(ζ) ≤ 2C/Im z` a.e.: `I₂ ≤ (3/2)(2C/Im z)∫_{|z−ζ|<Im z/2} dA/|z−ζ| = 3πC`.
 Work with `∫⁻` and `ENNReal.ofReal`. The bound does not depend on `ρ`. If `ρ` is not measurable the Bochner integral is `0` or is bounded in the same way (`norm_integral_le_lintegral_norm`).
 **theorem2**: `σ = ‖ρ‖`, any `α` (say `1`; the paper takes `α⁻¹ = sup_ζ ∫_{P(ζ)} 2Im ζ/|w−ζ̄|² |ρ|`).
+
+## Implementation notes
+* `exists_lintegral_le` uses the toolkit lemma (the "Shorter" route), with `K = 4 max(C, 0)`.
+* `I₂`: it is enough to bound `Im ζ σ(ζ) ≤ C` and `|z−ζ̄| ≥ Im z` directly; this gives `I₂ ≤ πC`, without the two-sided bound on `Im ζ`.
+* Measurability: `σ` is replaced by a measurable function equal to it a.e., which does not change the exponent anywhere; then `StronglyMeasurable.integral_prod_right'` applies.
+* Weak equation: one bound `|K(z,ζ)| ≤ (2/π) exp(|α|(2K + ‖σ‖₁/δ)) / |z−ζ|` for `Im z ≥ δ` serves all real `α`.
