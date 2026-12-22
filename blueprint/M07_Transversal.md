@@ -27,3 +27,9 @@ Let `χ₁` be smooth with support in `ball 0 (δ/2)`, `χ₁ = 1` on `ball 0 (�
 **polyakov_splitsBoundedly.** `G₂\G₁ = {|z|<1, x>0, y≤0}`, `G₁\G₂ = {|z|<1, y>0, x≤0}`. Their closures meet only at `0`: `x ≥ 0, y ≤ 0, x ≤ 0, y ≥ 0`. Angle: for `z = (x,y)`, `w = (u,v)`, `x>0≥y`, `v>0≥u`: `|z−w|² = (x−u)²+(y−v)² ≥ x²+y²`. Exterior cone: `e = −(1+i)/√2`; for `ζ ∈ G₁∪G₂`, `max(ξ,η) > 0`, so `|ζ − te| ≥ t/√2`.
 **splitsBoundedly_discs.** `D_± = ball(±1, √2)`. `D_+\D_-` and `D_-\D_+`: a common point of the closures satisfies `|z+1| = |z−1| = √2`, so `z = ±i`. At `p = i` (the other by symmetry): `e = i`: for `ζ ∈ D_+ ∪ D_-`, `ζ = i + (a,b)`, `|ζ ∓ 1|² < 2` gives `a² + b² + 2b < 2|a|`; if `|ζ − i − it| < ct` with `c = 1/10` then `b > 0.9t`,
 `|a| < t/10`, contradiction. Angle: `z = i+(a,b) ∈ D_+ \ D_-`: `a²+b²+2b < 2a` and `a²+b²+2b ≥ −2a`, so `a > 0` and `|b| ≤ 2a` near `i`; for `w ∈ D_- \ D_+` the first coordinate is `< 0`; so `|z−w| ≥ a ≥ |z−i|/3` for `δ` small.
+
+## Implementation notes
+* `sectorSolution_spec`: the constant of the sector is `κ = k/(1+k)` (from `|z| ≤ ξ + η`) instead of `k/√(1+k²)`. The correction of `ρ₂` is bounded with `‖ζ − z̄‖ = ‖z − ζ̄‖` and `TauCeti.setLIntegral_enorm_sub_inv_le`.
+* `exists_norm_sectorSolution_le`: `u(0) = 0` holds for every `ρ`, so no case `0 ∈ O` is needed.
+* One transversal point: `|∇χ| ≤ M/|z|` follows from a Lipschitz constant of `χ₀χ₁` on `ball z (|z|/2)`, so the product lemma of `Reduction` is not used.
+* Several points: one radius `r` with `5r ≤ |p − q|`, the cutoffs are `ContDiffBump`s, and the induction starts at `k = ∅` with `S_j ∩ ∅ = ∅` (`isBSPair_of_dist_pos` is not needed). `finite_of_angle` is the proof of review rv1.
